@@ -72,7 +72,7 @@ export function PageHeader({ title, description, actions, back }: { title: React
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
         {back && <Link href={back.href} className="mb-1 inline-block text-[13px] text-muted hover:text-brand-700">← {back.label}</Link>}
-        <h1 className="text-[22px] font-semibold tracking-tight text-ink">{title}</h1>
+        <h1 className="font-display text-[26px] font-medium leading-tight tracking-tight text-ink">{title}</h1>
         {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
       </div>
       {actions && <div className="no-print flex flex-wrap items-center gap-2">{actions}</div>}
@@ -80,7 +80,7 @@ export function PageHeader({ title, description, actions, back }: { title: React
   );
 }
 export function Card({ className, children, ...p }: ComponentProps<"div">) {
-  return <div {...p} className={cn("rounded-xl border border-line bg-white shadow-card", className)}>{children}</div>;
+  return <div {...p} className={cn("min-w-0 rounded-xl border border-line bg-white shadow-card", className)}>{children}</div>;
 }
 /** Card with a title row. `padded={false}` lets a table go edge to edge. */
 export function Section({ title, description, actions, padded = true, className, children }: { title?: ReactNode; description?: ReactNode; actions?: ReactNode; padded?: boolean; className?: string; children: ReactNode }) {

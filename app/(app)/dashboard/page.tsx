@@ -6,7 +6,7 @@ import { getDayMatrix, type DayInfo } from "@/lib/calendar";
 import { addDays, addMonths, dateOnly, diffDays, fmtDate, monthName, timeAgo, timeInTz, today } from "@/lib/dates";
 import { availableOf, leaveYearOf } from "@/lib/leave-balances";
 import { fileUrl } from "@/lib/files";
-import { fullName, humanize, money, num, round2 } from "@/lib/format";
+import { fullName, humanize, money, num, round2, moneyCompact } from "@/lib/format";
 import { dailySeries } from "@/lib/reports/time";
 import { Avatar, Badge, PageHeader, Progress, Section, StatCard, StatusBadge } from "@/components/ui";
 import { PunchCard } from "@/components/attendance/PunchCard";
@@ -179,13 +179,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <StatCard label="On leave today" value={num(leaveToday)} icon={<CalendarOff />} tone="blue" href="/leave?tab=team" />
           <StatCard label="Pending approvals" value={num(pendingTotal)} hint={pendingTotal ? "Need a decision" : "All caught up"} icon={<ClipboardCheck />} tone={pendingTotal ? "amber" : "gray"} />
           <StatCard label="Open positions" value={num(openings?._sum.openings ?? 0)} hint={`${openings?._count._all ?? 0} job opening${openings?._count._all === 1 ? "" : "s"}`} icon={<Briefcase />} tone="purple" href="/recruitment" />
-          <StatCard label="Last payroll (net)" value={lastRun ? money(lastRun.totalNet, cur) : "—"} hint={lastRun ? `${monthName(lastRun.month)} ${lastRun.year} · ${humanize(lastRun.status)}` : "No payroll run yet"} icon={<Banknote />} href="/payroll" />
+          <StatCard label="Last payroll (net)" value={lastRun ? moneyCompact(lastRun.totalNet, cur) : "—"} hint={lastRun ? `${monthName(lastRun.month)} ${lastRun.year} · ${humanize(lastRun.status)}` : "No payroll run yet"} icon={<Banknote />} href="/payroll" />
         </div>
       )}
 
       {/* ── My day ── */}
       {me && (
-        <div className="mb-6 grid items-start gap-4 lg:grid-cols-3">
+        <div className="mb-6 grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
           <PunchCard />
           <Section title="My leave balance" actions={<More href="/leave">Apply</More>} padded={false}>
             {myBalances.length === 0 ? <MiniEmpty>No leave balances for {leaveYear} yet.</MiniEmpty> : (
@@ -212,7 +212,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
       {/* ── Manager ── */}
       {manager && (
-        <div className="mb-6 grid items-start gap-4 lg:grid-cols-3">
+        <div className="mb-6 grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
           <Section title="Awaiting your approval" className="lg:col-span-2">
             <div className="grid gap-2.5 sm:grid-cols-2">
               <ActionTile label="Team leave requests" count={pLeave} href="/leave?tab=team" />
@@ -251,7 +251,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </Section>
           </div>
 
-          <div className="mb-6 grid items-start gap-4 lg:grid-cols-3">
+          <div className="mb-6 grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
             <Section title="Needs your action" description={pendingTotal + openTickets > 0 ? `${pendingTotal + openTickets} open item${pendingTotal + openTickets === 1 ? "" : "s"}` : "Nothing is waiting on you"}>
               <div className="grid gap-2.5">
                 <ActionTile label="Leave requests" count={pLeave} href="/leave?tab=team" />
@@ -285,7 +285,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       )}
 
       {/* ── Everyone ── */}
-      <div className="grid items-start gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
         <div className="space-y-4">
           {me && (
             <Section title="My open tasks" description={myTaskCount > myTasks.length ? `${myTaskCount} open` : undefined} actions={<More href="/onboarding" />} padded={false}>

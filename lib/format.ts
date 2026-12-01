@@ -6,7 +6,13 @@ export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 10
 
 export function money(n: number | null | undefined, currency = "PKR"): string {
   if (n == null || isNaN(n)) return "—";
-  return `${currency} ${new Intl.NumberFormat("en-US", { maximumFractionDigits: n % 1 ? 2 : 0 }).format(n)}`;
+  // non-breaking space keeps "PKR 5,000" on one line
+  return `${currency} ${new Intl.NumberFormat("en-US", { maximumFractionDigits: n % 1 ? 2 : 0 }).format(n)}`;
+}
+/** Short money for KPI tiles: "PKR 5.22M", "PKR 845K". */
+export function moneyCompact(n: number | null | undefined, currency = "PKR"): string {
+  if (n == null || isNaN(n)) return "—";
+  return `${currency} ${new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 }).format(n)}`;
 }
 export const num = (n: number | null | undefined, digits = 0) =>
   n == null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: digits }).format(n);

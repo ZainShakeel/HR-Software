@@ -29,7 +29,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <div className="flex h-dvh overflow-hidden">
         <Sidebar groups={groups} companyName={s.company.name} logoUrl={s.company.logoUrl} />
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="no-print flex h-14 shrink-0 items-center justify-end gap-2 border-b border-line bg-white px-4 pl-14 lg:pl-4">
+          <header className="no-print flex h-14 shrink-0 items-center justify-end gap-2 border-b border-line bg-white/80 px-4 pl-14 backdrop-blur lg:pl-4">
             {trialDays != null && admin && (
               <Link href="/settings/billing" className="mr-auto rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-800 hover:bg-amber-100">
                 {trialDays > 0 ? `Free trial: ${trialDays} day${trialDays === 1 ? "" : "s"} left` : "Trial ended — choose a plan"}
