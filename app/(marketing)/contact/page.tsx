@@ -14,8 +14,8 @@ export default function ContactPage() {
   const details = [
     { icon: Mail, label: "E-mail", value: <a href={`mailto:${email}`} className="inline-flex min-h-11 items-center font-semibold text-brand-600 underline-offset-4 hover:text-brand-800 hover:underline">{email}</a> },
     { icon: Phone, label: "Phone", value: "Share your number in the form and we will call you back." },
-    { icon: Clock, label: "Hours", value: "Monday to Friday, 9:00 am to 6:00 pm Pakistan time (UTC+5)" },
-    { icon: MapPin, label: "Where we work", value: "We work with customers remotely, worldwide. Our team is based in Pakistan." },
+    { icon: Clock, label: "Hours", value: "Monday to Friday. We reply within one business day." },
+    { icon: MapPin, label: "Where we work", value: "We work with customers remotely, worldwide." },
   ];
   return (
     <>

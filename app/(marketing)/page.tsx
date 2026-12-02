@@ -9,7 +9,6 @@ import { Container, CtaBand, Faq, PrimaryCta, SecondaryCta, SectionHeading, text
 import { PricingCards } from "@/components/marketing/PricingCards";
 import { ProductTour } from "@/components/marketing/ProductTour";
 import { TaxCalculator } from "@/components/marketing/TaxCalculator";
-import { PK_TAX_SLABS } from "@/lib/company-setup";
 import { getPublicPlans } from "@/lib/platform/public-plans";
 
 export const revalidate = 300;
@@ -167,9 +166,9 @@ export default async function HomePage() {
         <Container className={pad}>
           <div data-reveal className="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-8">
             <SectionHeading className="lg:col-span-7" eyebrow="Payroll calculator" id="calc-title" title="Check the payroll arithmetic yourself" />
-            <p className={`${lead} lg:col-span-5`}>Enter a monthly gross salary to see tax, deductions and take-home. Choose PKR in the currency menu to use the built-in Pakistan tax slabs.</p>
+            <p className={`${lead} lg:col-span-5`}>Enter a monthly gross salary and your rates to see tax, deductions and take-home, in the currency you choose.</p>
           </div>
-          <div data-reveal className="mt-12 lg:mt-16"><TaxCalculator slabs={PK_TAX_SLABS} /></div>
+          <div data-reveal className="mt-12 lg:mt-16"><TaxCalculator /></div>
         </Container>
       </section>
 

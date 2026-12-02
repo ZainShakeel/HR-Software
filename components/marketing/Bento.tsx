@@ -53,7 +53,7 @@ function PeopleVisual() {
   return (
     <div className="mt-8 flex items-center" aria-hidden>
       <div className="flex -space-x-2.5">
-        {["AK", "BR", "SM", "UF"].map((i) => <span key={i} className="grid h-11 w-11 place-items-center rounded-full border-[3px] border-white bg-brand-100 text-[12px] font-semibold text-brand-800">{i}</span>)}
+        {["MK", "DR", "SM", "OF"].map((i) => <span key={i} className="grid h-11 w-11 place-items-center rounded-full border-[3px] border-white bg-brand-100 text-[12px] font-semibold text-brand-800">{i}</span>)}
         <span className="grid h-11 w-11 place-items-center rounded-full border-[3px] border-white bg-noir-900 text-[12px] font-medium text-white">+38</span>
       </div>
     </div>

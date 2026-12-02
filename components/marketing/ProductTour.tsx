@@ -12,10 +12,10 @@ const box = "rounded-lg border border-line bg-white";
 
 function PeoplePreview() {
   const rows = [
-    { i: "AK", n: "Ayesha K.", r: "Finance Manager", d: "Finance", s: "Active" },
-    { i: "BR", n: "Bilal R.", r: "Sales Executive", d: "Sales", s: "Probation" },
-    { i: "SM", n: "Sana M.", r: "HR Officer", d: "People", s: "Active" },
-    { i: "UF", n: "Usman F.", r: "Software Engineer", d: "Technology", s: "Active" },
+    { i: "MK", n: "Maya K.", r: "Finance Manager", d: "Finance", s: "Active" },
+    { i: "DR", n: "Daniel R.", r: "Sales Executive", d: "Sales", s: "Probation" },
+    { i: "SM", n: "Sara M.", r: "HR Officer", d: "People", s: "Active" },
+    { i: "OF", n: "Omar F.", r: "Software Engineer", d: "Technology", s: "Active" },
   ];
   return (
     <div className="space-y-3">
@@ -183,7 +183,7 @@ const STOPS: Stop[] = [
   { id: "leave", label: "Leave", icon: CalendarDays, title: "Balances that keep themselves current", text: "Accruals, carry-forward and approvals without a spreadsheet.", href: "/features#leave", Preview: LeavePreview,
     bullets: ["Annual, casual, sick, maternity, paternity and unpaid leave on day one", "Yearly quota or monthly accrual, pro-rated for new joiners", "Working days counted automatically, skipping weekends and holidays", "Approval by the reporting manager with HR as fallback"] },
   { id: "payroll", label: "Payroll", icon: Banknote, title: "Monthly payroll in your currency", text: "Attendance, leave, loans and tax come together in one run.", href: "/features#payroll", Preview: PayrollPreview,
-    bullets: ["Salary structures with basic pay, allowances and deductions", "Income-tax slabs per fiscal year and statutory deductions, set per company", "Ready-made Pakistan settings: tax slabs, EOBI and provident fund", "Draft, approve and mark as paid, with a payslip for every employee"] },
+    bullets: ["Salary structures with basic pay, allowances and deductions", "Income-tax slabs per fiscal year, set per company", "Statutory deductions such as social security and pension funds", "Draft, approve and mark as paid, with a payslip for every employee"] },
   { id: "recruitment", label: "Recruitment", icon: Briefcase, title: "From open position to signed offer", text: "A pipeline your hiring managers can actually follow.", href: "/features#recruitment", Preview: RecruitmentPreview,
     bullets: ["Job openings by department, branch and employment type", "A public careers page where candidates apply with a resume", "Interview scheduling with interviewer feedback and ratings", "Convert a hired candidate into an employee record"] },
   { id: "performance", label: "Performance", icon: Target, title: "Goals and reviews people complete", text: "Lightweight goal setting with a clear review cycle.", href: "/features#performance", Preview: PerformancePreview,

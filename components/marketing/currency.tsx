@@ -1,17 +1,20 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Globe } from "lucide-react";
-import { BASE_CURRENCY, CURRENCIES, currencyInfo, fromUsd, formatCurrency, type CurrencyInfo } from "@/lib/currency";
+import { BASE_CURRENCY, CURRENCIES as ALL_CURRENCIES, currencyInfo, fromUsd, formatCurrency, type CurrencyInfo } from "@/lib/currency";
 import { cn } from "@/lib/format";
 
 const KEY = "nexhr-currency";
+/** Currencies offered on the public site. A stored code that is not offered falls back to USD. */
+const HIDDEN = new Set(["PKR"]); // currencies not offered on the public site
+const CURRENCIES = ALL_CURRENCIES.filter((c) => !HIDDEN.has(c.code));
 
 interface CurrencyState {
   code: string;
   setCode: (code: string) => void;
   /** Converts a USD amount into the selected currency (rounded to a tidy step). */
   convert: (usd: number) => number;
-  /** Converts and formats a USD amount, e.g. "$49" or "Rs 13,700". */
+  /** Converts and formats a USD amount, e.g. "$49" or "AED 180". */
   format: (usd: number) => string;
   info: CurrencyInfo;
 }

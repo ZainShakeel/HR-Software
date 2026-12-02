@@ -49,8 +49,8 @@ export const MODULES: ModuleInfo[] = [
     intro: "Monthly payroll in the currency your company chooses: attendance, leave, loans and tax come together in one run.",
     bullets: [
       "Salary structures with basic pay, allowances and deductions",
-      "Income-tax slabs per fiscal year and statutory deductions, configured per company",
-      "Ready-made Pakistan settings: salaried tax slabs, EOBI and optional provident fund",
+      "Income-tax slabs per fiscal year, configured per company",
+      "Statutory deductions such as social security and pension or retirement funds",
       "Deductions for absences and lates, overtime with your multiplier",
       "One-off bonuses, arrears and fines for a given month",
       "Draft, approve and mark as paid; payslips for every employee",
@@ -163,8 +163,8 @@ export const AUTOMATIONS = [
 
 export const FAQS = [
   { q: "Is there a free trial?", a: "Yes. Every new workspace starts with a 14-day free trial with all modules available. No card is required to sign up." },
-  { q: "Which countries and currencies are supported?", a: "NexHR works for companies in any country. Each company chooses its own currency, timezone and weekend days when it signs up, and payroll runs in that currency. Plans are billed in USD; other currencies on this site are indicative conversions." },
-  { q: "How are taxes handled?", a: "Tax slabs and statutory deductions are settings you configure per company, so payroll follows the rules that apply to you. NexHR includes ready-made settings for Pakistan (salaried income-tax slabs, EOBI and provident fund) as a built-in example. It does not ship tax tables for other countries." },
+  { q: "Which countries and currencies are supported?", a: "NexHR works for companies in any country. Each company picks its own currency, timezone, weekend days and policies, and payroll runs in that currency. Plans are billed in USD; other currencies on this site are indicative conversions." },
+  { q: "How are taxes handled?", a: "Each company enters its own income-tax slabs and statutory deductions, such as social security and pension or retirement funds, and payroll applies them automatically every month." },
   { q: "Can employees mark attendance from their phone?", a: "Yes. NexHR runs in the browser on phones, tablets and computers. You can require check-in inside a branch geofence, or allow remote check-in for people who work from home or in the field." },
   { q: "How do we pay after the trial?", a: "Choose a plan from Settings, Plan and billing inside your workspace. Our team confirms the payment and activates the plan, monthly or yearly." },
   { q: "Is our data separate from other companies?", a: "Yes. Each company has its own workspace, and every record is scoped to that workspace. Employees see their own data, managers see their reporting line and admins see the company." },

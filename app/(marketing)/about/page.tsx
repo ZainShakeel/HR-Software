@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 };
 
 const PRINCIPLES = [
-  { icon: Compass, title: "Configurable by country", text: "Each company picks its currency, timezone and weekend days. Tax slabs and statutory deductions are settings, with ready-made Pakistan rules (tax slabs, EOBI, provident fund) included as one example." },
+  { icon: Compass, title: "Configurable by country", text: "Each company picks its currency, timezone and weekend days. Tax slabs and statutory deductions, such as social security and pension or retirement funds, are settings you enter once." },
   { icon: SlidersHorizontal, title: "Your policy, not ours", text: "Weekends, grace minutes, leave quotas, pay day, overtime and deductions are settings. NexHR adapts to how your company already works." },
   { icon: HeartHandshake, title: "Useful for everyone", text: "Employees check in, apply for leave and see payslips. Managers approve for their team. HR and owners see the whole company. Each person gets what they need and no more." },
   { icon: Lock, title: "Careful with data", text: "Every company has its own workspace. Access follows roles and reporting lines, and changes made by admins are written to an audit log." },
