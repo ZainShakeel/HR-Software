@@ -18,7 +18,7 @@ export function ContactForm({ action }: { action: (prev: ActionResult | null, fd
   if (state?.ok) {
     return (
       <div role="status" className="mk-fade-in flex h-full min-h-[420px] flex-col items-center justify-center rounded-xl border border-line bg-white px-6 py-16 text-center">
-        <span className="grid h-12 w-12 place-items-center rounded-full bg-emerald-50 text-emerald-700"><Check className="h-6 w-6" aria-hidden /></span>
+        <span className="grid h-12 w-12 place-items-center rounded-full bg-brand-50 text-brand-700"><Check className="h-6 w-6" aria-hidden /></span>
         <h2 className="mt-5 font-display text-2xl font-bold tracking-tight text-ink">Thank you. We have your message.</h2>
         <p className="mt-3 max-w-md text-base leading-relaxed text-muted">{state.message ?? "We have received your message and will reply by e-mail."}</p>
       </div>

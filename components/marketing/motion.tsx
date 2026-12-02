@@ -1,6 +1,8 @@
 "use client";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+
+const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * Mounted once in the marketing layout. Fades in every `[data-reveal]` element when it scrolls into view.
@@ -22,4 +24,44 @@ export function MotionRoot() {
     return () => { io.disconnect(); mo.disconnect(); window.clearTimeout(t); };
   }, [pathname]);
   return null;
+}
+
+/** True once the element has entered the viewport. */
+function useInView<T extends Element>(margin = "0px 0px -8% 0px") {
+  const ref = useRef<T>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || seen) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { rootMargin: margin });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [seen, margin]);
+  return [ref, seen] as const;
+}
+
+const nf = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+
+/** Counts up to `value` the first time it becomes visible. Renders the final value on the server and under reduced motion. */
+export function Counter({ value, suffix = "", duration = 1500 }: { value: number; suffix?: string; duration?: number }) {
+  const [ref, seen] = useInView<HTMLSpanElement>();
+  const [shown, setShown] = useState(value);
+  useEffect(() => {
+    if (!seen || reducedMotion()) return;
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - t0) / duration);
+      setShown(k >= 1 ? value : value * (1 - Math.pow(1 - k, 4)));
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [seen, value, duration]);
+  return (
+    <span ref={ref} className="tabular-nums">
+      <span aria-hidden>{nf.format(shown)}{suffix}</span>
+      <span className="sr-only">{nf.format(value)}{suffix}</span>
+    </span>
+  );
 }

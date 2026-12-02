@@ -62,31 +62,33 @@ export function Header() {
   }, [open]);
 
   const isOn = (href: string) => pathname === href || pathname.startsWith(href + "/");
+  // The home page opens on a navy hero: until the visitor scrolls, the bar is transparent with white text.
+  const onDark = pathname === "/" && !scrolled && !open;
 
   return (
     <>
-      <header ref={barRef} data-scrolled={scrolled ? "" : undefined} className={cn("fixed inset-x-0 top-0 z-50 border-b transition-colors duration-200",
+      <header ref={barRef} data-scrolled={scrolled ? "" : undefined} data-tone={onDark ? "dark" : "light"} className={cn("fixed inset-x-0 top-0 z-50 border-b transition-colors duration-200",
         open ? "border-line bg-white" : scrolled ? "border-line bg-white/95 backdrop-blur-sm" : "border-transparent bg-transparent")}>
-        <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-4 px-5 sm:px-8">
-          <div className="flex items-center gap-8">
-            <Link href="/" aria-label="NexHR home" className="-ml-1 flex min-h-11 shrink-0 items-center rounded-md px-1" onClick={() => setOpen(false)}><Wordmark /></Link>
-            <nav aria-label="Main" className="hidden items-center lg:flex">
-              {NAV.map((n) => (
-                <Link key={n.href} href={n.href} aria-current={isOn(n.href) ? "page" : undefined}
-                  className={cn("rounded-md px-3 py-2 text-[14px] font-medium transition-colors", isOn(n.href) ? "text-brand-700" : "text-muted hover:text-ink")}>
-                  {n.label}
-                </Link>
-              ))}
-            </nav>
-          </div>
+        <div className={cn("relative mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-4 px-5 sm:px-8 lg:h-[72px]", onDark && "mk-dark")}>
+          <Link href="/" aria-label="NexHR home" className="-ml-1 flex min-h-11 shrink-0 items-center rounded-md px-1" onClick={() => setOpen(false)}><Wordmark onDark={onDark} /></Link>
+
+          {/* Centred on the bar itself, independent of the widths of the logo and the buttons. */}
+          <nav aria-label="Main" className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-1 lg:flex">
+            {NAV.map((n) => (
+              <Link key={n.href} href={n.href} aria-current={isOn(n.href) ? "page" : undefined}
+                className={cn("rounded-md px-4 py-2 text-[14px] font-medium transition-colors", onDark ? "text-white/75 hover:text-white" : isOn(n.href) ? "text-brand-700" : "text-muted hover:text-ink")}>
+                {n.label}
+              </Link>
+            ))}
+          </nav>
 
           <div className="hidden items-center gap-2 lg:flex">
-            <Link href="/login" className="rounded-md px-3 py-2 text-[14px] font-medium text-muted transition-colors hover:text-ink">Sign in</Link>
+            <Link href="/login" className={cn("rounded-md px-3 py-2 text-[14px] font-medium transition-colors", onDark ? "text-white/75 hover:text-white" : "text-muted hover:text-ink")}>Sign in</Link>
             <Link href="/register" className={cn(btnPrimary, "h-9 px-4 text-[14px]")}>Start free trial</Link>
           </div>
 
           <button ref={toggleRef} type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Close menu" : "Open menu"}
-            className="relative -mr-1 grid h-11 w-11 place-items-center rounded-lg border border-line bg-white text-ink lg:hidden">
+            className={cn("relative -mr-1 grid h-11 w-11 place-items-center rounded-lg border transition-colors lg:hidden", onDark ? "border-white/25 text-white" : "border-line bg-white text-ink")}>
             <span aria-hidden className={cn("absolute h-[1.5px] w-[18px] bg-current transition-transform duration-200", open ? "rotate-45" : "-translate-y-[4px]")} />
             <span aria-hidden className={cn("absolute h-[1.5px] w-[18px] bg-current transition-transform duration-200", open ? "-rotate-45" : "translate-y-[4px]")} />
           </button>

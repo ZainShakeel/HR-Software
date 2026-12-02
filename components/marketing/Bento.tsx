@@ -1,83 +1,66 @@
 import Link from "next/link";
-import { ArrowRight, Check, MapPin } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/format";
 import { MODULES, type ModuleInfo } from "./content";
 
-const mini = "rounded-lg border border-line bg-canvas";
-
-function PayrollMini() {
-  const rows = [["Basic salary", "90,000"], ["Allowances", "60,000"], ["Income tax", "− 6,000"], ["EOBI", "− 370"]];
+/** Net pay with a split bar, shown on the navy payroll card. */
+function PayrollVisual() {
   return (
-    <div className={cn(mini, "mt-6 p-4")} aria-hidden>
-      <div className="flex items-center justify-between text-[12px] font-semibold text-ink"><span>Payslip, sample</span><span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">Approved</span></div>
-      <dl className="mt-2 divide-y divide-line text-[13px]">
-        {rows.map(([k, v]) => <div key={k} className="flex justify-between gap-3 py-2"><dt className="text-muted">{k}</dt><dd className="tabular-nums text-ink">{v}</dd></div>)}
-      </dl>
-      <div className="flex items-baseline justify-between gap-3 border-t border-ink pt-3">
-        <span className="text-[13px] font-semibold text-ink">Net pay</span>
-        <span className="font-display text-[22px] font-bold leading-none tracking-tight text-ink tabular-nums"><span className="mr-1 text-[11px] font-semibold text-muted">PKR</span>143,630</span>
-      </div>
+    <div className="mt-10" aria-hidden>
+      <p className="text-[12px] font-medium uppercase tracking-[0.16em] text-brand-300">Net pay, sample payslip</p>
+      <p className="mt-3 font-display text-[44px] font-light leading-none tracking-[-0.03em] text-white tabular-nums sm:text-[56px]"><span className="mr-2 text-sm font-medium tracking-normal text-white/60">PKR</span>143,630</p>
+      <div className="mt-6 flex h-1.5 overflow-hidden rounded-full bg-white/10"><span className="h-full w-[95.8%] bg-brand-400" /><span className="h-full w-[4%] bg-white" /></div>
+      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-white/70"><span>Gross 150,000</span><span>Income tax 6,000</span><span>EOBI 370</span></div>
     </div>
   );
 }
 
-function AttendanceMini() {
-  const days = [["Mon", "09:02", "ok"], ["Tue", "08:57", "ok"], ["Wed", "09:21", "late"], ["Thu", "09:00", "ok"], ["Fri", "08:49", "ok"]];
+/** Five days of check-ins as a small bar chart. */
+function AttendanceVisual() {
+  const days = [["M", 84], ["T", 92], ["W", 58], ["T", 88], ["F", 96]] as const;
   return (
-    <div className={cn(mini, "mt-6 p-4")} aria-hidden>
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[12px] text-muted"><span className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" />Head office · 150 m radius</span><span>Grace 15 min</span></div>
-      <div className="mt-3 grid grid-cols-5 gap-2">
-        {days.map(([d, t, s]) => (
-          <div key={d} className="rounded-md border border-line bg-white px-1 py-2 text-center">
-            <p className="text-[11px] text-muted">{d}</p>
-            <p className={cn("mt-0.5 text-[12px] font-semibold tabular-nums", s === "late" ? "text-amber-700" : "text-ink")}>{t}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function LeaveMini() {
-  const bal = [["Annual", 8, 14], ["Casual", 6, 10], ["Sick", 7, 8]] as const;
-  return (
-    <div className={cn(mini, "mt-6 space-y-3 p-4")} aria-hidden>
-      {bal.map(([n, left, total]) => (
-        <div key={n} className="grid grid-cols-[56px_1fr_auto] items-center gap-3 text-[12px]">
-          <span className="text-ink">{n}</span>
-          <span className="h-1.5 overflow-hidden rounded-full bg-line"><span className="block h-full rounded-full bg-brand-600" style={{ width: `${(left / total) * 100}%` }} /></span>
-          <span className="tabular-nums text-muted">{left} of {total}</span>
+    <div className="mt-8 flex max-w-[260px] items-end gap-5" aria-hidden>
+      {days.map(([d, h], i) => (
+        <div key={i} className="flex flex-1 flex-col items-center gap-2">
+          <span className="flex h-20 items-end"><span className={cn("w-3 rounded-full", h < 70 ? "bg-brand-200" : "bg-brand-600")} style={{ height: `${h}%` }} /></span>
+          <span className="text-[12px] text-muted">{d}</span>
         </div>
       ))}
     </div>
   );
 }
 
-function PeopleMini() {
+/** Leave balance as a progress ring. */
+function LeaveVisual() {
+  const r = 30, c = 2 * Math.PI * r, left = 8, total = 14;
   return (
-    <div className={cn(mini, "mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 p-4")} aria-hidden>
-      <div className="flex -space-x-2">
-        {["AK", "BR", "SM", "UF"].map((i) => <span key={i} className="grid h-8 w-8 place-items-center rounded-full border-2 border-canvas bg-brand-100 text-[10px] font-semibold text-brand-800">{i}</span>)}
-        <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-canvas bg-white text-[10px] font-medium text-muted">+38</span>
-      </div>
-      <p className="text-[12px] text-muted">Profiles, documents, job history and reporting lines</p>
+    <div className="mt-8 flex items-center gap-5" aria-hidden>
+      <svg viewBox="0 0 72 72" className="h-[84px] w-[84px] -rotate-90">
+        <circle cx="36" cy="36" r={r} fill="none" strokeWidth="7" className="stroke-brand-100" />
+        <circle cx="36" cy="36" r={r} fill="none" strokeWidth="7" strokeLinecap="round" strokeDasharray={`${(left / total) * c} ${c}`} className="stroke-brand-600" />
+      </svg>
+      <p className="font-display text-[32px] font-light leading-none tracking-tight text-ink tabular-nums">{left}<span className="ml-1.5 text-[13px] font-normal tracking-normal text-muted">of {total} annual days left</span></p>
     </div>
   );
 }
 
-function ReportsMini() {
-  const jobs = [["Attendance closed for the day", "Daily"], ["Monthly leave accrual added", "Monthly"], ["Draft payroll generated", "Pay day"]];
+/** A few of the people in the directory. */
+function PeopleVisual() {
   return (
-    <ul className={cn(mini, "mt-6 divide-y divide-line px-4")} aria-hidden>
-      {jobs.map(([j, w]) => <li key={j} className="flex items-center gap-2.5 py-2.5 text-[12px] text-ink"><Check className="h-3.5 w-3.5 shrink-0 text-brand-600" /><span className="min-w-0 flex-1">{j}</span><span className="text-muted">{w}</span></li>)}
-    </ul>
+    <div className="mt-8 flex items-center" aria-hidden>
+      <div className="flex -space-x-2.5">
+        {["AK", "BR", "SM", "UF"].map((i) => <span key={i} className="grid h-11 w-11 place-items-center rounded-full border-[3px] border-white bg-brand-100 text-[12px] font-semibold text-brand-800">{i}</span>)}
+        <span className="grid h-11 w-11 place-items-center rounded-full border-[3px] border-white bg-noir-900 text-[12px] font-medium text-white">+38</span>
+      </div>
+    </div>
   );
 }
 
-const PREVIEW: Record<string, () => React.ReactElement> = { payroll: PayrollMini, attendance: AttendanceMini, leave: LeaveMini, "core-hr": PeopleMini, reports: ReportsMini };
-/** Card order and footprint in the 4-column grid (5 rows, 20 cells). */
-const LAYOUT: { id: string; span: string }[] = [
-  { id: "payroll", span: "md:col-span-2 lg:row-span-2" },
+const VISUAL: Record<string, () => React.ReactElement> = { payroll: PayrollVisual, attendance: AttendanceVisual, leave: LeaveVisual, "core-hr": PeopleVisual };
+type Tone = "white" | "navy" | "blue";
+/** Card order, footprint and surface in the 4-column grid (5 rows, 20 cells). */
+const LAYOUT: { id: string; span: string; tone?: Tone }[] = [
+  { id: "payroll", span: "md:col-span-2 lg:row-span-2", tone: "navy" },
   { id: "attendance", span: "md:col-span-2" },
   { id: "leave", span: "md:col-span-2" },
   { id: "core-hr", span: "md:col-span-2" },
@@ -85,42 +68,44 @@ const LAYOUT: { id: string; span: string }[] = [
   { id: "onboarding", span: "" },
   { id: "performance", span: "" },
   { id: "loans-expenses", span: "" },
-  { id: "reports", span: "md:col-span-2" },
+  { id: "reports", span: "md:col-span-2", tone: "blue" },
   { id: "assets", span: "" },
   { id: "documents", span: "" },
   { id: "helpdesk", span: "" },
 ];
 
-/** Grid of the twelve modules. Larger cards carry a small product preview. */
+/** Grid of the twelve modules: a navy payroll card, a soft blue card and white cards, a few with a small visual. */
 export function Bento() {
   const byId = new Map<string, ModuleInfo>(MODULES.map((m) => [m.id, m]));
   return (
-    <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-      {LAYOUT.map(({ id, span }) => {
+    <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+      {LAYOUT.map(({ id, span, tone = "white" }, i) => {
         const m = byId.get(id);
         if (!m) return null;
-        const Preview = PREVIEW[id];
-        const big = id === "payroll";
+        const Visual = VISUAL[id];
+        const navy = tone === "navy";
         return (
-          <li key={id} className={cn("flex", span)}>
-            <Link href={`/features#${m.id}`} className="group flex w-full flex-col rounded-xl border border-line bg-white p-5 transition-colors hover:border-brand-300 sm:p-6">
-              <m.icon className="h-5 w-5 text-brand-600" aria-hidden />
-              <h3 className={cn("mt-4 font-display font-bold tracking-tight text-ink group-hover:text-brand-700", big ? "text-[24px] leading-tight" : "text-[17px] leading-snug")}>{m.title}</h3>
-              <p className={cn("mt-1.5 leading-relaxed text-muted", big ? "max-w-md text-[15px]" : "text-[14px]")}>{m.short}</p>
-              {big && (
-                <ul className="mt-5 hidden space-y-2.5 text-[14px] text-ink lg:block">
-                  {m.bullets.slice(1, 5).map((b) => <li key={b} className="flex gap-2.5"><Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden />{b}</li>)}
-                </ul>
-              )}
-              {Preview && <div className="mt-auto"><Preview /></div>}
+          <li key={id} data-reveal style={{ "--d": `${(i % 4) * 60}ms` } as React.CSSProperties} className={cn("flex", span)}>
+            <Link href={`/features#${m.id}`} className={cn("mk-lift group flex w-full flex-col rounded-3xl p-6 sm:p-8",
+              navy ? "mk-dark mk-navy overflow-hidden" : tone === "blue" ? "bg-gradient-to-br from-brand-100 via-brand-50 to-white ring-1 ring-brand-100" : "mk-shadow bg-white ring-1 ring-line/70 hover:ring-brand-200")}>
+              <div className="flex items-start justify-between gap-4">
+                <span className={cn("grid h-12 w-12 place-items-center rounded-2xl", navy ? "bg-white/10 text-brand-200" : tone === "blue" ? "bg-white text-brand-600" : "bg-brand-50 text-brand-600")}><m.icon className="h-[22px] w-[22px]" aria-hidden /></span>
+                <ArrowUpRight className={cn("h-5 w-5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5", navy ? "text-white/40 group-hover:text-white" : "text-ink/25 group-hover:text-brand-600")} aria-hidden />
+              </div>
+              <h3 className={cn("mt-6 font-display font-bold tracking-tight", navy ? "text-[30px] leading-tight text-white sm:text-[36px]" : "text-[19px] leading-snug text-ink")}>{m.title}</h3>
+              <p className={cn("mt-2 leading-relaxed", navy ? "max-w-sm text-[15px] text-white/70" : "text-[14px] text-muted")}>{m.short}</p>
+              {Visual && <div className="mt-auto"><Visual /></div>}
             </Link>
           </li>
         );
       })}
-      <li className="flex">
-        <Link href="/features" className="group flex w-full flex-col justify-between rounded-xl border border-line bg-canvas p-5 transition-colors hover:border-brand-300 sm:p-6">
-          <p className="font-display text-[17px] font-bold leading-snug tracking-tight text-ink">All twelve modules, in detail</p>
-          <p className="mt-6 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-semibold text-brand-600 group-hover:text-brand-800">See every feature<ArrowRight className="h-4 w-4" aria-hidden /></p>
+      <li data-reveal style={{ "--d": "180ms" } as React.CSSProperties} className="flex">
+        <Link href="/features" className="mk-lift mk-dark group flex w-full flex-col justify-between rounded-3xl bg-gradient-to-br from-brand-500 via-brand-600 to-noir-800 p-6 sm:p-8">
+          <p className="font-display text-[64px] font-light leading-none tracking-[-0.04em] text-white tabular-nums">12</p>
+          <div className="mt-8">
+            <p className="font-display text-[19px] font-bold leading-snug tracking-tight text-white">modules, one employee record</p>
+            <p className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-[14px] font-semibold text-white/90 group-hover:text-white">See every feature<ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden /></p>
+          </div>
         </Link>
       </li>
     </ul>

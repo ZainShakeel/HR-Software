@@ -5,7 +5,7 @@ import { ArrowRight, Banknote, Briefcase, CalendarDays, Check, Clock, MapPin, Pa
 import { cn } from "@/lib/format";
 
 const chip = "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-medium";
-const ok = "bg-emerald-50 text-emerald-700", warn = "bg-amber-50 text-amber-800", info = "bg-brand-50 text-brand-700", plain = "border border-line bg-white text-muted";
+const ok = "bg-brand-50 text-brand-700", warn = "bg-amber-50 text-amber-800", info = "bg-brand-50 text-brand-700", plain = "border border-line bg-white text-muted";
 const cap = "text-[13px] font-semibold text-ink";
 const box = "rounded-lg border border-line bg-white";
 
@@ -210,50 +210,51 @@ export function ProductTour() {
   };
 
   return (
-    <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocus={() => setFocus(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocus(false); }}
-      className="grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
-      <div className="min-w-0">
+    <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocus={() => setFocus(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocus(false); }}>
+      <div className="flex items-center justify-between gap-6">
         <div ref={listRef} role="tablist" aria-label="Product areas" onKeyDown={onKey}
-          className="mk-noscroll relative -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0 lg:pb-0">
+          className="mk-noscroll relative -mx-5 flex gap-1 overflow-x-auto px-5 sm:-mx-8 sm:px-8 lg:mx-0 lg:rounded-full lg:border lg:border-white/10 lg:bg-white/[0.05] lg:p-1.5">
           {STOPS.map((s, i) => {
             const on = i === active;
             return (
               <button key={s.id} ref={(el) => { tabs.current[i] = el; }} type="button" role="tab" id={`tour-tab-${s.id}`} aria-selected={on} aria-controls={`tour-panel-${s.id}`} tabIndex={on ? 0 : -1}
                 onClick={() => go(i)}
-                className={cn("relative flex min-h-11 shrink-0 items-center gap-2.5 overflow-hidden rounded-lg border px-4 text-left text-[15px] font-medium transition-colors lg:px-3",
-                  on ? "border-white/15 bg-noir-800 font-semibold text-white" : "border-white/15 text-white/70 hover:text-white lg:border-transparent")}>
-                <s.icon className={cn("h-4 w-4 shrink-0", on ? "text-brand-300" : "text-white/55")} aria-hidden />
+                className={cn("relative flex h-11 shrink-0 items-center gap-2 overflow-hidden rounded-full px-5 text-[14px] font-medium transition-colors duration-300",
+                  on ? "bg-white text-noir-900" : "text-white/70 hover:bg-white/[0.07] hover:text-white max-lg:border max-lg:border-white/15")}>
+                <s.icon className={cn("h-4 w-4 shrink-0", on ? "text-brand-600" : "text-white/50")} aria-hidden />
                 <span className="whitespace-nowrap">{s.label}</span>
                 {on && <span key={active} aria-hidden style={{ animationPlayState: paused ? "paused" : "running" }} onAnimationEnd={() => go(active + 1)}
-                  className="mk-progress absolute inset-x-0 bottom-0 h-0.5 bg-brand-400" />}
+                  className="mk-progress absolute inset-x-0 bottom-0 h-[3px] bg-brand-500" />}
               </button>
             );
           })}
         </div>
-        <p className="mt-4 hidden min-h-5 items-center gap-2 px-3 text-[12px] text-white/60 lg:flex" aria-live="off">
-          {paused ? <><Pause className="h-3.5 w-3.5" aria-hidden />Paused</> : "Moves on every six seconds"}
+        <p className="hidden min-h-5 shrink-0 items-center gap-2 text-[13px] text-white/60 xl:flex" aria-live="off">
+          {paused ? <><Pause className="h-3.5 w-3.5" aria-hidden />Paused while you look</> : "Moves on every six seconds"}
         </p>
       </div>
 
-      <div className="relative grid min-w-0 overflow-hidden rounded-xl border border-white/10 bg-noir-800">
+      <div className="mk-glass-dark relative mt-6 grid min-w-0 overflow-hidden rounded-3xl hover:!border-white/10 hover:!bg-white/[0.045] lg:mt-8">
         {STOPS.map((s, i) => {
           const on = i === active;
           return (
             <div key={s.id} role="tabpanel" id={`tour-panel-${s.id}`} aria-labelledby={`tour-tab-${s.id}`} aria-hidden={!on} inert={!on} tabIndex={on ? 0 : -1}
-              className={cn("col-start-1 row-start-1 grid min-w-0 transition-opacity duration-200 md:grid-cols-2", on ? "opacity-100" : "pointer-events-none invisible opacity-0")}>
-              <div className="flex min-w-0 flex-col p-5 sm:p-8">
-                <h3 className="font-display text-[22px] font-bold leading-tight tracking-tight text-white sm:text-[26px]">{s.title}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-white/70">{s.text}</p>
-                <ul className="mt-6 space-y-3">
+              className={cn("col-start-1 row-start-1 grid min-w-0 transition-opacity duration-300 md:grid-cols-2", on ? "opacity-100" : "pointer-events-none invisible opacity-0")}>
+              <div className="flex min-w-0 flex-col p-6 sm:p-10 lg:p-12">
+                <h3 className="font-display text-[26px] font-bold leading-[1.1] tracking-tight text-white sm:text-[34px]">{s.title}</h3>
+                <p className="mt-3 text-[16px] leading-relaxed text-white/70">{s.text}</p>
+                <ul className="mt-8 space-y-3.5">
                   {s.bullets.map((b) => (
-                    <li key={b} className="flex gap-3 text-[14px] leading-relaxed text-white/85"><Check className="mt-1 h-4 w-4 shrink-0 text-brand-300" aria-hidden />{b}</li>
+                    <li key={b} className="flex gap-3 text-[15px] leading-relaxed text-white/85">
+                      <span aria-hidden className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-500/25 text-brand-200"><Check className="h-3 w-3" /></span>{b}
+                    </li>
                   ))}
                 </ul>
-                <Link href={s.href} className="mt-auto inline-flex min-h-11 items-center gap-1.5 self-start pt-6 text-[14px] font-semibold text-brand-300 hover:text-white">
-                  Everything in {s.label.toLowerCase()}<ArrowRight className="h-4 w-4" aria-hidden />
+                <Link href={s.href} className="group mt-auto inline-flex min-h-11 items-center gap-1.5 self-start pt-8 text-[14px] font-semibold text-brand-300 hover:text-white">
+                  Everything in {s.label.toLowerCase()}<ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden />
                 </Link>
               </div>
-              <div className="flex min-w-0 flex-col justify-center p-3 pt-0 sm:p-5 sm:pt-0 md:pl-0 md:pt-5"><div className="rounded-lg bg-canvas p-4 sm:p-6"><s.Preview /></div></div>
+              <div className="flex min-w-0 flex-col justify-center p-3 pt-0 sm:p-6 sm:pt-0 md:pl-0 md:pt-6"><div className="rounded-2xl bg-canvas p-4 shadow-[0_24px_60px_-30px_rgba(8,10,32,.8)] sm:p-7"><s.Preview /></div></div>
             </div>
           );
         })}

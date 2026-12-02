@@ -35,35 +35,35 @@ export function TaxCalculator({ slabs }: { slabs: TaxSlabLike[] }) {
   const share = (n: number) => (salary > 0 ? `${Math.max(0, (n / salary) * 100)}%` : "0%");
 
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-white">
-      <div className="grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-        <div className="min-w-0 p-5 sm:p-8">
-          <label htmlFor={`${id}-n`} className="text-[13px] font-semibold text-ink">Monthly gross salary</label>
-          <div className="mt-2 flex items-baseline gap-2 rounded-lg border border-line bg-white px-4 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-500/20">
+    <div>
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
+        <div className="min-w-0">
+          <label htmlFor={`${id}-n`} className="text-[12px] font-semibold uppercase tracking-[0.16em] text-brand-600">Monthly gross salary</label>
+          <div className="mt-3 flex items-baseline gap-3 border-b-2 border-line pb-2 transition-colors focus-within:border-brand-500">
             <span className="text-sm font-semibold text-muted">PKR</span>
             <input id={`${id}-n`} type="text" inputMode="numeric" autoComplete="off" value={text ? pkr.format(Number(text)) : ""} onChange={(e) => onType(e.target.value)} onBlur={() => set(salary)}
               aria-describedby={`${id}-note`} placeholder="0"
-              className="h-14 w-full min-w-0 bg-transparent font-display text-[28px] font-bold leading-none tracking-tight text-ink tabular-nums placeholder:text-muted/50 focus:outline-none sm:text-[32px]" />
+              className="h-16 w-full min-w-0 bg-transparent font-display text-[44px] font-light leading-none tracking-[-0.03em] text-ink tabular-nums placeholder:text-muted/50 focus:outline-none sm:text-[60px]" />
           </div>
           <input type="range" aria-label="Monthly gross salary slider" min={MIN} max={MAX} step={STEP} value={sliderValue} onChange={(e) => set(Number(e.target.value))}
-            aria-valuetext={`PKR ${pkr.format(sliderValue)}`} className="mk-range mt-2" style={{ "--p": `${p}%` } as React.CSSProperties} />
+            aria-valuetext={`PKR ${pkr.format(sliderValue)}`} className="mk-range mt-4" style={{ "--p": `${p}%` } as React.CSSProperties} />
           <div className="flex justify-between text-[12px] tabular-nums text-muted"><span>{short(MIN)}</span><span>{short(MAX)}</span></div>
 
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-5 flex flex-wrap gap-2">
             {[60_000, 100_000, 150_000, 250_000, 500_000].map((v) => (
               <button key={v} type="button" onClick={() => set(v)} aria-pressed={salary === v}
-                className={cn("h-11 rounded-lg border px-4 text-[13px] font-medium tabular-nums transition-colors", salary === v ? "border-brand-600 bg-brand-50 text-brand-700" : "border-line bg-white text-muted hover:border-[#c8ccd6] hover:text-ink")}>
+                className={cn("h-11 rounded-full px-5 text-[13px] font-semibold tabular-nums transition-colors", salary === v ? "bg-noir-900 text-white" : "bg-white text-muted ring-1 ring-line hover:text-ink hover:ring-brand-300")}>
                 {short(v)}
               </button>
             ))}
           </div>
 
-          <div className="mt-8">
+          <div className="mt-10">
             <p className="text-[13px] font-semibold text-ink">Salaried slabs, FY 2025-26</p>
-            <ol className="mt-2 divide-y divide-line overflow-hidden rounded-lg border border-line text-[12px] sm:text-[13px]">
+            <ol className="mt-3 text-[12px] sm:text-[13px]">
               {sorted.map((s, i) => (
                 <li key={s.minIncome} aria-current={i === activeIdx && annual > 0 ? "true" : undefined}
-                  className={cn("flex items-center justify-between gap-3 px-3 py-2 tabular-nums transition-colors", i === activeIdx && annual > 0 ? "bg-brand-50 font-semibold text-brand-800" : "text-muted")}>
+                  className={cn("flex items-center justify-between gap-3 rounded-lg px-3 py-2 tabular-nums transition-colors duration-300", i === activeIdx && annual > 0 ? "bg-brand-600 font-semibold text-white" : "text-muted")}>
                   <span>{s.maxIncome == null ? `Above ${short(s.minIncome)}` : s.minIncome === 0 ? `Up to ${short(s.maxIncome)}` : `${short(s.minIncome)} to ${short(s.maxIncome)}`}</span>
                   <span className="text-right">{s.ratePercent === 0 ? "No tax" : `${s.fixedTax > 0 ? `${pkr.format(s.fixedTax)} + ` : ""}${s.ratePercent}% above ${short(s.minIncome)}`}</span>
                 </li>
@@ -72,41 +72,41 @@ export function TaxCalculator({ slabs }: { slabs: TaxSlabLike[] }) {
           </div>
         </div>
 
-        <div className="min-w-0 border-t border-line bg-canvas p-5 sm:p-8 lg:border-l lg:border-t-0" aria-live="polite" aria-atomic="true">
-          <p className="text-[13px] font-semibold text-ink">Estimated take-home, per month</p>
-          <p className="mt-2 break-words font-display text-[36px] font-bold leading-none tracking-tight text-ink tabular-nums sm:text-[44px]" data-testid="calc-takehome">
-            <span className="mr-2 text-sm font-semibold text-muted">PKR</span>{pkr.format(takeHome)}
+        <div className="mk-dark mk-navy min-w-0 self-start overflow-hidden rounded-3xl p-6 shadow-[0_40px_80px_-36px_rgba(56,72,224,.75)] sm:p-10" aria-live="polite" aria-atomic="true">
+          <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-brand-300">Estimated take-home, per month</p>
+          <p className="mt-4 break-words font-display text-[44px] font-light leading-none tracking-[-0.03em] text-white tabular-nums sm:text-[60px]" data-testid="calc-takehome">
+            <span className="mr-2 text-sm font-semibold tracking-normal text-white/60">PKR</span>{pkr.format(takeHome)}
           </p>
-          <div className="mt-5 flex h-2 overflow-hidden rounded-full bg-line" role="img" aria-label={`Take-home ${pct.format(salary > 0 ? (takeHome / salary) * 100 : 0)} percent of gross, income tax ${pct.format(effective)} percent`}>
-            <div className="h-full bg-brand-600 transition-[width] duration-300" style={{ width: share(takeHome) }} />
-            <div className="h-full bg-brand-300 transition-[width] duration-300" style={{ width: share(monthlyTax) }} />
-            <div className="h-full bg-ink/40 transition-[width] duration-300" style={{ width: share(eobi) }} />
+          <div className="mt-7 flex h-2 overflow-hidden rounded-full bg-white/10" role="img" aria-label={`Take-home ${pct.format(salary > 0 ? (takeHome / salary) * 100 : 0)} percent of gross, income tax ${pct.format(effective)} percent`}>
+            <div className="h-full bg-brand-400 transition-[width] duration-300" style={{ width: share(takeHome) }} />
+            <div className="h-full bg-white transition-[width] duration-300" style={{ width: share(monthlyTax) }} />
+            <div className="h-full bg-white/40 transition-[width] duration-300" style={{ width: share(eobi) }} />
           </div>
-          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-muted">
-            <li className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-brand-600" aria-hidden />Take-home</li>
-            <li className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-brand-300" aria-hidden />Income tax</li>
-            <li className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-ink/40" aria-hidden />EOBI</li>
+          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-white/70">
+            <li className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-brand-400" aria-hidden />Take-home</li>
+            <li className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-white" aria-hidden />Income tax</li>
+            <li className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-sm bg-white/40" aria-hidden />EOBI</li>
           </ul>
-          <dl className="mt-6 divide-y divide-line rounded-lg border border-line bg-white px-4">
+          <dl className="mt-8 divide-y divide-white/10 border-y border-white/10">
             {[
               { k: "Income tax, per month", v: monthlyTax, id: "calc-monthly-tax" },
               { k: "Income tax, per year", v: annualTax, id: "calc-annual-tax" },
               { k: "EOBI, employee share", v: eobi, id: "calc-eobi" },
               { k: "Annual taxable income", v: annual, id: "calc-annual" },
             ].map((r) => (
-              <div key={r.k} className="flex items-baseline justify-between gap-4 py-3">
-                <dt className="text-[14px] text-muted">{r.k}</dt>
-                <dd className="shrink-0 text-right text-[15px] font-semibold text-ink tabular-nums" data-testid={r.id}><span className="mr-1.5 text-[11px] font-medium text-muted">PKR</span>{pkr.format(r.v)}</dd>
+              <div key={r.k} className="flex items-baseline justify-between gap-4 py-3.5">
+                <dt className="text-[14px] text-white/70">{r.k}</dt>
+                <dd className="shrink-0 text-right font-display text-[17px] font-semibold text-white tabular-nums" data-testid={r.id}><span className="mr-1.5 font-sans text-[11px] font-medium text-white/55">PKR</span>{pkr.format(r.v)}</dd>
               </div>
             ))}
-            <div className="flex items-baseline justify-between gap-4 py-3">
-              <dt className="text-[14px] text-muted">Effective tax rate</dt>
-              <dd className="text-[15px] font-semibold text-brand-700 tabular-nums">{pct.format(effective)}%</dd>
+            <div className="flex items-baseline justify-between gap-4 py-3.5">
+              <dt className="text-[14px] text-white/70">Effective tax rate</dt>
+              <dd className="font-display text-[17px] font-semibold text-brand-300 tabular-nums">{pct.format(effective)}%</dd>
             </div>
           </dl>
         </div>
       </div>
-      <p id={`${id}-note`} className="border-t border-line px-5 py-4 text-[13px] leading-relaxed text-muted sm:px-8">
+      <p id={`${id}-note`} className="mt-10 max-w-4xl text-[13px] leading-relaxed text-muted">
         An estimate, not tax advice. It applies the FY 2025-26 salaried income-tax slabs to twelve months of this gross salary (taxable income = salary × 12) and deducts the EOBI employee share of PKR {EOBI_EMPLOYEE}. It ignores exemptions, surcharge, provident fund, tax credits and other deductions. In NexHR you can edit the slabs and amounts in Settings when the rules change.
       </p>
     </div>

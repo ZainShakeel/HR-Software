@@ -20,12 +20,12 @@ export function PricingCards({ plans, compact = false }: { plans: PricingPlan[];
   return (
     <div>
       {hasYearly && (
-        <div className="mb-8 flex flex-wrap items-center gap-x-4 gap-y-3">
-          <div role="group" aria-label="Billing period" className="relative inline-grid grid-cols-2 rounded-lg border border-line bg-canvas p-1">
-            <span aria-hidden className={cn("absolute bottom-1 left-1 top-1 w-[calc(50%-4px)] rounded-md border border-line bg-white shadow-card transition-transform duration-200", yearly && "translate-x-full")} />
+        <div className="mb-10 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <div role="group" aria-label="Billing period" className="relative inline-grid grid-cols-2 rounded-full bg-white p-1 ring-1 ring-line">
+            <span aria-hidden className={cn("absolute bottom-1 left-1 top-1 w-[calc(50%-4px)] rounded-full bg-noir-900 transition-transform duration-300 ease-[cubic-bezier(.2,.8,.2,1)]", yearly && "translate-x-full")} />
             {[{ y: false, label: "Monthly" }, { y: true, label: "Yearly" }].map((o) => (
               <button key={o.label} type="button" aria-pressed={yearly === o.y} onClick={() => setYearly(o.y)}
-                className={cn("relative h-10 min-w-[104px] rounded-md px-5 text-[14px] font-semibold transition-colors", yearly === o.y ? "text-ink" : "text-muted hover:text-ink")}>
+                className={cn("relative h-10 min-w-[112px] rounded-full px-6 text-[14px] font-semibold transition-colors duration-300", yearly === o.y ? "text-white" : "text-muted hover:text-ink")}>
                 {o.label}
               </button>
             ))}
@@ -34,7 +34,7 @@ export function PricingCards({ plans, compact = false }: { plans: PricingPlan[];
         </div>
       )}
 
-      <div className={cn("grid gap-4", plans.length === 1 && "max-w-md", plans.length === 2 && "max-w-3xl md:grid-cols-2", plans.length === 3 && "lg:grid-cols-3", plans.length >= 4 && "sm:grid-cols-2 xl:grid-cols-4")}>
+      <div className={cn("grid gap-4 lg:gap-5", plans.length === 1 && "max-w-md", plans.length === 2 && "max-w-3xl md:grid-cols-2", plans.length === 3 && "lg:grid-cols-3", plans.length >= 4 && "sm:grid-cols-2 xl:grid-cols-4")}>
         {plans.map((p, i) => {
           const useYearly = yearly && p.priceYearly > 0;
           const price = useYearly ? p.priceYearly : p.priceMonthly;
@@ -43,33 +43,33 @@ export function PricingCards({ plans, compact = false }: { plans: PricingPlan[];
           const features = compact ? p.features.slice(0, 4) : p.features;
           return (
             <article key={p.code} data-plan={p.code}
-              className={cn("relative flex flex-col rounded-xl border bg-white p-6", featured ? "border-brand-600 ring-1 ring-brand-600" : "border-line")}>
+              className={cn("mk-lift relative flex flex-col rounded-3xl p-6 sm:p-8", featured ? "mk-dark mk-navy overflow-hidden shadow-[0_36px_80px_-34px_rgba(56,72,224,.8)]" : "mk-shadow bg-white ring-1 ring-line/70")}>
               <div className="flex min-h-7 items-center justify-between gap-3">
-                <h3 className="font-display text-[19px] font-bold tracking-tight text-ink">{p.name}</h3>
-                {featured && <span className="rounded-md bg-brand-600 px-2 py-1 text-[11px] font-semibold text-white">Recommended</span>}
+                <h3 className={cn("font-display text-[19px] font-bold tracking-tight", featured ? "text-white" : "text-ink")}>{p.name}</h3>
+                {featured && <span className="rounded-full bg-brand-500/30 px-3 py-1 text-[11px] font-semibold text-brand-100 ring-1 ring-brand-300/40">Recommended</span>}
               </div>
-              {p.description && <p className={cn("mt-1.5 text-[14px] leading-relaxed text-muted", plans.length >= 3 && "lg:min-h-[46px]")}>{p.description}</p>}
+              {p.description && <p className={cn("mt-1.5 text-[14px] leading-relaxed", featured ? "text-white/70" : "text-muted", plans.length >= 3 && "lg:min-h-[46px]")}>{p.description}</p>}
               <p className="mt-5 flex flex-wrap items-baseline gap-x-1.5" data-testid="plan-price">
-                {free ? <span className="font-display text-[36px] font-bold leading-none tracking-tight text-ink">Free</span> : (
+                {free ? <span className={cn("font-display text-[40px] font-bold leading-none tracking-tight", featured ? "text-white" : "text-ink")}>Free</span> : (
                   <>
-                    <span className="text-[13px] font-semibold text-muted">{p.currency}</span>
-                    <span key={String(useYearly)} className="mk-fade-in font-display text-[36px] font-bold leading-none tracking-tight text-ink tabular-nums">{fmt(price)}</span>
-                    <span className="text-[14px] text-muted">/ {useYearly ? "year" : "month"}</span>
+                    <span className={cn("text-[13px] font-semibold", featured ? "text-white/60" : "text-muted")}>{p.currency}</span>
+                    <span key={String(useYearly)} className={cn("mk-fade-in font-display text-[44px] font-light leading-none tracking-[-0.03em] tabular-nums", featured ? "text-white" : "text-ink")}>{fmt(price)}</span>
+                    <span className={cn("text-[14px]", featured ? "text-white/60" : "text-muted")}>/ {useYearly ? "year" : "month"}</span>
                   </>
                 )}
               </p>
-              <p className="mt-2 min-h-5 text-[13px] font-medium text-brand-700">
-                {useYearly && savingOf(p) > 0 ? `Save ${p.currency} ${fmt(savingOf(p))} a year (${savingPct(p)}%)` : yearly && !free && p.priceYearly <= 0 ? "Billed monthly" : !yearly && savingPct(p) > 0 ? <span className="font-normal text-muted">or save {savingPct(p)}% with yearly billing</span> : ""}
+              <p className={cn("mt-2 min-h-5 text-[13px] font-medium", featured ? "text-brand-300" : "text-brand-700")}>
+                {useYearly && savingOf(p) > 0 ? `Save ${p.currency} ${fmt(savingOf(p))} a year (${savingPct(p)}%)` : yearly && !free && p.priceYearly <= 0 ? "Billed monthly" : !yearly && savingPct(p) > 0 ? <span className={cn("font-normal", featured ? "text-white/60" : "text-muted")}>or save {savingPct(p)}% with yearly billing</span> : ""}
               </p>
-              <Link href={`/register?plan=${encodeURIComponent(p.code)}`} className={cn(featured ? btnPrimary : btnSecondary, "mt-5")}>
+              <Link href={`/register?plan=${encodeURIComponent(p.code)}`} className={cn(featured ? btnPrimary : btnSecondary, featured && "mk-cta-glow hover:bg-brand-500", "mt-5")}>
                 Start free trial<span className="sr-only"> on the {p.name} plan</span>
               </Link>
-              <p className="mt-6 border-t border-line pt-5 text-[14px] text-ink">Up to <span className="font-semibold tabular-nums">{fmt(p.maxEmployees)}</span> employees</p>
-              <ul className="mt-4 flex-1 space-y-2.5 text-[14px] leading-snug text-ink">
+              <p className={cn("mt-6 border-t pt-5 text-[14px]", featured ? "border-white/10 text-white" : "border-line text-ink")}>Up to <span className="font-semibold tabular-nums">{fmt(p.maxEmployees)}</span> employees</p>
+              <ul className={cn("mt-4 flex-1 space-y-2.5 text-[14px] leading-snug", featured ? "text-white/85" : "text-ink")}>
                 {features.map((f) => (
-                  <li key={f} className="flex gap-2.5"><Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden />{f}</li>
+                  <li key={f} className="flex gap-2.5"><Check className={cn("mt-0.5 h-4 w-4 shrink-0", featured ? "text-brand-300" : "text-brand-600")} aria-hidden />{f}</li>
                 ))}
-                {compact && p.features.length > features.length && <li className="pl-[26px] text-muted">and {p.features.length - features.length} more</li>}
+                {compact && p.features.length > features.length && <li className={cn("pl-[26px]", featured ? "text-white/60" : "text-muted")}>and {p.features.length - features.length} more</li>}
               </ul>
             </article>
           );

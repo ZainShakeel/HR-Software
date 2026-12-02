@@ -29,7 +29,7 @@ export function Wordmark({ className, onDark }: { className?: string; onDark?: b
 
 /** Short label above a heading. */
 export function Eyebrow({ children, className, onDark }: { children: React.ReactNode; className?: string; onDark?: boolean }) {
-  return <p className={cn("text-[13px] font-semibold", onDark ? "text-brand-300" : "text-brand-600", className)}>{children}</p>;
+  return <p className={cn("text-[12px] font-semibold uppercase tracking-[0.16em]", onDark ? "text-brand-300" : "text-brand-600", className)}>{children}</p>;
 }
 
 /** `onDark` is for headings placed on a navy section. */
@@ -37,7 +37,7 @@ export function SectionHeading({ eyebrow, title, text, id, className, onDark }: 
   return (
     <div className={cn("max-w-2xl", className)}>
       {eyebrow && <Eyebrow onDark={onDark}>{eyebrow}</Eyebrow>}
-      <h2 id={id} className={cn("font-display text-[clamp(1.75rem,3.4vw,2.5rem)] font-bold leading-[1.15] tracking-[-0.025em]", onDark ? "text-white" : "text-ink", eyebrow && "mt-3")}>{title}</h2>
+      <h2 id={id} className={cn("font-display text-[clamp(1.875rem,3.8vw,2.875rem)] font-bold leading-[1.1] tracking-[-0.03em]", onDark ? "text-white" : "text-ink", eyebrow && "mt-4")}>{title}</h2>
       {text && <p className={cn("mt-4 text-[17px] leading-relaxed", onDark ? "text-white/70" : "text-muted")}>{text}</p>}
     </div>
   );
@@ -73,7 +73,7 @@ export function Faq({ items }: { items: { q: string; a: string }[] }) {
     <div className="divide-y divide-line border-y border-line">
       {items.map((f) => (
         <details key={f.q} className="group">
-          <summary className="flex min-h-[60px] cursor-pointer items-center justify-between gap-6 py-4 text-[17px] font-semibold leading-snug text-ink hover:text-brand-700">
+          <summary className="flex min-h-[68px] cursor-pointer items-center justify-between gap-6 py-5 text-[17px] font-semibold leading-snug text-ink hover:text-brand-700">
             <span>{f.q}</span>
             <Plus className="h-5 w-5 shrink-0 text-muted transition-transform duration-200 group-open:rotate-45" aria-hidden />
           </summary>
@@ -87,14 +87,14 @@ export function Faq({ items }: { items: { q: string; a: string }[] }) {
 /** Closing call to action: a navy band that runs into the footer. */
 export function CtaBand({ title, text }: { title?: React.ReactNode; text?: string }) {
   return (
-    <section aria-labelledby="cta-title" className="mk-dark bg-noir-900">
-      <Container className="grid gap-8 py-14 sm:py-20 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-16">
+    <section aria-labelledby="cta-title" className="mk-dark mk-navy">
+      <Container className="grid gap-8 py-20 sm:py-28 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-16">
         <div className="max-w-2xl">
           <h2 id="cta-title" className="font-display text-[clamp(1.75rem,3.6vw,2.5rem)] font-bold leading-[1.15] tracking-[-0.025em] text-white">{title ?? "Run next month's payroll from NexHR."}</h2>
           <p className="mt-4 text-[17px] leading-relaxed text-white/70">{text ?? "Create your workspace, add your people and run attendance, leave and payroll together. The trial lasts 14 days and needs no card."}</p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
-          <Link href="/register" className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-brand-600 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-brand-500">Start free trial<ArrowRight className="h-4 w-4" aria-hidden /></Link>
+          <Link href="/register" className="inline-flex h-11 items-center justify-center gap-2 rounded-lg mk-cta-glow bg-brand-600 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-brand-500">Start free trial<ArrowRight className="h-4 w-4" aria-hidden /></Link>
           <Link href="/contact" className="inline-flex h-11 items-center justify-center rounded-lg border border-white/25 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-white/10">Talk to us</Link>
         </div>
       </Container>

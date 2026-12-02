@@ -17,7 +17,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
   return (
     <div className="mk flex min-h-dvh flex-col overflow-x-clip bg-white text-[15px] text-ink antialiased">
       <MarketingStyles />
-      <noscript><style>{"[data-reveal]{opacity:1!important}"}</style></noscript>
+      <noscript><style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style></noscript>
       <MotionRoot />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-brand-600 focus:px-5 focus:py-3 focus:font-semibold focus:text-white">Skip to content</a>
       <Header />
