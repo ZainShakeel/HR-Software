@@ -41,6 +41,7 @@ export async function register(_: ActionResult | null, fd: FormData): Promise<Ac
     await audit({ userId: owner.id, name: owner.name, companyId: company.id }, "REGISTER", "Company", company.id, `Workspace ${company.name} created`);
     await sendMail({ to: owner.email, companyId: company.id, subject: "Welcome to NexHR", text: `Hi ${owner.name},\n\nYour workspace "${company.name}" is ready. Sign in at ${appUrl("/login")} to add your team.\n\nYour 14-day free trial has started.` });
     await onCompanySignup({ company: company.name, companyId: company.id, ownerName: owner.name, ownerEmail: owner.email, phone: company.phone, country: company.country, city: company.city, size: company.size, currency: company.currency, plan: str(fd, "plan") || null });
+    await db.user.update({ where: { id: owner.id }, data: { lastLoginAt: new Date() } });
     await createSession(owner.id);
     redirect("/dashboard?welcome=1");
   });
