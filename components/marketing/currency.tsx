@@ -6,7 +6,7 @@ import { cn } from "@/lib/format";
 
 const KEY = "nexhr-currency";
 /** Currencies offered on the public site. A stored code that is not offered falls back to USD. */
-const HIDDEN = new Set(["PKR"]); // currencies not offered on the public site
+const HIDDEN = new Set<string>(); // add a currency code here to hide it from the public switcher
 const CURRENCIES = ALL_CURRENCIES.filter((c) => !HIDDEN.has(c.code));
 
 interface CurrencyState {
