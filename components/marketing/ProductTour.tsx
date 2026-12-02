@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { ArrowUpRight, Banknote, Briefcase, CalendarDays, Check, Clock, MapPin, Pause, Target, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, Banknote, Briefcase, CalendarDays, Check, Clock, MapPin, Pause, Target, Users, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/format";
 
-const chip = "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium";
-const cap = "text-[10px] font-semibold uppercase tracking-[0.22em] text-ivory/45";
-const box = "rounded-2xl border border-ivory/10 bg-ivory/[0.035]";
+const chip = "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-medium";
+const ok = "bg-emerald-50 text-emerald-700", warn = "bg-amber-50 text-amber-800", info = "bg-brand-50 text-brand-700", plain = "border border-line bg-white text-muted";
+const cap = "text-[13px] font-semibold text-ink";
+const box = "rounded-lg border border-line bg-white";
 
 function PeoplePreview() {
   const rows = [
@@ -19,21 +20,21 @@ function PeoplePreview() {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className={cn(cap, "whitespace-nowrap")}>Employee directory</p>
-        <span className={cn(chip, "whitespace-nowrap border-ivory/15 text-ivory/60")}>42 people · 6 teams</span>
+        <span className="whitespace-nowrap text-[12px] text-muted">42 people · 6 teams</span>
       </div>
-      <ul className={cn(box, "divide-y divide-ivory/10")}>
+      <ul className={cn(box, "divide-y divide-line")}>
         {rows.map((r) => (
-          <li key={r.i} className="flex items-center gap-3 px-3.5 py-3">
-            <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-gold-400/40 bg-noir-800 text-[11px] font-semibold text-gold-200">{r.i}</span>
+          <li key={r.i} className="flex items-center gap-3 px-3.5 py-2.5">
+            <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-100 text-[11px] font-semibold text-brand-800">{r.i}</span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-medium text-ivory/90">{r.n}</p>
-              <p className="truncate text-[11px] text-ivory/50">{r.r} · {r.d}</p>
+              <p className="truncate text-[13px] font-medium text-ink">{r.n}</p>
+              <p className="truncate text-[12px] text-muted">{r.r} · {r.d}</p>
             </div>
-            <span className={cn(chip, r.s === "Active" ? "border-brand-400/30 bg-brand-500/10 text-brand-300" : "border-gold-400/30 bg-gold-400/10 text-gold-200")}>{r.s}</span>
+            <span className={cn(chip, r.s === "Active" ? ok : warn)}>{r.s}</span>
           </li>
         ))}
       </ul>
-      <div className={cn(box, "flex flex-wrap items-center gap-x-5 gap-y-2 px-3.5 py-3 text-[11px] text-ivory/55")}>
+      <div className={cn(box, "flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3.5 py-3 text-[12px] text-muted")}>
         <span>CNIC on file</span><span>NTN</span><span>EOBI number</span><span>Bank details</span><span>Reports to: Finance Manager</span>
       </div>
     </div>
@@ -43,23 +44,23 @@ function PeoplePreview() {
 function AttendancePreview() {
   const codes = "P P P L P W W P P HD P P W W P P P P LV W W P A P P P W W".split(" ");
   const tone: Record<string, string> = {
-    P: "border-brand-400/25 bg-brand-500/15 text-brand-300", L: "border-gold-400/30 bg-gold-400/15 text-gold-200", HD: "border-gold-400/30 bg-gold-400/15 text-gold-200",
-    A: "border-red-400/30 bg-red-400/10 text-red-300", LV: "border-sky-300/25 bg-sky-300/10 text-sky-200", W: "border-ivory/10 bg-transparent text-ivory/30",
+    P: "bg-brand-50 text-brand-700", L: "bg-amber-50 text-amber-800", HD: "bg-amber-50 text-amber-800",
+    A: "bg-red-50 text-red-700", LV: "bg-violet-50 text-violet-700", W: "bg-canvas text-[#9aa0b5]",
   };
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className={cap}>Month view · one employee</p>
-        <span className={cn(chip, "border-ivory/15 text-ivory/60")}><MapPin className="h-3 w-3 text-gold-300" aria-hidden />Geofence 150 m</span>
+        <p className={cap}>Month view, one employee</p>
+        <span className="inline-flex items-center gap-1.5 text-[12px] text-muted"><MapPin className="h-3.5 w-3.5" aria-hidden />Geofence 150 m</span>
       </div>
-      <div className={cn(box, "p-3.5")}>
+      <div className={cn(box, "p-3")}>
         <div role="img" aria-label="Sample month of attendance codes: present, late, half day, absent, leave and weekend" className="grid grid-cols-7 gap-1.5">
-          {codes.map((c, i) => <span key={i} className={cn("grid aspect-square place-items-center rounded-lg border text-[10px] font-semibold sm:text-[11px]", tone[c])}>{c}</span>)}
+          {codes.map((c, i) => <span key={i} className={cn("grid aspect-square place-items-center rounded-md text-[10px] font-semibold sm:text-[11px]", tone[c])}>{c}</span>)}
         </div>
       </div>
-      <dl className="grid grid-cols-4 gap-2 text-center">
+      <dl className={cn(box, "grid grid-cols-4 divide-x divide-line text-center")}>
         {[["Present", "18"], ["Late", "1"], ["Leave", "1"], ["Absent", "1"]].map(([k, v]) => (
-          <div key={k} className={cn(box, "px-1 py-2.5")}><dd className="font-display text-xl font-light text-ivory">{v}</dd><dt className="mt-0.5 text-[10px] uppercase tracking-wider text-ivory/45">{k}</dt></div>
+          <div key={k} className="px-1 py-2.5"><dd className="font-display text-lg font-bold text-ink tabular-nums">{v}</dd><dt className="text-[11px] text-muted">{k}</dt></div>
         ))}
       </dl>
     </div>
@@ -74,20 +75,20 @@ function LeavePreview() {
       <ul className={cn(box, "space-y-4 p-4")}>
         {bal.map((b) => (
           <li key={b.n}>
-            <div className="flex items-baseline justify-between gap-3 text-[13px]"><span className="text-ivory/85">{b.n} leave</span><span className="tabular-nums text-ivory/55">{b.total - b.used} of {b.total} days left</span></div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ivory/10"><div className="h-full rounded-full bg-gradient-to-r from-gold-500 to-gold-300" style={{ width: `${((b.total - b.used) / b.total) * 100}%` }} /></div>
+            <div className="flex items-baseline justify-between gap-3 text-[13px]"><span className="font-medium text-ink">{b.n} leave</span><span className="tabular-nums text-muted">{b.total - b.used} of {b.total} days left</span></div>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-brand-600" style={{ width: `${((b.total - b.used) / b.total) * 100}%` }} /></div>
           </li>
         ))}
       </ul>
       <div className={cn(box, "p-4")}>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[13px] font-medium text-ivory/90">Annual leave request</p>
-            <p className="mt-0.5 text-[11px] text-ivory/50">Mon to Tue · 2 working days · weekend skipped</p>
+            <p className="text-[13px] font-medium text-ink">Annual leave request</p>
+            <p className="mt-0.5 text-[12px] text-muted">Mon to Tue · 2 working days · weekend skipped</p>
           </div>
-          <span className={cn(chip, "shrink-0 border-brand-400/30 bg-brand-500/10 text-brand-300")}><Check className="h-3 w-3" aria-hidden />Approved</span>
+          <span className={cn(chip, ok, "shrink-0")}><Check className="h-3 w-3" aria-hidden />Approved</span>
         </div>
-        <p className="mt-3 border-t border-ivory/10 pt-3 text-[11px] text-ivory/50">Approved by the reporting manager · balance updated</p>
+        <p className="mt-3 border-t border-line pt-3 text-[12px] text-muted">Approved by the reporting manager · balance updated</p>
       </div>
     </div>
   );
@@ -98,20 +99,22 @@ function PayrollPreview() {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <p className={cap}>Payslip · sample</p>
-        <span className={cn(chip, "border-gold-400/30 bg-gold-400/10 text-gold-200")}>Approved</span>
+        <p className={cap}>Payslip, sample</p>
+        <span className={cn(chip, ok)}>Approved</span>
       </div>
-      <dl className={cn(box, "divide-y divide-ivory/10 px-4")}>
-        {lines.map(([k, v, earn]) => (
-          <div key={k} className="flex items-center justify-between gap-3 py-2.5 text-[13px]">
-            <dt className="text-ivory/65">{k}</dt>
-            <dd className={cn("tabular-nums", earn ? "text-ivory/90" : "text-red-300/90")}>{earn ? "" : "− "}{v}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="flex items-end justify-between gap-3 rounded-2xl border border-gold-400/30 bg-gold-400/[0.07] px-4 py-3.5">
-        <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-200">Net pay</span>
-        <span className="font-display text-2xl font-light text-ivory tabular-nums"><span className="mr-1.5 font-sans text-[11px] font-medium tracking-widest text-gold-300">PKR</span>143,630</span>
+      <div className={box}>
+        <dl className="divide-y divide-line px-4">
+          {lines.map(([k, v, earn]) => (
+            <div key={k} className="flex items-center justify-between gap-3 py-2.5 text-[13px]">
+              <dt className="text-muted">{k}</dt>
+              <dd className={cn("tabular-nums", earn ? "text-ink" : "text-red-700")}>{earn ? "" : "− "}{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="flex items-baseline justify-between gap-3 rounded-b-lg border-t border-line bg-brand-50 px-4 py-3">
+          <span className="text-[13px] font-semibold text-ink">Net pay</span>
+          <span className="font-display text-xl font-bold tracking-tight text-ink tabular-nums"><span className="mr-1 text-[11px] font-semibold text-muted">PKR</span>143,630</span>
+        </div>
       </div>
     </div>
   );
@@ -122,22 +125,22 @@ function RecruitmentPreview() {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className={cap}>Opening · Sales Executive</p>
-        <span className={cn(chip, "border-brand-400/30 bg-brand-500/10 text-brand-300")}>Listed on careers page</span>
+        <p className={cap}>Opening: Sales Executive</p>
+        <span className={cn(chip, info)}>Listed on careers page</span>
       </div>
-      <ol className="grid grid-cols-5 gap-1.5">
-        {stages.map((s, i) => (
-          <li key={s.n} className={cn(box, "px-1 py-3 text-center", i === 4 && "border-gold-400/40 bg-gold-400/[0.08]")}>
-            <p className="font-display text-xl font-light text-ivory sm:text-2xl">{s.c}</p>
-            <p className="mt-1 truncate text-[9px] uppercase tracking-wider text-ivory/45 sm:text-[10px]">{s.n}</p>
+      <ol className={cn(box, "grid grid-cols-5 divide-x divide-line text-center")}>
+        {stages.map((s) => (
+          <li key={s.n} className="px-1 py-3">
+            <p className="font-display text-lg font-bold text-ink tabular-nums sm:text-xl">{s.c}</p>
+            <p className="mt-0.5 truncate text-[10px] text-muted sm:text-[11px]">{s.n}</p>
           </li>
         ))}
       </ol>
-      <ul className={cn(box, "divide-y divide-ivory/10")}>
+      <ul className={cn(box, "divide-y divide-line")}>
         {[["Candidate A", "Interview · Thu 11:00", "Rating 4 / 5"], ["Candidate B", "Offer sent", "Joining date set"], ["Candidate C", "Screening", "Resume received"]].map(([n, a, b]) => (
-          <li key={n} className="flex items-center justify-between gap-3 px-3.5 py-3">
-            <div className="min-w-0"><p className="truncate text-[13px] font-medium text-ivory/90">{n}</p><p className="truncate text-[11px] text-ivory/50">{a}</p></div>
-            <span className="shrink-0 text-[11px] text-ivory/50">{b}</span>
+          <li key={n} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+            <div className="min-w-0"><p className="truncate text-[13px] font-medium text-ink">{n}</p><p className="truncate text-[12px] text-muted">{a}</p></div>
+            <span className={cn(chip, plain, "shrink-0")}>{b}</span>
           </li>
         ))}
       </ul>
@@ -149,21 +152,21 @@ function PerformancePreview() {
   const goals = [{ n: "Close quarterly accounts on time", w: 40, p: 80 }, { n: "Reduce payroll corrections", w: 35, p: 55 }, { n: "Mentor one junior analyst", w: 25, p: 100 }];
   return (
     <div className="space-y-3">
-      <p className={cap}>Goals · review cycle</p>
+      <p className={cap}>Goals, review cycle</p>
       <ul className={cn(box, "space-y-4 p-4")}>
         {goals.map((g) => (
           <li key={g.n}>
-            <div className="flex items-baseline justify-between gap-3 text-[13px]"><span className="min-w-0 truncate text-ivory/85">{g.n}</span><span className="shrink-0 tabular-nums text-ivory/55">{g.p}%</span></div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ivory/10"><div className="h-full rounded-full bg-gradient-to-r from-brand-600 to-brand-300" style={{ width: `${g.p}%` }} /></div>
-            <p className="mt-1.5 text-[10px] uppercase tracking-wider text-ivory/40">Weight {g.w}%</p>
+            <div className="flex items-baseline justify-between gap-3 text-[13px]"><span className="min-w-0 truncate font-medium text-ink">{g.n}</span><span className="shrink-0 tabular-nums text-muted">{g.p}%</span></div>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full rounded-full bg-brand-600" style={{ width: `${g.p}%` }} /></div>
+            <p className="mt-1.5 text-[11px] text-muted">Weight {g.w}%</p>
           </li>
         ))}
       </ul>
-      <div className="grid grid-cols-2 gap-2">
+      <dl className={cn(box, "grid grid-cols-2 divide-x divide-line")}>
         {[["Self review", "4.0"], ["Manager review", "4.5"]].map(([k, v]) => (
-          <div key={k} className={cn(box, "px-4 py-3")}><p className="text-[11px] text-ivory/50">{k}</p><p className="mt-1 font-display text-2xl font-light text-ivory">{v}<span className="ml-1 font-sans text-xs text-ivory/40">/ 5</span></p></div>
+          <div key={k} className="flex flex-col-reverse px-4 py-3"><dt className="text-[12px] text-muted">{k}</dt><dd className="font-display text-xl font-bold text-ink tabular-nums">{v}<span className="ml-1 font-sans text-xs font-normal text-muted">/ 5</span></dd></div>
         ))}
-      </div>
+      </dl>
     </div>
   );
 }
@@ -184,7 +187,7 @@ const STOPS: Stop[] = [
     bullets: ["Individual goals with weight, due date and progress", "Self review followed by the manager review", "Competency ratings and a final rating per employee", "Achievements and improvement areas recorded for the next cycle"] },
 ];
 
-/** Tabbed product tour. Advances on its own every six seconds and pauses while hovered or focused. */
+/** Tabbed product tour, designed for a navy section: dark text column, light app preview. Advances on its own every six seconds and pauses while hovered or focused. */
 export function ProductTour() {
   const [active, setActive] = useState(0);
   const [hover, setHover] = useState(false);
@@ -208,58 +211,49 @@ export function ProductTour() {
 
   return (
     <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocus={() => setFocus(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocus(false); }}
-      className="grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.6fr)] lg:gap-10">
+      className="grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
       <div className="min-w-0">
         <div ref={listRef} role="tablist" aria-label="Product areas" onKeyDown={onKey}
-          className="mk-noscroll relative -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:border-t lg:border-noir-900/10 lg:px-0 lg:pb-0">
+          className="mk-noscroll relative -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:px-8 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:px-0 lg:pb-0">
           {STOPS.map((s, i) => {
             const on = i === active;
             return (
               <button key={s.id} ref={(el) => { tabs.current[i] = el; }} type="button" role="tab" id={`tour-tab-${s.id}`} aria-selected={on} aria-controls={`tour-panel-${s.id}`} tabIndex={on ? 0 : -1}
                 onClick={() => go(i)}
-                className={cn("group relative flex min-h-12 shrink-0 items-center gap-3 overflow-hidden rounded-full border px-5 text-left transition-colors duration-300 lg:min-h-[76px] lg:rounded-none lg:border-0 lg:border-b lg:border-noir-900/10 lg:px-2",
-                  on ? "border-noir-900 bg-noir-900 text-ivory lg:bg-transparent lg:text-noir-900" : "border-noir-900/15 text-noir-900/65 hover:text-noir-900")}>
-                <span aria-hidden className={cn("hidden w-8 text-xs tabular-nums tracking-widest lg:block", on ? "text-[#86672c]" : "text-noir-900/35")}>0{i + 1}</span>
-                <s.icon className={cn("h-4 w-4 shrink-0 lg:hidden", on ? "text-gold-300" : "text-noir-900/45")} aria-hidden />
-                <span className="min-w-0 lg:flex-1">
-                  <span className={cn("block whitespace-nowrap text-[15px] font-medium lg:font-display lg:text-[26px] lg:font-light lg:tracking-tight", on && "lg:italic")}>{s.label}</span>
-                </span>
-                <s.icon className={cn("hidden h-5 w-5 shrink-0 transition-colors lg:block", on ? "text-[#86672c]" : "text-noir-900/30 group-hover:text-noir-900/60")} aria-hidden />
+                className={cn("relative flex min-h-11 shrink-0 items-center gap-2.5 overflow-hidden rounded-lg border px-4 text-left text-[15px] font-medium transition-colors lg:px-3",
+                  on ? "border-white/15 bg-noir-800 font-semibold text-white" : "border-white/15 text-white/70 hover:text-white lg:border-transparent")}>
+                <s.icon className={cn("h-4 w-4 shrink-0", on ? "text-brand-300" : "text-white/55")} aria-hidden />
+                <span className="whitespace-nowrap">{s.label}</span>
                 {on && <span key={active} aria-hidden style={{ animationPlayState: paused ? "paused" : "running" }} onAnimationEnd={() => go(active + 1)}
-                  className="mk-progress absolute inset-x-0 bottom-0 h-0.5 bg-gold-400 lg:h-px lg:bg-[#86672c]" />}
+                  className="mk-progress absolute inset-x-0 bottom-0 h-0.5 bg-brand-400" />}
               </button>
             );
           })}
         </div>
-        <p className="mt-4 hidden min-h-5 items-center gap-2 text-xs text-noir-900/50 lg:flex" aria-live="off">
-          {paused ? <><Pause className="h-3.5 w-3.5" aria-hidden />Paused while you look</> : "Advances every six seconds · use the arrow keys to move"}
+        <p className="mt-4 hidden min-h-5 items-center gap-2 px-3 text-[12px] text-white/60 lg:flex" aria-live="off">
+          {paused ? <><Pause className="h-3.5 w-3.5" aria-hidden />Paused</> : "Moves on every six seconds"}
         </p>
       </div>
 
-      <div className="relative grid min-w-0 overflow-hidden rounded-[28px] bg-noir-950 shadow-[0_40px_90px_-40px_rgba(4,16,12,.75)] ring-1 ring-noir-900/10">
-        <div aria-hidden className="mk-grid pointer-events-none absolute inset-0" />
-        <div aria-hidden className="pointer-events-none absolute right-[-8rem] top-[-10rem] h-[26rem] w-[26rem] rounded-full bg-[radial-gradient(closest-side,rgba(15,143,99,.35),transparent)]" />
+      <div className="relative grid min-w-0 overflow-hidden rounded-xl border border-white/10 bg-noir-800">
         {STOPS.map((s, i) => {
           const on = i === active;
           return (
             <div key={s.id} role="tabpanel" id={`tour-panel-${s.id}`} aria-labelledby={`tour-tab-${s.id}`} aria-hidden={!on} inert={!on} tabIndex={on ? 0 : -1}
-              className={cn("relative col-start-1 row-start-1 grid min-w-0 gap-8 p-5 transition-[opacity,transform] duration-500 sm:p-8 md:grid-cols-2 md:gap-10 lg:p-10", on ? "opacity-100" : "pointer-events-none invisible translate-y-2 opacity-0")}>
-              <div className="flex min-w-0 flex-col">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.26em] text-gold-300">{s.label}</p>
-                <h3 className="mt-4 font-display text-[28px] font-light leading-[1.1] tracking-tight text-ivory/90 sm:text-[34px]">{s.title}</h3>
-                <p className="mt-3 text-[15px] leading-relaxed text-ivory/60">{s.text}</p>
-                <ul className="mt-6 space-y-3.5">
+              className={cn("col-start-1 row-start-1 grid min-w-0 transition-opacity duration-200 md:grid-cols-2", on ? "opacity-100" : "pointer-events-none invisible opacity-0")}>
+              <div className="flex min-w-0 flex-col p-5 sm:p-8">
+                <h3 className="font-display text-[22px] font-bold leading-tight tracking-tight text-white sm:text-[26px]">{s.title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-white/70">{s.text}</p>
+                <ul className="mt-6 space-y-3">
                   {s.bullets.map((b) => (
-                    <li key={b} className="flex gap-3 text-[14px] leading-relaxed text-ivory/75">
-                      <span aria-hidden className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full border border-gold-400/40 text-gold-300"><Check className="h-3 w-3" /></span>{b}
-                    </li>
+                    <li key={b} className="flex gap-3 text-[14px] leading-relaxed text-white/85"><Check className="mt-1 h-4 w-4 shrink-0 text-brand-300" aria-hidden />{b}</li>
                   ))}
                 </ul>
-                <Link href={s.href} className="group mt-auto inline-flex min-h-11 items-center gap-1.5 self-start pt-6 text-[14px] font-medium text-gold-300 hover:text-gold-200">
-                  Everything in {s.label.toLowerCase()}<ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+                <Link href={s.href} className="mt-auto inline-flex min-h-11 items-center gap-1.5 self-start pt-6 text-[14px] font-semibold text-brand-300 hover:text-white">
+                  Everything in {s.label.toLowerCase()}<ArrowRight className="h-4 w-4" aria-hidden />
                 </Link>
               </div>
-              <div className="min-w-0 self-center"><s.Preview /></div>
+              <div className="flex min-w-0 flex-col justify-center p-3 pt-0 sm:p-5 sm:pt-0 md:pl-0 md:pt-5"><div className="rounded-lg bg-canvas p-4 sm:p-6"><s.Preview /></div></div>
             </div>
           );
         })}

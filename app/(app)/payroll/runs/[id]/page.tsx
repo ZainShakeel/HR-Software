@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle, Banknote, Building2, CheckCircle2, Download, Landmark, MinusCircle, RefreshCw, Users, Wallet } from "lucide-react";
+import { AlertTriangle, Banknote, Building2, CheckCircle2, Download, Landmark, MinusCircle, Pencil, RefreshCw, Trash2, Users, Wallet } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/permissions";
 import { fmtDateTime, monthName } from "@/lib/dates";
 import { fullName, money, num, round2 } from "@/lib/format";
-import { Button, buttonClass, EmptyState, FilterBar, Input, LinkButton, PageHeader, Person, Section, StatCard, StatusBadge, Table, TBody, TD, TH, THead, TR } from "@/components/ui";
-import { ActionButton } from "@/components/ui/client";
+import { Button, buttonClass, Checkbox, EmptyState, Field, FilterBar, FormGrid, Input, LinkButton, Select, PageHeader, Person, Section, StatCard, StatusBadge, Table, TBody, TD, TH, THead, TR } from "@/components/ui";
+import { ActionButton, ActionForm, Modal } from "@/components/ui/client";
 import { DeleteRunButton } from "@/components/payroll/DeleteRunButton";
-import { approveRun, markRunPaid, recalculateRun, reopenRun } from "../../actions";
+import { addRunAdjustment, approveRun, editApprovedRun, markRunPaid, recalculateRun, removeRunAdjustment, reopenRun } from "../../actions";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -31,6 +31,8 @@ export default async function PayrollRunPage({ params, searchParams }: { params:
     orderBy: { employee: { code: "asc" } },
   });
   const slips = q ? all.filter((p) => `${fullName(p.employee)} ${p.employee.code} ${p.department ?? ""} ${p.designation ?? ""}`.toLowerCase().includes(q)) : all;
+  const editable = run.status === "DRAFT";
+  const adjustments = editable ? await db.payrollAdjustment.findMany({ where: { companyId: s.companyId, month: run.month, year: run.year }, orderBy: { createdAt: "asc" } }) : [];
   const tax = round2(all.reduce((a, p) => a + p.incomeTax, 0));
   const label = `${monthName(run.month)} ${run.year}`;
   const warnings = (run.note ?? "").split("\n").map((w) => w.trim()).filter(Boolean);
@@ -66,13 +68,19 @@ export default async function PayrollRunPage({ params, searchParams }: { params:
             )}
             {run.status === "APPROVED" && (
               <>
-                <ActionButton action={reopenRun.bind(null, run.id)} variant="outline" size="md" confirm="Reopen this payroll as a draft? Payslips will be hidden from employees until it is approved again.">Reopen as draft</ActionButton>
+                <ActionButton action={editApprovedRun.bind(null, run.id)} variant="outline" size="md" confirm="Editing reopens this payroll as a draft and hides payslips from employees until you approve it again. Continue?"><Pencil className="h-4 w-4" />Edit payroll</ActionButton>
                 <ActionButton action={markRunPaid.bind(null, run.id)} variant="primary" size="md" confirm={`Mark payroll for ${label} as paid? Loan instalments will be booked, expense claims marked reimbursed and every employee notified. This cannot be undone.`}><Banknote className="h-4 w-4" />Mark as paid</ActionButton>
               </>
             )}
           </>
         }
       />
+
+      {editable && (
+        <div className="mb-5 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-sm text-brand-900">
+          <span className="font-semibold">This payroll is a draft, so you can edit it.</span> Use <b>Edit</b> on any employee to add a bonus, arrears or a deduction; totals are recalculated straight away. To change a salary, attendance or leave, fix it in that module and press Recalculate.
+        </div>
+      )}
 
       {warnings.length > 0 && (
         <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
@@ -82,7 +90,7 @@ export default async function PayrollRunPage({ params, searchParams }: { params:
         </div>
       )}
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard label="Employees" value={num(run.employeeCount)} hint={cashCount ? `${cashCount} cash / cheque` : "All by bank transfer"} icon={<Users />} />
         <StatCard label="Gross earnings" value={money(run.totalGross, cur)} icon={<Banknote />} tone="blue" />
         <StatCard label="Deductions" value={money(run.totalDeductions, cur)} hint="Incl. tax" icon={<MinusCircle />} tone="red" />
@@ -116,11 +124,52 @@ export default async function PayrollRunPage({ params, searchParams }: { params:
                   <TD className="text-right tabular-nums">{num(p.paidDays, 1)}</TD>
                   <TD className={`text-right tabular-nums ${p.absentDays ? "text-red-600" : "text-muted"}`}>{num(p.absentDays, 1)}</TD>
                   <TD className={`text-right tabular-nums ${p.lateCount ? "text-amber-700" : "text-muted"}`}>{p.lateCount}</TD>
-                  <TD className="text-right tabular-nums">{money(p.totalEarnings, cur)}</TD>
-                  <TD className="text-right tabular-nums">{money(p.totalDeductions, cur)}</TD>
-                  <TD className="text-right tabular-nums">{money(p.incomeTax, cur)}</TD>
-                  <TD className="text-right font-semibold tabular-nums">{money(p.netPay, cur)}{p.note && <span title={p.note} className="ml-1 inline-block align-middle text-amber-600"><AlertTriangle className="h-3.5 w-3.5" /></span>}</TD>
-                  <TD className="text-right"><LinkButton href={`/payroll/payslips/${p.id}`} variant="ghost" size="sm">Payslip</LinkButton></TD>
+                  <TD className="text-right tabular-nums">{money(Math.round(p.totalEarnings), cur)}</TD>
+                  <TD className="text-right tabular-nums">{money(Math.round(p.totalDeductions), cur)}</TD>
+                  <TD className="text-right tabular-nums">{money(Math.round(p.incomeTax), cur)}</TD>
+                  <TD className="text-right font-semibold tabular-nums">{money(Math.round(p.netPay), cur)}{p.note && <span title={p.note} className="ml-1 inline-block align-middle text-amber-600"><AlertTriangle className="h-3.5 w-3.5" /></span>}</TD>
+                  <TD className="text-right">
+                    <span className="inline-flex items-center gap-1.5">
+                      <LinkButton href={`/payroll/payslips/${p.id}`} variant="ghost" size="sm">Payslip</LinkButton>
+                      {editable && (
+                        <Modal trigger={<Button variant="secondary" size="sm"><Pencil className="h-3.5 w-3.5" />Edit</Button>} title={`Edit pay: ${fullName(p.employee)}`} description={`${label} · current net pay ${money(p.netPay, cur)}`}>
+                          {(() => {
+                            const mine = adjustments.filter((a) => a.employeeId === p.employee.id);
+                            return (
+                              <div className="space-y-5">
+                                <div>
+                                  <div className="mb-2 text-[13px] font-semibold text-ink">One-off lines this month</div>
+                                  {mine.length === 0 ? <p className="text-[13px] text-muted">None yet. Add a bonus, arrears, commission or a deduction below.</p> : (
+                                    <ul className="divide-y divide-line rounded-lg border border-line">
+                                      {mine.map((a) => (
+                                        <li key={a.id} className="flex items-center justify-between gap-3 px-3 py-2">
+                                          <span className="min-w-0"><span className="block truncate font-medium text-ink">{a.name}</span><span className="text-xs text-muted">{a.type === "EARNING" ? (a.taxable ? "Earning · taxable" : "Earning · non-taxable") : "Deduction"}{a.note ? ` · ${a.note}` : ""}</span></span>
+                                          <span className="flex shrink-0 items-center gap-2">
+                                            <span className={`tabular-nums font-semibold ${a.type === "EARNING" ? "text-ink" : "text-red-600"}`}>{a.type === "EARNING" ? "+" : "−"}{money(a.amount, cur)}</span>
+                                            <ActionButton action={removeRunAdjustment.bind(null, run.id, a.id)} variant="ghost" size="icon" title="Remove" confirm={`Remove "${a.name}" and recalculate?`}><Trash2 className="h-4 w-4" /></ActionButton>
+                                          </span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  )}
+                                </div>
+                                <ActionForm action={addRunAdjustment.bind(null, run.id, p.employee.id)} submitLabel="Apply and recalculate">
+                                  <div className="text-[13px] font-semibold text-ink">Add a line</div>
+                                  <FormGrid>
+                                    <Field label="Type"><Select name="type" defaultValue="EARNING"><option value="EARNING">Earning (adds to pay)</option><option value="DEDUCTION">Deduction (reduces pay)</option></Select></Field>
+                                    <Field label="Amount" required><Input name="amount" type="number" min="1" step="0.01" required /></Field>
+                                  </FormGrid>
+                                  <Field label="Name" required hint="For example: Bonus, Arrears, Commission, Fine"><Input name="name" maxLength={60} required /></Field>
+                                  <Field label="Note"><Input name="note" /></Field>
+                                  <Checkbox name="taxable" defaultChecked label="Taxable (earnings only)" />
+                                </ActionForm>
+                              </div>
+                            );
+                          })()}
+                        </Modal>
+                      )}
+                    </span>
+                  </TD>
                 </TR>
               ))}
             </TBody>

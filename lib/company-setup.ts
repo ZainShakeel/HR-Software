@@ -47,7 +47,7 @@ export async function provisionCompany(input: {
 
   await db.leaveType.createMany({
     data: [
-      { name: "Annual Leave", code: "AL", color: "#07845A", daysPerYear: 14, carryForward: true, maxCarryForward: 7, encashable: true, minNoticeDays: 3, availableAfterMonths: 3 },
+      { name: "Annual Leave", code: "AL", color: "#3848E0", daysPerYear: 14, carryForward: true, maxCarryForward: 7, encashable: true, minNoticeDays: 3, availableAfterMonths: 3 },
       { name: "Casual Leave", code: "CL", color: "#0EA5E9", daysPerYear: 10 },
       { name: "Sick Leave", code: "SL", color: "#F59E0B", daysPerYear: 8 },
       { name: "Maternity Leave", code: "ML", color: "#DB2777", daysPerYear: 90, applicableGender: "FEMALE", allowHalfDay: false },

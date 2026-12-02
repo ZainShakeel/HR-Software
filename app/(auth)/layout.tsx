@@ -1,38 +1,36 @@
-import Image from "next/image";
 import Link from "next/link";
+import { Check } from "lucide-react";
 import { Toaster } from "@/components/ui/client";
 
 const POINTS = [
-  ["People", "Employee records, documents and a live org chart"],
-  ["Time", "Geofenced attendance, shifts and leave with automatic balances"],
-  ["Pay", "One-click payroll with tax, EOBI, loans and payslips"],
-  ["Grow", "Hiring pipeline, onboarding checklists and performance reviews"],
+  "Employee records, documents and org chart",
+  "Attendance with office geofencing, shifts and leave balances",
+  "Monthly payroll with income tax, EOBI, loans and payslips",
+  "Hiring pipeline, onboarding checklists and performance reviews",
 ];
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <Toaster>
-      <div className="grid min-h-dvh bg-ivory lg:grid-cols-[1fr_1.05fr]">
+      <div className="grid min-h-dvh bg-white lg:grid-cols-[1fr_1fr]">
         <div className="flex flex-col px-6 py-7 sm:px-12">
-          <Link href="/" className="inline-flex items-center"><Image src="/nexhr-logo.png" alt="NexHR" width={150} height={62} priority className="h-11 w-auto" /></Link>
-          <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10 [&_h1]:font-display [&_h1]:text-[30px] [&_h1]:font-medium">{children}</div>
-          <p className="text-xs text-muted">© {new Date().getFullYear()} NexHR. Smarter People. Stronger Business.</p>
+          <Link href="/" className="inline-flex items-center gap-2.5 self-start">
+            <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-600 font-display text-sm font-extrabold text-white">N</span>
+            <span className="font-display text-lg font-extrabold tracking-tight text-ink">NexHR</span>
+          </Link>
+          <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10 [&_h1]:font-display [&_h1]:text-[28px] [&_h1]:font-bold">{children}</div>
+          <p className="text-xs text-muted">© {new Date().getFullYear()} NexHR</p>
         </div>
-        <div className="relative hidden overflow-hidden bg-noir-950 lg:block">
-          <div className="absolute inset-0 bg-[radial-gradient(70%_55%_at_75%_10%,rgba(15,143,99,0.35),transparent_60%),radial-gradient(50%_40%_at_10%_95%,rgba(212,182,118,0.16),transparent_60%)]" />
-          <div className="absolute inset-0 opacity-[0.07] [background-image:linear-gradient(rgba(255,255,255,0.6)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.6)_1px,transparent_1px)] [background-size:56px_56px]" />
-          <div className="relative flex h-full flex-col justify-center px-14 xl:px-20">
-            <div className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-gold-300"><span className="h-px w-8 bg-gold-400/70" />The complete HR suite</div>
-            <h2 className="mt-5 max-w-lg font-display text-[42px] font-light leading-[1.1] tracking-tight text-ivory">One place for your people, time and <em className="text-gold-300">payroll</em>.</h2>
-            <dl className="mt-10 max-w-lg divide-y divide-white/10 border-y border-white/10">
-              {POINTS.map(([k, v]) => (
-                <div key={k} className="flex gap-6 py-4">
-                  <dt className="w-16 shrink-0 font-display text-lg text-gold-300">{k}</dt>
-                  <dd className="text-[15px] leading-relaxed text-ivory/70">{v}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+        <div className="hidden bg-noir-900 lg:flex lg:flex-col lg:justify-center lg:px-16 xl:px-24">
+          <p className="text-[13px] font-semibold text-brand-300">HR, attendance and payroll</p>
+          <h2 className="mt-3 max-w-md font-display text-[34px] font-bold leading-[1.15] tracking-tight text-white">Run the whole month from one workspace.</h2>
+          <ul className="mt-8 max-w-md space-y-4">
+            {POINTS.map((t) => (
+              <li key={t} className="flex gap-3 text-[15px] leading-relaxed text-white/75">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-500 text-white"><Check className="h-3 w-3" strokeWidth={3} /></span>{t}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </Toaster>

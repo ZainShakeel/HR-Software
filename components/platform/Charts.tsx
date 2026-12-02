@@ -1,10 +1,10 @@
 "use client";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-const GREEN = "#07845a";
-const PALETTE = ["#07845a", "#33a577", "#0ea5e9", "#f59e0b", "#7c3aed", "#db2777", "#64748b"];
-const axis = { fontSize: 11, fill: "#64756d" };
-const tooltipStyle = { borderRadius: 10, border: "1px solid #e4eae7", fontSize: 12, boxShadow: "0 4px 14px rgb(16 40 30 / 0.08)" };
+const GREEN = "#3848e0";
+const PALETTE = ["#3848e0", "#9ab0ff", "#14b8a6", "#f59e0b", "#7c3aed", "#db2777", "#64748b"];
+const axis = { fontSize: 11, fill: "#5f6683" };
+const tooltipStyle = { borderRadius: 10, border: "1px solid #e4e6eb", fontSize: 12, boxShadow: "0 4px 14px rgb(21 26 51 / 0.08)" };
 const compact = (n: number) => new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
 const full = (n: number) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(n);
 
@@ -14,10 +14,10 @@ export function SignupsChart({ data }: { data: { label: string; count: number }[
     <div className="h-64 w-full" role="img" aria-label="Bar chart of company sign-ups per month over the last 12 months">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#e4eae7" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="#e4e6eb" vertical={false} />
           <XAxis dataKey="label" tick={axis} tickLine={false} axisLine={false} interval="preserveStartEnd" />
           <YAxis tick={axis} tickLine={false} axisLine={false} allowDecimals={false} />
-          <Tooltip cursor={{ fill: "#ecf8f2" }} contentStyle={tooltipStyle} formatter={(v) => [full(Number(v)), "Sign-ups"]} />
+          <Tooltip cursor={{ fill: "#eff3ff" }} contentStyle={tooltipStyle} formatter={(v) => [full(Number(v)), "Sign-ups"]} />
           <Bar isAnimationActive={false} dataKey="count" fill={GREEN} radius={[4, 4, 0, 0]} maxBarSize={28} />
         </BarChart>
       </ResponsiveContainer>
@@ -37,7 +37,7 @@ export function RevenueChart({ data, currency }: { data: { label: string; amount
               <stop offset="100%" stopColor={GREEN} stopOpacity={0.02} />
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="#e4eae7" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="#e4e6eb" vertical={false} />
           <XAxis dataKey="label" tick={axis} tickLine={false} axisLine={false} interval="preserveStartEnd" />
           <YAxis tick={axis} tickLine={false} axisLine={false} tickFormatter={(v) => compact(Number(v))} width={44} />
           <Tooltip contentStyle={tooltipStyle} formatter={(v) => [`${currency} ${full(Number(v))}`, "Revenue"]} />

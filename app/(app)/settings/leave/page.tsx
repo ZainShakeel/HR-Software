@@ -126,7 +126,7 @@ function LeaveTypeForm({ type: t }: { type?: LeaveType }) {
       <FormGrid cols={3}>
         <Field label="Name" required className="sm:col-span-2 lg:col-span-1"><Input name="name" required maxLength={60} defaultValue={t?.name} placeholder="Annual Leave" /></Field>
         <Field label="Code" required hint="Short code, e.g. AL"><Input name="code" required maxLength={10} defaultValue={t?.code} placeholder="AL" className="uppercase" /></Field>
-        <Field label="Colour"><Input type="color" name="color" defaultValue={t?.color ?? "#07845A"} className="h-9 p-1" /></Field>
+        <Field label="Colour"><Input type="color" name="color" defaultValue={t?.color ?? "#3848E0"} className="h-9 p-1" /></Field>
       </FormGrid>
       <FormGrid cols={3}>
         <Field label="Days per year" hint="Entitlement for a full year"><Input type="number" name="daysPerYear" min={0} max={366} step={0.5} defaultValue={t?.daysPerYear ?? 0} /></Field>

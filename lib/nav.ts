@@ -8,8 +8,8 @@ export const NAV: NavGroup[] = [
     { href: "/announcements", label: "Announcements", icon: "Megaphone", for: "all" },
   ] },
   { title: "People", items: [
-    { href: "/people", label: "Employees", icon: "Users", for: "all" },
-    { href: "/people/org-chart", label: "Org Chart", icon: "Network", for: "all" },
+    { href: "/people", label: "Employees", icon: "Users", for: "manager" },
+    { href: "/people/org-chart", label: "Org Chart", icon: "Network", for: "manager" },
     { href: "/recruitment", label: "Recruitment", icon: "Briefcase", for: "manager" },
     { href: "/onboarding", label: "Onboarding & Tasks", icon: "ListChecks", for: "all" },
     { href: "/offboarding", label: "Offboarding", icon: "DoorOpen", for: "all" },

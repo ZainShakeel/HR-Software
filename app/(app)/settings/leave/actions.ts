@@ -25,7 +25,7 @@ export async function saveLeaveType(_: ActionResult | null, fd: FormData): Promi
     const name = reqStr(fd, "name", "Name");
     const code = reqStr(fd, "code", "Code").toUpperCase().replace(/\s+/g, "");
     if (!/^[A-Z0-9_-]{1,10}$/.test(code)) throw new UserError("Code must be 1-10 letters or digits, e.g. AL.");
-    const color = str(fd, "color") || "#07845A";
+    const color = str(fd, "color") || "#3848E0";
     if (!/^#[0-9a-fA-F]{6}$/.test(color)) throw new UserError("Please pick a valid colour.");
     const accrual = str(fd, "accrual") === "MONTHLY" ? "MONTHLY" : "YEARLY";
     const gender = str(fd, "applicableGender");

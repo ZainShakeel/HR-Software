@@ -26,17 +26,16 @@ export function ModuleIndex({ items }: { items: { id: string; title: string }[] 
   }, [active]);
 
   return (
-    <nav aria-label="Modules" className="sticky top-[68px] z-30 -mx-5 border-b border-noir-900/10 bg-ivory/90 backdrop-blur-md sm:-mx-8 lg:top-28 lg:mx-0 lg:self-start lg:border-0 lg:bg-transparent lg:backdrop-blur-none">
-      <p className="hidden text-[11px] font-semibold uppercase tracking-[0.26em] text-[#86672c] lg:block">Twelve modules</p>
-      <ul ref={rowRef} className="mk-noscroll relative flex gap-2 overflow-x-auto px-5 py-3 sm:px-8 lg:mt-4 lg:block lg:overflow-visible lg:border-l lg:border-noir-900/10 lg:p-0">
-        {items.map((m, i) => {
+    <nav aria-label="Modules" className="sticky top-16 z-30 -mx-5 border-b border-line bg-white sm:-mx-8 lg:top-24 lg:mx-0 lg:self-start lg:border-0">
+      <p className="hidden text-[13px] font-semibold text-ink lg:block">Twelve modules</p>
+      <ul ref={rowRef} className="mk-noscroll relative flex gap-2 overflow-x-auto px-5 py-3 sm:px-8 lg:mt-3 lg:block lg:overflow-visible lg:border-l lg:border-line lg:p-0">
+        {items.map((m) => {
           const on = m.id === active;
           return (
             <li key={m.id} className="shrink-0">
               <a href={`#${m.id}`} data-id={m.id} aria-current={on ? "true" : undefined}
-                className={cn("flex min-h-11 items-center gap-3 whitespace-nowrap rounded-full border px-4 text-[14px] transition-colors duration-300 lg:-ml-px lg:min-h-10 lg:whitespace-normal lg:rounded-none lg:border-0 lg:border-l lg:py-1.5 lg:pl-5 lg:pr-0",
-                  on ? "border-noir-900 bg-noir-900 text-ivory lg:border-[#86672c] lg:bg-transparent lg:font-medium lg:text-noir-900" : "border-noir-900/15 text-noir-900/60 hover:text-noir-900 lg:border-transparent")}>
-                <span aria-hidden className={cn("hidden text-[11px] tabular-nums tracking-widest lg:inline", on ? "text-[#86672c]" : "text-noir-900/35")}>{String(i + 1).padStart(2, "0")}</span>
+                className={cn("flex min-h-11 items-center gap-3 whitespace-nowrap rounded-lg border px-4 text-[14px] transition-colors lg:-ml-px lg:min-h-9 lg:whitespace-normal lg:rounded-none lg:border-0 lg:border-l lg:py-1.5 lg:pl-4 lg:pr-0",
+                  on ? "border-brand-200 bg-brand-50 font-medium text-brand-700 lg:border-brand-600 lg:bg-transparent" : "border-line text-muted hover:text-ink lg:border-transparent")}>
                 {m.title}
               </a>
             </li>

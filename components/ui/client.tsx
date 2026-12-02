@@ -140,6 +140,7 @@ export function ActionButton({ action, children, confirm, variant = "outline", s
         if (confirm && !window.confirm(confirm)) return;
         start(async () => {
           const r = await action();
+          if (!r) return; // the action redirected
           if (r.ok) { if (r.message) toast(r.message); router.refresh(); onDone?.(r); close(); }
           else toast(r.error ?? "Something went wrong", false);
         });

@@ -1,8 +1,9 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { CalendarPlus, Download, Hourglass, LogOut, Mail, MapPin, Phone, Search, Upload, UserPlus, Users } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/session";
-import { getTeamIds, isAdmin } from "@/lib/permissions";
+import { getTeamIds, isAdmin, isManager } from "@/lib/permissions";
 import { fmtDate, monthRange, today } from "@/lib/dates";
 import { cn, fullName, humanize } from "@/lib/format";
 import { fileUrl } from "@/lib/files";
@@ -20,6 +21,8 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
   const s = await requireSession();
   const sp = await searchParams;
   const admin = isAdmin(s);
+  // The directory and org chart are for HR and people managers only.
+  if (!admin && s.role !== "MANAGER" && !(await isManager(s))) redirect("/dashboard");
   const teamIds = admin ? [] : await getTeamIds(s);
   const manager = !admin && teamIds.length > 0;
   const view: "admin" | "team" | "company" = admin ? "admin" : manager && sp.view !== "company" ? "team" : "company";

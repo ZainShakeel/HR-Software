@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { AlertTriangle, Banknote, Building2, Play, Users } from "lucide-react";
+import { AlertTriangle, Banknote, Building2, Lock, Pencil, Play, Users } from "lucide-react";
 import { db } from "@/lib/db";
 import type { Session } from "@/lib/session";
 import { fiscalYearOf, fmtDate, dayOf, MONTHS, monthName, today } from "@/lib/dates";
 import { money, num } from "@/lib/format";
 import { Button, EmptyState, Field, FormGrid, Input, LinkButton, Section, Select, StatCard, StatusBadge, Table, TBody, TD, TH, THead, TR } from "@/components/ui";
-import { ActionForm, Modal } from "@/components/ui/client";
+import { ActionButton, ActionForm, Modal } from "@/components/ui/client";
 import { fiscalMonthsUpTo } from "@/lib/payroll/calc";
 import { payrollSettings } from "@/lib/payroll/queries";
-import { runPayroll } from "@/app/(app)/payroll/actions";
+import { editApprovedRun, runPayroll } from "@/app/(app)/payroll/actions";
 
 /** Admin: list of payroll runs + "Run payroll". */
 export async function RunsTab({ s }: { s: Session }) {
@@ -63,19 +63,25 @@ export async function RunsTab({ s }: { s: Session }) {
           <EmptyState icon={<Banknote />} title="No payroll runs yet" description="Run your first payroll to generate payslips for every employee with a salary structure." />
         ) : (
           <Table>
-            <THead><TR><TH>Month</TH><TH>Status</TH><TH className="text-right">Employees</TH><TH className="text-right">Gross</TH><TH className="text-right">Deductions</TH><TH className="text-right">Net pay</TH><TH className="text-right">Employer cost</TH><TH>Updated</TH><TH /></TR></THead>
+            <THead><TR><TH>Month</TH><TH>Status</TH><TH className="text-right">Employees</TH><TH className="text-right">Gross</TH><TH className="text-right">Deductions</TH><TH className="text-right">Net pay</TH><TH className="text-right">Employer cost</TH><TH /></TR></THead>
             <TBody>
               {runs.map((r) => (
                 <TR key={r.id}>
-                  <TD><Link href={`/payroll/runs/${r.id}`} className="font-medium text-ink hover:text-brand-700">{monthName(r.month)} {r.year}</Link></TD>
+                  <TD><Link href={`/payroll/runs/${r.id}`} className="whitespace-nowrap font-medium text-ink hover:text-brand-700">{monthName(r.month)} {r.year}</Link></TD>
                   <TD><StatusBadge status={r.status} /></TD>
                   <TD className="text-right tabular-nums">{r.employeeCount}</TD>
-                  <TD className="text-right tabular-nums">{money(r.totalGross, cur)}</TD>
-                  <TD className="text-right tabular-nums">{money(r.totalDeductions, cur)}</TD>
-                  <TD className="text-right font-semibold tabular-nums">{money(r.totalNet, cur)}</TD>
-                  <TD className="text-right tabular-nums">{money(r.totalEmployerCost, cur)}</TD>
-                  <TD className="whitespace-nowrap text-muted">{fmtDate(dayOf(r.paidAt ?? r.approvedAt ?? r.updatedAt, s.company.timezone))}</TD>
-                  <TD className="text-right"><LinkButton href={`/payroll/runs/${r.id}`} variant="outline" size="sm">Open</LinkButton></TD>
+                  <TD className="text-right tabular-nums">{money(Math.round(r.totalGross), cur)}</TD>
+                  <TD className="text-right tabular-nums">{money(Math.round(r.totalDeductions), cur)}</TD>
+                  <TD className="text-right font-semibold tabular-nums">{money(Math.round(r.totalNet), cur)}</TD>
+                  <TD className="text-right tabular-nums">{money(Math.round(r.totalEmployerCost), cur)}</TD>
+                  <TD className="text-right">
+                    <span className="inline-flex items-center gap-1.5">
+                      <LinkButton href={`/payroll/runs/${r.id}`} variant="outline" size="sm">Open</LinkButton>
+                      {r.status === "DRAFT" && <LinkButton href={`/payroll/runs/${r.id}?edit=1`} variant="secondary" size="sm"><Pencil className="h-3.5 w-3.5" />Edit</LinkButton>}
+                      {r.status === "APPROVED" && <ActionButton action={editApprovedRun.bind(null, r.id)} variant="secondary" confirm={`Payroll for ${monthName(r.month)} ${r.year} is approved. Editing reopens it as a draft and hides payslips from employees until you approve it again. Continue?`}><Pencil className="h-3.5 w-3.5" />Edit</ActionButton>}
+                      {r.status === "PAID" && <Button variant="ghost" size="sm" disabled title="A paid payroll is locked. Add an adjustment to a later month instead."><Lock className="h-3.5 w-3.5" />Locked</Button>}
+                    </span>
+                  </TD>
                 </TR>
               ))}
             </TBody>

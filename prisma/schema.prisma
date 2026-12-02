@@ -569,7 +569,7 @@ model LeaveType {
   company          Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
   name             String
   code             String
-  color            String  @default("#07845A")
+  color            String  @default("#3848E0")
   daysPerYear      Float   @default(0)
   isPaid           Boolean @default(true)
   /// YEARLY = full quota at year start (pro-rated for joiners), MONTHLY = accrues daysPerYear/12 each month

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Check } from "lucide-react";
-import { Container, CtaBand, Em, Eyebrow, Faq, GhostCta, GoldCta, SectionHeading } from "@/components/marketing/parts";
+import { Container, CtaBand, Eyebrow, Faq, PrimaryCta, SecondaryCta, SectionHeading } from "@/components/marketing/parts";
 import { PlanComparison } from "@/components/marketing/PlanComparison";
 import { PricingCards } from "@/components/marketing/PricingCards";
 import { getPublicPlans } from "@/lib/platform/public-plans";
@@ -30,64 +30,60 @@ export default async function PricingPage() {
   const plans = await getPublicPlans();
   return (
     <>
-      <section className="relative overflow-hidden bg-noir-950">
-        <div aria-hidden className="mk-grid absolute inset-0" />
-        <div aria-hidden className="absolute left-1/2 top-[-18rem] h-[40rem] w-[70rem] max-w-none -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(15,143,99,.34),transparent)]" />
-        <Container className="relative pb-20 pt-36 sm:pb-28 sm:pt-44">
-          <div data-reveal className="mx-auto max-w-3xl text-center">
-            <Eyebrow center>Pricing</Eyebrow>
-            <h1 className="mt-6 font-display text-[clamp(2.5rem,6.4vw,5rem)] font-light leading-[1.02] tracking-[-0.03em] text-ivory/90">Simple plans that <Em>grow with your team</Em>.</h1>
-            <p className="mx-auto mt-6 max-w-xl text-[17px] leading-relaxed text-ivory/65 sm:text-lg">Start with a 14-day free trial. Choose a plan when you are ready.</p>
+      <section className="bg-white">
+        <Container className="pb-16 pt-28 sm:pb-24 sm:pt-36">
+          <div className="max-w-3xl">
+            <Eyebrow>Pricing</Eyebrow>
+            <h1 className="mt-4 font-display text-[clamp(2.125rem,5vw,3.5rem)] font-bold leading-[1.08] tracking-[-0.03em] text-ink">Plans sized by the number of people you employ.</h1>
+            <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-muted sm:text-lg">Start with a 14-day free trial. Choose a plan when you are ready.</p>
           </div>
-          <div className="mt-12 sm:mt-14">
+          <div className="mt-10 sm:mt-12">
             {plans.length === 0 ? (
-              <div data-reveal className="mk-glass mx-auto max-w-xl rounded-[28px] p-8 text-center sm:p-10">
-                <h2 className="font-display text-3xl font-light tracking-tight text-ivory/90">Plans are being finalised</h2>
-                <p className="mt-3 text-[15px] leading-relaxed text-ivory/65">Published prices will appear here shortly. You can start a free trial now, or contact us for pricing that fits your headcount.</p>
-                <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row"><GoldCta /><GhostCta href="/contact">Contact us</GhostCta></div>
+              <div className="max-w-xl rounded-xl border border-line bg-canvas p-6 sm:p-8">
+                <h2 className="font-display text-[22px] font-bold tracking-tight text-ink">Plans are being finalised</h2>
+                <p className="mt-2 text-[15px] leading-relaxed text-muted">Published prices will appear here shortly. You can start a free trial now, or contact us for pricing that fits your headcount.</p>
+                <div className="mt-6 flex flex-col gap-3 sm:flex-row"><PrimaryCta /><SecondaryCta href="/contact">Contact us</SecondaryCta></div>
               </div>
             ) : <PricingCards plans={plans} />}
           </div>
-          <ul data-reveal className="mt-12 flex flex-wrap justify-center gap-x-7 gap-y-2 text-[13px] text-ivory/55">
+          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-muted">
             {["14-day free trial on every plan", "No card required to start", "Your data stays when you upgrade"].map((t) => (
-              <li key={t} className="flex items-center gap-2"><Check className="h-4 w-4 text-gold-300" aria-hidden />{t}</li>
+              <li key={t} className="flex items-center gap-2"><Check className="h-4 w-4 text-brand-600" aria-hidden />{t}</li>
             ))}
           </ul>
         </Container>
       </section>
 
       {plans.length > 1 && (
-        <section aria-labelledby="compare-title" className="bg-ivory text-noir-900">
-          <Container className="pb-4 pt-20 sm:pt-28">
-            <SectionHeading tone="light" eyebrow="Compare" id="compare-title" title={<>Plan by plan, <Em tone="light">line by line</Em>.</>} text="What each published plan includes. On a small screen, swipe the table sideways." />
-            <div className="mt-12"><PlanComparison plans={plans} /></div>
+        <section aria-labelledby="compare-title" className="border-t border-line bg-canvas">
+          <Container className="py-16 sm:py-24">
+            <SectionHeading eyebrow="Compare" id="compare-title" title="Plan by plan, line by line" text="What each published plan includes. On a small screen, swipe the table sideways." />
+            <div className="mt-10"><PlanComparison plans={plans} /></div>
           </Container>
         </section>
       )}
 
-      <section aria-labelledby="notes-title" className="relative overflow-hidden bg-ivory text-noir-900">
-        <Container className="py-20 sm:py-28">
-          <SectionHeading tone="light" eyebrow="How plans work" id="notes-title" title={<>No surprises <Em tone="light">on the invoice</Em>.</>} />
-          <ol className="mt-12 grid gap-px overflow-hidden rounded-[28px] border border-noir-900/10 bg-noir-900/10 sm:grid-cols-2 lg:grid-cols-4">
-            {NOTES.map((n, i) => (
-              <li key={n.title} data-reveal style={{ "--d": `${i * 80}ms` } as React.CSSProperties} className="bg-[#fdfbf6] p-7 transition-colors duration-500 hover:bg-white">
-                <span aria-hidden className="font-display text-4xl font-light italic leading-none text-[#b08a43]">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="mt-5 font-display text-[22px] font-light tracking-tight text-noir-900">{n.title}</h3>
-                <p className="mt-2.5 text-[15px] leading-relaxed text-noir-900/70">{n.text}</p>
-              </li>
+      <section aria-labelledby="notes-title" className="bg-noir-950">
+        <Container className="grid gap-10 py-16 sm:py-24 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-4"><SectionHeading onDark eyebrow="How plans work" id="notes-title" title="What you pay for, and when" /></div>
+          <dl className="grid gap-x-10 sm:grid-cols-2 lg:col-span-7 lg:col-start-6">
+            {NOTES.map((n) => (
+              <div key={n.title} className="border-t border-white/10 py-6">
+                <dt className="font-display text-[17px] font-bold tracking-tight text-white">{n.title}</dt>
+                <dd className="mt-2 text-[15px] leading-relaxed text-white/70">{n.text}</dd>
+              </div>
             ))}
-          </ol>
+          </dl>
         </Container>
       </section>
 
-      <section aria-labelledby="pricing-faq-title" className="relative overflow-hidden bg-noir-900">
-        <div aria-hidden className="absolute right-[-14rem] top-[-10rem] h-[32rem] w-[32rem] rounded-full bg-[radial-gradient(closest-side,rgba(15,143,99,.2),transparent)]" />
-        <Container className="relative grid gap-12 py-20 sm:py-28 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <div className="lg:sticky lg:top-32 lg:self-start">
-            <SectionHeading eyebrow="Questions" id="pricing-faq-title" title={<>Pricing, <Em>answered</Em>.</>} text="Need a quote for a larger team? Write to us and we will set up a plan for your size." />
-            <div data-reveal className="mt-8"><GhostCta href="/contact">Contact us</GhostCta></div>
+      <section aria-labelledby="pricing-faq-title" className="bg-canvas">
+        <Container className="grid gap-10 py-16 sm:py-24 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
+            <SectionHeading eyebrow="Questions" id="pricing-faq-title" title="Pricing questions" text="Need a quote for a larger team? Write to us and we will set up a plan for your size." />
+            <SecondaryCta href="/contact" className="mt-6">Contact us</SecondaryCta>
           </div>
-          <Faq tone="dark" items={PRICING_FAQS} />
+          <div className="lg:col-span-7 lg:col-start-6"><Faq items={PRICING_FAQS} /></div>
         </Container>
       </section>
 

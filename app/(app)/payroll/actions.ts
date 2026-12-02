@@ -243,3 +243,57 @@ export async function bulkAdjustment(_: ActionResult | null, fd: FormData): Prom
     return `Added for ${rows.length} employee${rows.length === 1 ? "" : "s"}${skipped ? ` (${skipped} without a salary structure skipped)` : ""}.${draft ? " Recalculate the draft payroll to apply it." : ""}`;
   });
 }
+
+// ───────────── Editing a payroll run ─────────────
+
+/** "Edit" on an approved run: reopen it as a draft and go to the run in edit mode. */
+export async function editApprovedRun(id: string): Promise<ActionResult> {
+  return act(async () => {
+    const s = await assertAdmin();
+    const run = await ownRun(s.companyId, id);
+    if (run.status === "PAID") throw new UserError("A paid payroll is locked and cannot be edited. Use an adjustment in a later month instead.");
+    if (run.status === "APPROVED") {
+      await db.payrollRun.updateMany({ where: { id, companyId: s.companyId, status: "APPROVED" }, data: { status: "DRAFT", approvedByName: null, approvedAt: null } });
+      await audit(s, "UPDATE", "PayrollRun", id, `Reopened payroll for ${period(run)} to edit it`);
+      revalidatePath("/payroll");
+    }
+    redirect(`/payroll/runs/${id}?edit=1`);
+  });
+}
+
+/** Adds a one-off earning / deduction to one employee in a draft run and recalculates the run straight away. */
+export async function addRunAdjustment(runId: string, employeeId: string, _: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  return act(async () => {
+    const s = await assertAdmin();
+    const run = await ownRun(s.companyId, runId);
+    if (run.status !== "DRAFT") throw new UserError("Only a draft payroll can be edited. Reopen it as a draft first.");
+    const emp = await db.employee.findFirst({ where: { id: employeeId, companyId: s.companyId } });
+    if (!emp) throw new UserError("Employee not found.");
+    const base = readAdjustment(fd);
+    const amount = round2(numOf(fd, "amount"));
+    if (!(amount > 0)) throw new UserError("Amount must be greater than zero.");
+    await db.payrollAdjustment.create({ data: { ...base, amount, companyId: s.companyId, employeeId, month: run.month, year: run.year, createdByName: s.name } });
+    await generatePayroll(s.companyId, run.year, run.month, s.name);
+    await audit(s, "UPDATE", "PayrollRun", runId, `Edited payroll for ${period(run)}: ${base.type === "EARNING" ? "added" : "deducted"} ${money(amount, s.company.currency)} "${base.name}" for ${fullName(emp)}`);
+    revalidatePath("/payroll");
+    revalidatePath(`/payroll/runs/${runId}`);
+    return `${base.name} applied to ${fullName(emp)} and payroll recalculated`;
+  });
+}
+
+/** Removes a one-off line from a draft run and recalculates. */
+export async function removeRunAdjustment(runId: string, adjustmentId: string): Promise<ActionResult> {
+  return act(async () => {
+    const s = await assertAdmin();
+    const run = await ownRun(s.companyId, runId);
+    if (run.status !== "DRAFT") throw new UserError("Only a draft payroll can be edited. Reopen it as a draft first.");
+    const adj = await db.payrollAdjustment.findFirst({ where: { id: adjustmentId, companyId: s.companyId, month: run.month, year: run.year }, include: { employee: { select: { firstName: true, lastName: true } } } });
+    if (!adj) throw new UserError("Adjustment not found.");
+    await db.payrollAdjustment.delete({ where: { id: adj.id } });
+    await generatePayroll(s.companyId, run.year, run.month, s.name);
+    await audit(s, "UPDATE", "PayrollRun", runId, `Edited payroll for ${period(run)}: removed "${adj.name}" for ${fullName(adj.employee)}`);
+    revalidatePath("/payroll");
+    revalidatePath(`/payroll/runs/${runId}`);
+    return "Removed and payroll recalculated";
+  });
+}

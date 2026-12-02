@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Inter, Manrope } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
-/** Display serif used for headlines (class `font-display`). */
-const fraunces = Fraunces({ subsets: ["latin"], display: "swap", variable: "--font-fraunces" });
+/** Display face used for headlines (class `font-display`). */
+const display = Manrope({ subsets: ["latin"], display: "swap", variable: "--font-display-face" });
 
 export const metadata: Metadata = {
   title: { default: "NexHR — HR, Attendance & Payroll", template: "%s · NexHR" },
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${fraunces.variable}`}>
+    <html lang="en" className={`${inter.variable} ${display.variable}`}>
       <body className={inter.className}>{children}</body>
     </html>
   );

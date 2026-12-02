@@ -72,7 +72,7 @@ export function PageHeader({ title, description, actions, back }: { title: React
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
         {back && <Link href={back.href} className="mb-1 inline-block text-[13px] text-muted hover:text-brand-700">← {back.label}</Link>}
-        <h1 className="font-display text-[26px] font-medium leading-tight tracking-tight text-ink">{title}</h1>
+        <h1 className="font-display text-[24px] font-bold leading-tight tracking-tight text-ink">{title}</h1>
         {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
       </div>
       {actions && <div className="no-print flex flex-wrap items-center gap-2">{actions}</div>}
@@ -101,10 +101,10 @@ export function Section({ title, description, actions, padded = true, className,
 }
 export function StatCard({ label, value, hint, icon, tone = "brand", href }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode; tone?: Tone; href?: string }) {
   const body = (
-    <Card className={cn("flex items-start justify-between gap-3 p-4", href && "transition-shadow hover:shadow-md")}>
+    <Card className={cn("@container flex items-start justify-between gap-3 p-4", href && "transition-shadow hover:shadow-md")}>
       <div className="min-w-0">
         <div className="text-[13px] font-medium text-muted">{label}</div>
-        <div className="mt-1 break-words text-[22px] leading-tight font-semibold tracking-tight text-ink tabular-nums">{value}</div>
+        <div className="mt-1 whitespace-nowrap text-[16px] leading-tight font-semibold tracking-tight text-ink tabular-nums @[210px]:text-[19px] @[270px]:text-[22px]">{value}</div>
         {hint && <div className="mt-0.5 text-xs text-muted">{hint}</div>}
       </div>
       {icon && <div className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-lg [&>svg]:h-5 [&>svg]:w-5", toneSoft[tone])}>{icon}</div>}

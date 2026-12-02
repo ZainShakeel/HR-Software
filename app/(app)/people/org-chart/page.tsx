@@ -1,8 +1,9 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Network } from "lucide-react";
 import { db } from "@/lib/db";
 import { requireSession } from "@/lib/session";
-import { getTeamIds, isAdmin } from "@/lib/permissions";
+import { getTeamIds, isAdmin, isManager } from "@/lib/permissions";
 import { fullName } from "@/lib/format";
 import { fileUrl } from "@/lib/files";
 import { Avatar, Card, EmptyState, FilterBar, PageHeader, buttonClass } from "@/components/ui";
@@ -53,6 +54,8 @@ export default async function OrgChartPage({ searchParams }: { searchParams: Pro
   const s = await requireSession();
   const sp = await searchParams;
   const admin = isAdmin(s);
+  // The org chart is for HR and people managers only.
+  if (!admin && s.role !== "MANAGER" && !(await isManager(s))) redirect("/dashboard");
   const [departments, employees, teamIds] = await Promise.all([
     db.department.findMany({ where: { companyId: s.companyId }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
     db.employee.findMany({
