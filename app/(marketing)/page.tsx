@@ -165,8 +165,8 @@ export default async function HomePage() {
       <section id="calculator" aria-labelledby="calc-title" className="mk-wash scroll-mt-16">
         <Container className={pad}>
           <div data-reveal className="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-8">
-            <SectionHeading className="lg:col-span-7" eyebrow="Payroll calculator" id="calc-title" title="Check the payroll arithmetic yourself" />
-            <p className={`${lead} lg:col-span-5`}>Enter a monthly gross salary and your rates to see tax, deductions and take-home, in the currency you choose.</p>
+            <SectionHeading className="lg:col-span-7" eyebrow="Payroll calculator" id="calc-title" title="See a payslip calculated the way NexHR runs payroll" />
+            <p className={`${lead} lg:col-span-5`}>Set a salary structure and a month of attendance, and the payslip updates as you type. Every rate and rule shown is configurable per company.</p>
           </div>
           <div data-reveal className="mt-12 lg:mt-16"><TaxCalculator /></div>
         </Container>

@@ -54,6 +54,9 @@ const CSS = `
 .mk-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 50%; background: #fff; border: 2px solid #3848e0; box-shadow: 0 4px 12px rgba(56,72,224,.35); }
 .mk-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 2px solid #3848e0; box-shadow: 0 1px 3px rgba(21,26,51,.2); }
 
+.mk input[type=number]::-webkit-outer-spin-button, .mk input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.mk input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+
 .mk-noscroll::-webkit-scrollbar { display: none; }
 .mk-noscroll { scrollbar-width: none; }
 .mk details > summary { list-style: none; }
