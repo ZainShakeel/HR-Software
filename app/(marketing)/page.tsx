@@ -60,13 +60,13 @@ export default async function HomePage() {
               <Link href="/register" className="mk-cta-glow inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-brand-600 px-7 text-[15px] font-semibold text-white transition-colors hover:bg-brand-500">Start free trial<ArrowRight className="h-4 w-4" aria-hidden /></Link>
               <Link href="#tour" className="inline-flex h-12 items-center justify-center rounded-lg border border-white/20 px-7 text-[15px] font-semibold text-white transition-colors hover:border-white/40 hover:bg-white/[0.06]">Take the product tour</Link>
             </div>
-            <ul data-reveal style={d(320)} className="mx-auto mt-10 grid max-w-3xl gap-y-2 text-[13px] text-white/70 sm:grid-cols-3 sm:divide-x sm:divide-white/15">
+            <ul data-reveal style={d(320)} className="mx-auto mt-10 grid max-w-3xl gap-y-2 text-[13px] text-white/70 sm:grid-cols-[auto_auto_auto] sm:justify-center sm:divide-x sm:divide-white/15">
               {["14-day free trial", "No card required", "Configurable tax and deductions"].map((t) => (
-                <li key={t} className="flex items-center justify-center gap-2 sm:px-4"><Check className="h-4 w-4 shrink-0 text-brand-300" aria-hidden />{t}</li>
+                <li key={t} className="flex items-center justify-center gap-2 sm:whitespace-nowrap sm:px-6 lg:px-9"><Check className="h-4 w-4 shrink-0 text-brand-300" aria-hidden />{t}</li>
               ))}
             </ul>
           </div>
-          <div data-reveal style={d(200)} className="relative z-10 mt-14 sm:mt-16 lg:-mb-40 lg:mt-20"><HeroComposition /></div>
+          <div data-reveal style={d(200)} className="relative z-10 mt-14 sm:mt-16 lg:-mb-40 lg:mt-14"><HeroComposition /></div>
         </Container>
       </section>
 
@@ -161,12 +161,12 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* Payroll calculator */}
+      {/* Salary and tax calculator */}
       <section id="calculator" aria-labelledby="calc-title" className="mk-wash scroll-mt-16">
         <Container className={pad}>
           <div data-reveal className="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-8">
-            <SectionHeading className="lg:col-span-7" eyebrow="Payroll calculator" id="calc-title" title="See a payslip calculated the way NexHR runs payroll" />
-            <p className={`${lead} lg:col-span-5`}>Set a salary structure and a month of attendance, and the payslip updates as you type. Every rate and rule shown is configurable per company.</p>
+            <SectionHeading className="lg:col-span-7" eyebrow="Salary and tax calculator" id="calc-title" title="See the income tax and take-home on a salary" />
+            <p className={`${lead} lg:col-span-5`}>Enter a monthly salary and see the income tax and take-home for the country you selected.</p>
           </div>
           <div data-reveal className="mt-12 lg:mt-16"><TaxCalculator /></div>
         </Container>

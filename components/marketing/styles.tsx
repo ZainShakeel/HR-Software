@@ -29,6 +29,25 @@ const CSS = `
 .mk-grid-dark { background-image: linear-gradient(rgba(255,255,255,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.055) 1px, transparent 1px); background-size: 64px 64px; -webkit-mask-image: radial-gradient(ellipse 72% 62% at 50% 22%, #000 18%, transparent 76%); mask-image: radial-gradient(ellipse 72% 62% at 50% 22%, #000 18%, transparent 76%); }
 .mk-arcs { background-image: repeating-radial-gradient(circle at 50% 100%, transparent 0 139px, rgba(255,255,255,.07) 139px 140px); -webkit-mask-image: linear-gradient(to top, #000, transparent 85%); mask-image: linear-gradient(to top, #000, transparent 85%); }
 
+/* Hero showcase: tilted glass window, travelling border beam, self-drawing chart, parallax cards */
+@property --mk-beam { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.mk-stage { perspective: 1700px; --mx: 0; --my: 0; }
+.mk-tilt { transform-origin: 50% 100%; will-change: transform; }
+.mk-window { position: relative; border-radius: 24px; padding: 1.5px; background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.07) 40%, rgba(255,255,255,.12)); }
+.mk-window::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none; background: conic-gradient(from var(--mk-beam), transparent 0 62%, rgba(111,135,251,.25) 72%, #9ab0ff 84%, #fff 89%, rgba(154,176,255,.3) 93%, transparent 97%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: mk-beam 9s linear infinite; }
+@keyframes mk-beam { to { --mk-beam: 360deg; } }
+.mk-window-body { border-radius: 22.5px; background: linear-gradient(180deg, rgba(27,34,84,.94), rgba(14,18,48,.96)); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 80px rgba(76,99,240,.12); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.mk-tile { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.09); box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
+.mk-glass-card { background: rgba(29,36,86,.88); border: 1px solid rgba(255,255,255,.16); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 24px 50px -20px rgba(8,10,32,.75); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.mk-depth { transform: translate3d(calc(var(--mx) * var(--depth, 10px)), calc(var(--my) * var(--depth, 10px)), 0); transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+.mk-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: mk-draw 2.4s cubic-bezier(.4,0,.2,1) .7s forwards; }
+@keyframes mk-draw { to { stroke-dashoffset: 0; } }
+.mk-area { opacity: 0; animation: mk-fade-in 1.2s ease 1.9s forwards; }
+.mk-end { opacity: 0; animation: mk-fade-in .5s ease 2.9s forwards; }
+.mk-slide-in { opacity: 0; animation: mk-slide-in .7s cubic-bezier(.2,.8,.2,1) 1.5s forwards; }
+@keyframes mk-slide-in { from { opacity: 0; transform: translate3d(24px, 0, 0); } to { opacity: 1; transform: none; } }
+@media (max-width: 640px) { .mk-tilt { transform: none !important; } }
+
 /* Buttons, cards, floating panels */
 .mk-cta-glow { box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 12px 32px -10px rgba(76,99,240,.85); }
 .mk-shadow { box-shadow: 0 1px 2px rgba(21,26,51,.03), 0 16px 40px -24px rgba(21,26,51,.18); }
@@ -66,6 +85,10 @@ const CSS = `
   [data-reveal] { opacity: 1; transform: none; }
   .mk-lift:hover { transform: none; }
   .mk-line[data-reveal] { transform: none; }
+  .mk-tilt { transform: none !important; }
+  .mk-draw { stroke-dashoffset: 0; }
+  .mk-area, .mk-end, .mk-slide-in { opacity: 1; }
+  .mk-depth { transform: none; }
 }
 `;
 

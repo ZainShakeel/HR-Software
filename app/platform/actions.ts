@@ -230,8 +230,8 @@ export async function savePlan(_: ActionResult | null, fd: FormData): Promise<Ac
     } else await db.plan.create({ data });
     await platformAudit(s, id ? "UPDATE" : "CREATE", "Plan", id || null, `Plan ${name} (${code}) ${id ? "updated" : "created"}`);
     refresh();
-    revalidatePath("/pricing");
-    revalidatePath("/");
+    // Plans appear on the public site (home, pricing, sign-up) and in every tenant billing page: refresh them all now.
+    revalidatePath("/", "layout");
     return id ? "Plan updated" : "Plan created";
   });
 }
@@ -246,8 +246,8 @@ export async function deletePlan(id: string): Promise<ActionResult> {
     await db.plan.delete({ where: { id } });
     await platformAudit(s, "DELETE", "Plan", id, `Plan ${plan.name} (${plan.code}) deleted`);
     refresh();
-    revalidatePath("/pricing");
-    revalidatePath("/");
+    // Plans appear on the public site (home, pricing, sign-up) and in every tenant billing page: refresh them all now.
+    revalidatePath("/", "layout");
     return "Plan deleted";
   });
 }

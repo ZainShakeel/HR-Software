@@ -5,9 +5,10 @@ import { MotionRoot } from "@/components/marketing/motion";
 import { Container, Wordmark } from "@/components/marketing/parts";
 import { MarketingStyles } from "@/components/marketing/styles";
 import { MODULES } from "@/components/marketing/content";
+import { SocialLinks } from "@/components/marketing/Social";
 
 const FOOTER = [
-  { title: "Product", links: [{ href: "/features", label: "All features" }, { href: "/pricing", label: "Pricing" }, { href: "/#calculator", label: "Payroll calculator" }, { href: "/register", label: "Start free trial" }] },
+  { title: "Product", links: [{ href: "/features", label: "All features" }, { href: "/pricing", label: "Pricing" }, { href: "/#calculator", label: "Salary and tax calculator" }, { href: "/register", label: "Start free trial" }] },
   { title: "Company", links: [{ href: "/about", label: "About NexHR" }, { href: "/contact", label: "Contact" }] },
   { title: "Account", links: [{ href: "/login", label: "Sign in" }, { href: "/register", label: "Create a workspace" }, { href: "/forgot", label: "Forgot password" }] },
 ];
@@ -32,6 +33,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
             <div>
               <Link href="/" aria-label="NexHR home" className="inline-flex min-h-11 items-center"><Wordmark onDark /></Link>
               <p className="mt-4 max-w-xs text-[14px] leading-relaxed text-white/70">HR, attendance and payroll software for growing teams anywhere. One workspace, one record per employee.</p>
+              <SocialLinks className="mt-6" />
             </div>
             <nav aria-label="Footer" className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4">
               {FOOTER.map((g) => (
