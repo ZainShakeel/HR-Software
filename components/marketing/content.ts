@@ -9,7 +9,7 @@ export const MODULES: ModuleInfo[] = [
     short: "Employee records, documents, job history and a live org chart in one directory.",
     intro: "A single, searchable record for every person in the company, from joining date to the last working day.",
     bullets: [
-      "Employee profiles with personal, job, bank and statutory details (CNIC, NTN, EOBI number)",
+      "Employee profiles with personal, job, bank and statutory details such as national ID and tax number",
       "Departments, designations, branches and reporting lines with an org chart",
       "Document storage per employee with expiry dates",
       "Job history for confirmations, promotions, transfers and salary revisions",
@@ -45,12 +45,12 @@ export const MODULES: ModuleInfo[] = [
   },
   {
     id: "payroll", icon: Banknote, title: "Payroll",
-    short: "PKR payroll with salary structures, income-tax slabs, EOBI, provident fund and payslips.",
-    intro: "Monthly payroll built for Pakistan: attendance, leave, loans and tax come together in one run.",
+    short: "Payroll in your company's currency, with salary structures, configurable tax and deductions, and payslips.",
+    intro: "Monthly payroll in the currency your company chooses: attendance, leave, loans and tax come together in one run.",
     bullets: [
       "Salary structures with basic pay, allowances and deductions",
-      "Salaried income-tax slabs per fiscal year, editable in settings",
-      "EOBI employee and employer contributions and optional provident fund",
+      "Income-tax slabs per fiscal year and statutory deductions, configured per company",
+      "Ready-made Pakistan settings: salaried tax slabs, EOBI and optional provident fund",
       "Deductions for absences and lates, overtime with your multiplier",
       "One-off bonuses, arrears and fines for a given month",
       "Draft, approve and mark as paid; payslips for every employee",
@@ -163,7 +163,8 @@ export const AUTOMATIONS = [
 
 export const FAQS = [
   { q: "Is there a free trial?", a: "Yes. Every new workspace starts with a 14-day free trial with all modules available. No card is required to sign up." },
-  { q: "Does payroll handle Pakistani income tax, EOBI and provident fund?", a: "Yes. Each workspace is created with salaried income-tax slabs per fiscal year, EOBI employee and employer amounts and optional provident fund percentages. You can edit all of them in Settings when the rules change." },
+  { q: "Which countries and currencies are supported?", a: "NexHR works for companies in any country. Each company chooses its own currency, timezone and weekend days when it signs up, and payroll runs in that currency. Plans are billed in USD; other currencies on this site are indicative conversions." },
+  { q: "How are taxes handled?", a: "Tax slabs and statutory deductions are settings you configure per company, so payroll follows the rules that apply to you. NexHR includes ready-made settings for Pakistan (salaried income-tax slabs, EOBI and provident fund) as a built-in example. It does not ship tax tables for other countries." },
   { q: "Can employees mark attendance from their phone?", a: "Yes. NexHR runs in the browser on phones, tablets and computers. You can require check-in inside a branch geofence, or allow remote check-in for people who work from home or in the field." },
   { q: "How do we pay after the trial?", a: "Choose a plan from Settings, Plan and billing inside your workspace. Our team confirms the payment and activates the plan, monthly or yearly." },
   { q: "Is our data separate from other companies?", a: "Yes. Each company has its own workspace, and every record is scoped to that workspace. Employees see their own data, managers see their reporting line and admins see the company." },

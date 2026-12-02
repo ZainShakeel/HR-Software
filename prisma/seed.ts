@@ -29,13 +29,13 @@ async function main() {
   console.log("Seeding plans and platform admin…");
 
   const plans = [
-    { code: "starter", name: "Starter", description: "For small teams getting organised", priceMonthly: 4999, priceYearly: 49990, maxEmployees: 25, sortOrder: 1,
+    { code: "starter", name: "Starter", description: "For small teams getting organised", priceMonthly: 19, priceYearly: 190, currency: "USD", maxEmployees: 25, sortOrder: 1,
       features: ["Employee records & documents", "Attendance with geofencing", "Leave management", "Payroll with payslips", "Employee self-service"] },
-    { code: "growth", name: "Growth", description: "For growing companies", priceMonthly: 12999, priceYearly: 129990, maxEmployees: 100, sortOrder: 2,
+    { code: "growth", name: "Growth", description: "For growing companies", priceMonthly: 49, priceYearly: 490, currency: "USD", maxEmployees: 100, sortOrder: 2,
       features: ["Everything in Starter", "Recruitment & careers page", "Onboarding & offboarding checklists", "Loans, advances & expense claims", "Asset tracking", "Reports & CSV exports"] },
-    { code: "business", name: "Business", description: "For established organisations", priceMonthly: 29999, priceYearly: 299990, maxEmployees: 300, sortOrder: 3,
+    { code: "business", name: "Business", description: "For established organisations", priceMonthly: 99, priceYearly: 990, currency: "USD", maxEmployees: 300, sortOrder: 3,
       features: ["Everything in Growth", "Performance reviews & goals", "Helpdesk", "Letters & policy acknowledgements", "Automation & audit log", "Multiple branches & shifts"] },
-    { code: "enterprise", name: "Enterprise", description: "For large workforces", priceMonthly: 79999, priceYearly: 799990, maxEmployees: 2000, sortOrder: 4,
+    { code: "enterprise", name: "Enterprise", description: "For large workforces", priceMonthly: 249, priceYearly: 2490, currency: "USD", maxEmployees: 2000, sortOrder: 4,
       features: ["Everything in Business", "Up to 2,000 employees", "Priority support", "Dedicated onboarding assistance"] },
   ];
   for (const p of plans) await db.plan.upsert({ where: { code: p.code }, update: p, create: p });
@@ -48,16 +48,16 @@ async function main() {
   console.log("Creating demo company…");
   const { company, owner } = await provisionCompany({
     name: "Demo Technologies", ownerName: "Ayesha Khan", ownerEmail: "owner@nexhr.demo", ownerPassword: PASSWORD,
-    phone: "+92 42 3577 0000", city: "Lahore", industry: "Information Technology", size: "11-50", planCode: "business", status: "ACTIVE",
+    phone: "+92 42 3577 0000", city: "Lahore", industry: "Information Technology", size: "11-50", planCode: "business", status: "ACTIVE", country: "Pakistan",
   });
   const cid = company.id;
   await db.company.update({ where: { id: cid }, data: { address: "Plot 24, Main Boulevard, Gulberg III", website: "https://demo-technologies.example", ntn: "1234567-8", trialEndsAt: null } });
   const businessPlan = await db.plan.findUniqueOrThrow({ where: { code: "business" } });
   await db.subscription.deleteMany({ where: { companyId: cid } });
-  await db.subscription.create({ data: { companyId: cid, planId: businessPlan.id, amount: businessPlan.priceYearly, cycle: "YEARLY", startDate: addMonths(now, -4), endDate: addMonths(now, 8), status: "ACTIVE", reference: "INV-2026-0142", notes: "Annual subscription" } });
+  await db.subscription.create({ data: { companyId: cid, planId: businessPlan.id, amount: businessPlan.priceYearly, currency: businessPlan.currency, cycle: "YEARLY", startDate: addMonths(now, -4), endDate: addMonths(now, 8), status: "ACTIVE", reference: "INV-2026-0142", notes: "Annual subscription" } });
 
   // A second, trial tenant so the platform console has something to show
-  await provisionCompany({ name: "Bright Retail", ownerName: "Usman Tariq", ownerEmail: "owner@brightretail.demo", ownerPassword: PASSWORD, city: "Karachi", industry: "Retail", size: "51-200", planCode: "growth", trialDays: 9 });
+  await provisionCompany({ name: "Bright Retail", ownerName: "Usman Tariq", ownerEmail: "owner@brightretail.demo", ownerPassword: PASSWORD, city: "Dubai", industry: "Retail", size: "51-200", planCode: "growth", trialDays: 9, country: "United Arab Emirates" });
 
   // ── Organisation ──
   const head = await db.branch.findFirstOrThrow({ where: { companyId: cid } });

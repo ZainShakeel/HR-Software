@@ -2,7 +2,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Check } from "lucide-react";
+import { formatCurrency } from "@/lib/currency";
 import { cn } from "@/lib/format";
+import { CurrencyNote, useCurrency } from "./currency";
 import { btnPrimary, btnSecondary } from "./parts";
 import { recommendedIndex, type PricingPlan } from "./plans";
 
@@ -10,12 +12,15 @@ const fmt = (n: number) => new Intl.NumberFormat("en-US", { maximumFractionDigit
 const savingOf = (p: PricingPlan) => (p.priceMonthly > 0 && p.priceYearly > 0 ? Math.max(0, p.priceMonthly * 12 - p.priceYearly) : 0);
 const savingPct = (p: PricingPlan) => (savingOf(p) > 0 ? Math.round((savingOf(p) / (p.priceMonthly * 12)) * 100) : 0);
 
-/** Plan cards with a monthly / yearly switch. All prices come from the Plan table. */
+/** Plan cards with a monthly / yearly switch. Prices come from the Plan table in USD and are shown in the visitor's currency. */
 export function PricingCards({ plans, compact = false }: { plans: PricingPlan[]; compact?: boolean }) {
   const hasYearly = plans.some((p) => p.priceYearly > 0);
   const [yearly, setYearly] = useState(false);
   const best = plans.reduce((a, p) => Math.max(a, savingPct(p)), 0);
   const rec = recommendedIndex(plans.length);
+  const { format, convert, code } = useCurrency();
+  // The saving is worked out from the displayed (rounded) prices so the numbers on the card add up.
+  const shownSaving = (p: PricingPlan) => formatCurrency(Math.max(0, convert(p.priceMonthly) * 12 - convert(p.priceYearly)), code);
 
   return (
     <div>
@@ -33,6 +38,7 @@ export function PricingCards({ plans, compact = false }: { plans: PricingPlan[];
           {best > 0 && <p className="text-[14px] text-muted">Pay yearly and <span className="font-semibold text-brand-700">save up to {best}%</span>.</p>}
         </div>
       )}
+      <CurrencyNote className="-mt-4 mb-8" />
 
       <div className={cn("grid gap-4 lg:gap-5", plans.length === 1 && "max-w-md", plans.length === 2 && "max-w-3xl md:grid-cols-2", plans.length === 3 && "lg:grid-cols-3", plans.length >= 4 && "sm:grid-cols-2 xl:grid-cols-4")}>
         {plans.map((p, i) => {
@@ -52,14 +58,13 @@ export function PricingCards({ plans, compact = false }: { plans: PricingPlan[];
               <p className="mt-5 flex flex-wrap items-baseline gap-x-1.5" data-testid="plan-price">
                 {free ? <span className={cn("font-display text-[40px] font-bold leading-none tracking-tight", featured ? "text-white" : "text-ink")}>Free</span> : (
                   <>
-                    <span className={cn("text-[13px] font-semibold", featured ? "text-white/60" : "text-muted")}>{p.currency}</span>
-                    <span key={String(useYearly)} className={cn("mk-fade-in font-display text-[44px] font-light leading-none tracking-[-0.03em] tabular-nums", featured ? "text-white" : "text-ink")}>{fmt(price)}</span>
+                    <span key={String(useYearly)} className={cn("mk-fade-in font-display text-[44px] font-light leading-none tracking-[-0.03em] tabular-nums", featured ? "text-white" : "text-ink")}>{format(price)}</span>
                     <span className={cn("text-[14px]", featured ? "text-white/60" : "text-muted")}>/ {useYearly ? "year" : "month"}</span>
                   </>
                 )}
               </p>
               <p className={cn("mt-2 min-h-5 text-[13px] font-medium", featured ? "text-brand-300" : "text-brand-700")}>
-                {useYearly && savingOf(p) > 0 ? `Save ${p.currency} ${fmt(savingOf(p))} a year (${savingPct(p)}%)` : yearly && !free && p.priceYearly <= 0 ? "Billed monthly" : !yearly && savingPct(p) > 0 ? <span className={cn("font-normal", featured ? "text-white/60" : "text-muted")}>or save {savingPct(p)}% with yearly billing</span> : ""}
+                {useYearly && savingOf(p) > 0 ? `Save ${shownSaving(p)} a year (${savingPct(p)}%)` : yearly && !free && p.priceYearly <= 0 ? "Billed monthly" : !yearly && savingPct(p) > 0 ? <span className={cn("font-normal", featured ? "text-white/60" : "text-muted")}>or save {savingPct(p)}% with yearly billing</span> : ""}
               </p>
               <Link href={`/register?plan=${encodeURIComponent(p.code)}`} className={cn(featured ? btnPrimary : btnSecondary, featured && "mk-cta-glow hover:bg-brand-500", "mt-5")}>
                 Start free trial<span className="sr-only"> on the {p.name} plan</span>

@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/client";
 const POINTS = [
   "Employee records, documents and org chart",
   "Attendance with office geofencing, shifts and leave balances",
-  "Monthly payroll with income tax, EOBI, loans and payslips",
+  "Monthly payroll with tax, deductions, loans and payslips",
   "Hiring pipeline, onboarding checklists and performance reviews",
 ];
 
@@ -15,8 +15,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <div className="grid min-h-dvh bg-white lg:grid-cols-[1fr_1fr]">
         <div className="flex flex-col px-6 py-7 sm:px-12">
           <Link href="/" className="inline-flex items-center gap-2.5 self-start">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-600 font-display text-sm font-extrabold text-white">N</span>
-            <span className="font-display text-lg font-extrabold tracking-tight text-ink">NexHR</span>
+            <img src="/nexhr-wordmark.png" alt="NexHR" className="h-9 w-auto" />
           </Link>
           <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10 [&_h1]:font-display [&_h1]:text-[28px] [&_h1]:font-bold">{children}</div>
           <p className="text-xs text-muted">© {new Date().getFullYear()} NexHR</p>

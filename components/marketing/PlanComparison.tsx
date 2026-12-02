@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Check, Minus } from "lucide-react";
 import { cn } from "@/lib/format";
+import { Money } from "./currency";
 import { btnPrimary, btnSecondary } from "./parts";
 import { recommendedIndex, type PricingPlan } from "./plans";
 
@@ -63,12 +64,12 @@ export function PlanComparison({ plans }: { plans: PricingPlan[] }) {
             </tr>
             <tr>
               <th scope="row" className={first}>Monthly price</th>
-              {plans.map((p, i) => <td key={p.code} className={cn(cell, i === rec && "bg-brand-50")}>{p.priceMonthly > 0 ? `${p.currency} ${fmt(p.priceMonthly)}` : "Free"}</td>)}
+              {plans.map((p, i) => <td key={p.code} className={cn(cell, i === rec && "bg-brand-50")}>{p.priceMonthly > 0 ? <Money usd={p.priceMonthly} /> : "Free"}</td>)}
             </tr>
             {plans.some((p) => p.priceYearly > 0) && (
               <tr>
                 <th scope="row" className={first}>Yearly price</th>
-                {plans.map((p, i) => <td key={p.code} className={cn(cell, i === rec && "bg-brand-50")}>{p.priceYearly > 0 ? `${p.currency} ${fmt(p.priceYearly)}` : <span className="text-muted">Monthly only</span>}</td>)}
+                {plans.map((p, i) => <td key={p.code} className={cn(cell, i === rec && "bg-brand-50")}>{p.priceYearly > 0 ? <Money usd={p.priceYearly} /> : <span className="text-muted">Monthly only</span>}</td>)}
               </tr>
             )}
             <tr>

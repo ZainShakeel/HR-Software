@@ -4,18 +4,18 @@ import { Container, CtaBand, Eyebrow, PageHero, SectionHeading } from "@/compone
 
 export const metadata: Metadata = {
   title: "About",
-  description: "NexHR exists to give growing companies in Pakistan one dependable system for people, time and payroll.",
+  description: "NexHR exists to give growing companies one dependable system for people, time and payroll.",
 };
 
 const PRINCIPLES = [
-  { icon: Compass, title: "Local by design", text: "Payroll in PKR, salaried tax slabs by fiscal year, EOBI, provident fund, CNIC and NTN fields. The details that matter here are part of the product, not an afterthought." },
+  { icon: Compass, title: "Configurable by country", text: "Each company picks its currency, timezone and weekend days. Tax slabs and statutory deductions are settings, with ready-made Pakistan rules (tax slabs, EOBI, provident fund) included as one example." },
   { icon: SlidersHorizontal, title: "Your policy, not ours", text: "Weekends, grace minutes, leave quotas, pay day, overtime and deductions are settings. NexHR adapts to how your company already works." },
   { icon: HeartHandshake, title: "Useful for everyone", text: "Employees check in, apply for leave and see payslips. Managers approve for their team. HR and owners see the whole company. Each person gets what they need and no more." },
   { icon: Lock, title: "Careful with data", text: "Every company has its own workspace. Access follows roles and reporting lines, and changes made by admins are written to an audit log." },
 ];
 const READY = [
   { value: "6", label: "leave types ready on day one" },
-  { value: "6", label: "salaried income-tax slabs, editable in Settings" },
+  { value: "14", label: "days of free trial with every module" },
   { value: "4", label: "roles, from owner to employee" },
   { value: "12", label: "modules in every trial" },
 ];
@@ -33,7 +33,7 @@ export default function AboutPage() {
             <div className="lg:col-span-4">
               <Eyebrow>Our mission</Eyebrow>
               <h2 id="mission-title" className="mt-3 font-display text-[clamp(1.5rem,2.6vw,2rem)] font-bold leading-[1.2] tracking-[-0.02em] text-ink">
-                Give every growing company in Pakistan one dependable place for its people, their time and their pay.
+                Give every growing company one dependable place for its people, their time and their pay.
               </h2>
             </div>
             <div className="space-y-10 lg:col-span-7 lg:col-start-6">
@@ -50,8 +50,8 @@ export default function AboutPage() {
               <div className="border-t border-line pt-10">
                 <h3 className="font-display text-[19px] font-bold tracking-tight text-ink">Why we built it this way</h3>
                 <div className={prose}>
-                  <p>HR tools made for other markets tend to miss the things a Pakistani payroll needs, and tools made for large enterprises ask for months of setup. We wanted something a company can start using in an afternoon.</p>
-                  <p>So a new workspace arrives set up: leave types, salary components, tax slabs, onboarding and offboarding checklists and letter templates are already there. You change what does not fit and start working.</p>
+                  <p>HR tools often assume one country's payroll rules, and tools made for large enterprises ask for months of setup. We wanted something a company can start using in an afternoon.</p>
+                  <p>So a new workspace arrives set up: leave types, salary components, onboarding and offboarding checklists and letter templates are already there. You change what does not fit and start working.</p>
                   <p>The routine parts run on a schedule. Days are closed, balances accrue and payroll is drafted, with people stepping in to review and approve.</p>
                 </div>
               </div>

@@ -2,7 +2,12 @@
 import { useEffect, useState } from "react";
 import { Banknote, CalendarDays, Check, Clock, LayoutDashboard, MapPin, Users } from "lucide-react";
 import { cn } from "@/lib/format";
+import { formatCurrency } from "@/lib/currency";
+import { useCurrency } from "./currency";
 import { Counter } from "./motion";
+
+/** Sample monthly net pay for 42 employees, in USD. */
+const NET_PAY_USD = 126_400;
 
 const two = (n: number) => String(n).padStart(2, "0");
 const WEEK = [
@@ -78,6 +83,7 @@ function AttendanceChart() {
 
 /** The hero showcase: one app window laid out like the real dashboard, with two small accent cards on wide screens. Sample data. */
 export function HeroComposition() {
+  const { code, convert } = useCurrency();
   return (
     <figure className="relative mx-auto max-w-[960px] lg:mx-12 xl:mx-auto">
       <div aria-hidden className="absolute inset-x-[12%] -bottom-6 -z-10 h-28 rounded-full bg-brand-500/45 blur-3xl" />
@@ -118,10 +124,10 @@ export function HeroComposition() {
       </div>
 
       <div className="hidden lg:block">
-        <div className="mk-float absolute -left-10 -bottom-9 z-10 w-[216px]">
+        <div className="mk-float absolute -left-10 -bottom-9 z-10 min-w-[216px]">
           <div className={cn(accent, "p-4")}>
             <p className="flex items-center gap-2 text-[12px] font-medium text-muted"><span className="grid h-6 w-6 place-items-center rounded-md bg-brand-50 text-brand-600"><Banknote className="h-3.5 w-3.5" aria-hidden /></span>Payroll ready, net pay</p>
-            <p className="mt-3 font-display text-[22px] font-semibold leading-none tracking-tight text-ink"><span className="mr-1 text-[12px] font-medium text-muted">PKR</span><Counter value={5112060} duration={2200} /></p>
+            <p data-testid="hero-netpay" className="mt-3 font-display text-[22px] font-semibold leading-none tracking-tight text-ink"><Counter value={convert(NET_PAY_USD)} duration={1800} format={(n) => formatCurrency(n, code)} /></p>
           </div>
         </div>
         <div className="mk-float-slow absolute -right-10 -top-7 z-10">

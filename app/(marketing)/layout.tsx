@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CurrencyProvider } from "@/components/marketing/currency";
 import { Header } from "@/components/marketing/Header";
 import { MotionRoot } from "@/components/marketing/motion";
 import { Container, Wordmark } from "@/components/marketing/parts";
@@ -6,7 +7,7 @@ import { MarketingStyles } from "@/components/marketing/styles";
 import { MODULES } from "@/components/marketing/content";
 
 const FOOTER = [
-  { title: "Product", links: [{ href: "/features", label: "All features" }, { href: "/pricing", label: "Pricing" }, { href: "/#calculator", label: "Salary and tax calculator" }, { href: "/register", label: "Start free trial" }] },
+  { title: "Product", links: [{ href: "/features", label: "All features" }, { href: "/pricing", label: "Pricing" }, { href: "/#calculator", label: "Payroll calculator" }, { href: "/register", label: "Start free trial" }] },
   { title: "Company", links: [{ href: "/about", label: "About NexHR" }, { href: "/contact", label: "Contact" }] },
   { title: "Account", links: [{ href: "/login", label: "Sign in" }, { href: "/register", label: "Create a workspace" }, { href: "/forgot", label: "Forgot password" }] },
 ];
@@ -20,15 +21,17 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       <noscript><style>{"[data-reveal]{opacity:1!important;transform:none!important}"}</style></noscript>
       <MotionRoot />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-brand-600 focus:px-5 focus:py-3 focus:font-semibold focus:text-white">Skip to content</a>
+      <CurrencyProvider>
       <Header />
       <main id="main" className="flex-1">{children}</main>
+      </CurrencyProvider>
 
       <footer className="mk-dark border-t border-white/10 bg-noir-950">
         <Container>
           <div className="grid gap-12 py-14 lg:grid-cols-[1fr_2fr] lg:gap-20 lg:py-16">
             <div>
               <Link href="/" aria-label="NexHR home" className="inline-flex min-h-11 items-center"><Wordmark onDark /></Link>
-              <p className="mt-4 max-w-xs text-[14px] leading-relaxed text-white/70">HR, attendance and payroll software for growing companies in Pakistan. One workspace, one record per employee.</p>
+              <p className="mt-4 max-w-xs text-[14px] leading-relaxed text-white/70">HR, attendance and payroll software for growing teams anywhere. One workspace, one record per employee.</p>
             </div>
             <nav aria-label="Footer" className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4">
               {FOOTER.map((g) => (
@@ -49,7 +52,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
           </div>
           <div className="flex flex-col gap-2 border-t border-white/15 py-6 text-[13px] text-white/60 sm:flex-row sm:items-center sm:justify-between">
             <p>© {new Date().getFullYear()} NexHR. All rights reserved.</p>
-            <p>Payroll in PKR, built for Pakistan.</p>
+            <p>Payroll in your currency, with tax rules you configure.</p>
           </div>
         </Container>
       </footer>

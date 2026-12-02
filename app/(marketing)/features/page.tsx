@@ -7,7 +7,7 @@ import { ProductTour } from "@/components/marketing/ProductTour";
 
 export const metadata: Metadata = {
   title: "Features",
-  description: "Everything in NexHR: core HR, geofenced attendance, leave, PKR payroll, recruitment, onboarding, performance, loans and expenses, assets, documents, helpdesk, reports and automation.",
+  description: "Everything in NexHR: core HR, geofenced attendance, leave, multi-currency payroll, recruitment, onboarding, performance, loans and expenses, assets, documents, helpdesk, reports and automation.",
 };
 
 export default function FeaturesPage() {

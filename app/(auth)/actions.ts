@@ -34,6 +34,7 @@ export async function register(_: ActionResult | null, fd: FormData): Promise<Ac
     const { company, owner } = await provisionCompany({
       name: reqStr(fd, "company", "Company name"), ownerName: reqStr(fd, "name", "Your name"), ownerEmail: reqStr(fd, "email", "Work e-mail"),
       ownerPassword: password, phone: str(fd, "phone") || null, city: str(fd, "city") || null, size: str(fd, "size") || null, industry: str(fd, "industry") || null,
+      country: str(fd, "country") || null, currency: str(fd, "currency") || null,
       planCode: str(fd, "plan") || undefined,
     });
     await audit({ userId: owner.id, name: owner.name, companyId: company.id }, "REGISTER", "Company", company.id, `Workspace ${company.name} created`);

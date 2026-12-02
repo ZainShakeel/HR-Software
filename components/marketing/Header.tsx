@@ -4,9 +4,11 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/format";
+import { CurrencySelect, CurrencySwitcher } from "./currency";
 import { Wordmark, btnPrimary, btnSecondary } from "./parts";
 
 const NAV = [
+  { href: "/", label: "Home" },
   { href: "/features", label: "Features" },
   { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
@@ -45,7 +47,7 @@ export function Header() {
     const prev = html.style.overflow;
     html.style.overflow = "hidden";
     const focusables = () => [barRef.current, menuRef.current].flatMap((root) =>
-      root ? Array.from(root.querySelectorAll<HTMLElement>("a[href], button:not([disabled])")).filter((el) => el.offsetParent !== null) : []);
+      root ? Array.from(root.querySelectorAll<HTMLElement>("a[href], button:not([disabled]), select")).filter((el) => el.offsetParent !== null) : []);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") { setOpen(false); toggleRef.current?.focus(); return; }
       if (e.key !== "Tab") return;
@@ -61,7 +63,7 @@ export function Header() {
     return () => { html.style.overflow = prev; document.removeEventListener("keydown", onKey); };
   }, [open]);
 
-  const isOn = (href: string) => pathname === href || pathname.startsWith(href + "/");
+  const isOn = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/"));
   // The home page opens on a navy hero: until the visitor scrolls, the bar is transparent with white text.
   const onDark = pathname === "/" && !scrolled && !open;
 
@@ -76,15 +78,16 @@ export function Header() {
           <nav aria-label="Main" className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-1 lg:flex">
             {NAV.map((n) => (
               <Link key={n.href} href={n.href} aria-current={isOn(n.href) ? "page" : undefined}
-                className={cn("rounded-md px-4 py-2 text-[14px] font-medium transition-colors", onDark ? "text-white/75 hover:text-white" : isOn(n.href) ? "text-brand-700" : "text-muted hover:text-ink")}>
+                className={cn("rounded-md px-2.5 py-2 text-[14px] font-medium transition-colors xl:px-4", onDark ? (isOn(n.href) ? "text-white" : "text-white/70 hover:text-white") : isOn(n.href) ? "text-brand-700" : "text-muted hover:text-ink")}>
                 {n.label}
               </Link>
             ))}
           </nav>
 
-          <div className="hidden items-center gap-2 lg:flex">
-            <Link href="/login" className={cn("rounded-md px-3 py-2 text-[14px] font-medium transition-colors", onDark ? "text-white/75 hover:text-white" : "text-muted hover:text-ink")}>Sign in</Link>
-            <Link href="/register" className={cn(btnPrimary, "h-9 px-4 text-[14px]")}>Start free trial</Link>
+          <div className="hidden items-center gap-1.5 lg:flex xl:gap-2">
+            <CurrencySwitcher tone={onDark ? "dark" : "light"} />
+            <Link href="/login" className={cn("rounded-md px-2.5 py-2 text-[14px] font-medium transition-colors", onDark ? "text-white/75 hover:text-white" : "text-muted hover:text-ink")}>Sign in</Link>
+            <Link href="/register" className={cn(btnPrimary, "h-9 px-3 text-[14px] xl:px-4")}>Start free trial</Link>
           </div>
 
           <button ref={toggleRef} type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? "Close menu" : "Open menu"}
@@ -100,8 +103,8 @@ export function Header() {
         <div className="flex min-h-full flex-col px-5 pb-8 pt-20 sm:px-8">
           <nav aria-label="Mobile">
             <ul>
-              {[{ href: "/", label: "Home" }, ...NAV].map((n) => {
-                const on = n.href === "/" ? pathname === "/" : isOn(n.href);
+              {NAV.map((n) => {
+                const on = isOn(n.href);
                 return (
                   <li key={n.href} className="border-b border-line">
                     <Link href={n.href} onClick={() => setOpen(false)} aria-current={on ? "page" : undefined}
@@ -115,6 +118,7 @@ export function Header() {
             </ul>
           </nav>
           <div className="mt-auto grid gap-3 pt-10">
+            <CurrencySelect />
             <Link href="/register" onClick={() => setOpen(false)} className={cn(btnPrimary, "h-12 text-base")}>Start free trial<ArrowRight className="h-4 w-4" aria-hidden /></Link>
             <Link href="/login" onClick={() => setOpen(false)} className={cn(btnSecondary, "h-12 text-base")}>Sign in</Link>
             <p className="pt-2 text-center text-[13px] text-muted">14-day free trial. No card required.</p>

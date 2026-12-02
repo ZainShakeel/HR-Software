@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { ArrowRight, Banknote, Briefcase, CalendarDays, Check, Clock, MapPin, Pause, Target, Users, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/format";
+import { useCurrency } from "./currency";
 
 const chip = "inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-medium";
 const ok = "bg-brand-50 text-brand-700", warn = "bg-amber-50 text-amber-800", info = "bg-brand-50 text-brand-700", plain = "border border-line bg-white text-muted";
@@ -35,7 +36,7 @@ function PeoplePreview() {
         ))}
       </ul>
       <div className={cn(box, "flex flex-wrap items-center gap-x-4 gap-y-1.5 px-3.5 py-3 text-[12px] text-muted")}>
-        <span>CNIC on file</span><span>NTN</span><span>EOBI number</span><span>Bank details</span><span>Reports to: Finance Manager</span>
+        <span>National ID on file</span><span>Tax number</span><span>Bank details</span><span>Reports to: Finance Manager</span>
       </div>
     </div>
   );
@@ -95,7 +96,9 @@ function LeavePreview() {
 }
 
 function PayrollPreview() {
-  const lines: [string, string, boolean][] = [["Basic salary", "90,000", true], ["House rent allowance", "40,500", true], ["Medical allowance", "9,000", true], ["Conveyance", "10,500", true], ["Income tax", "6,000", false], ["EOBI (employee share)", "370", false]];
+  const { format } = useCurrency();
+  // Sample payslip defined in USD and shown in the visitor's currency.
+  const lines: [string, number, boolean][] = [["Basic salary", 2880, true], ["Housing allowance", 1200, true], ["Medical allowance", 300, true], ["Transport", 420, true], ["Income tax", 620, false], ["Statutory deductions", 180, false]];
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
@@ -107,13 +110,13 @@ function PayrollPreview() {
           {lines.map(([k, v, earn]) => (
             <div key={k} className="flex items-center justify-between gap-3 py-2.5 text-[13px]">
               <dt className="text-muted">{k}</dt>
-              <dd className={cn("tabular-nums", earn ? "text-ink" : "text-red-700")}>{earn ? "" : "− "}{v}</dd>
+              <dd className={cn("tabular-nums", earn ? "text-ink" : "text-red-700")}>{earn ? "" : "− "}{format(v)}</dd>
             </div>
           ))}
         </dl>
         <div className="flex items-baseline justify-between gap-3 rounded-b-lg border-t border-line bg-brand-50 px-4 py-3">
           <span className="text-[13px] font-semibold text-ink">Net pay</span>
-          <span className="font-display text-xl font-bold tracking-tight text-ink tabular-nums"><span className="mr-1 text-[11px] font-semibold text-muted">PKR</span>143,630</span>
+          <span data-testid="tour-netpay" className="font-display text-xl font-bold tracking-tight text-ink tabular-nums">{format(4000)}</span>
         </div>
       </div>
     </div>
@@ -174,13 +177,13 @@ function PerformancePreview() {
 interface Stop { id: string; label: string; icon: LucideIcon; title: string; text: string; bullets: string[]; href: string; Preview: () => React.ReactElement }
 const STOPS: Stop[] = [
   { id: "people", label: "People", icon: Users, title: "One record for every person", text: "A searchable directory from joining date to the last working day.", href: "/features#core-hr", Preview: PeoplePreview,
-    bullets: ["Personal, job, bank and statutory details including CNIC, NTN and EOBI number", "Departments, designations, branches and an org chart of reporting lines", "Documents per employee with expiry dates", "Job history for confirmations, promotions and salary revisions"] },
+    bullets: ["Personal, job, bank and statutory details such as national ID and tax number", "Departments, designations, branches and an org chart of reporting lines", "Documents per employee with expiry dates", "Job history for confirmations, promotions and salary revisions"] },
   { id: "attendance", label: "Attendance", icon: Clock, title: "Attendance that follows your policy", text: "Who is on which shift, where they may check in and what counts as late.", href: "/features#attendance", Preview: AttendancePreview,
     bullets: ["Check in and out from any browser, on a phone or at a desk", "Geofence per branch with a radius in metres, or allow remote check-in", "Shifts with grace minutes, half-day and overtime thresholds", "Requests for missed punches and corrections with approval"] },
   { id: "leave", label: "Leave", icon: CalendarDays, title: "Balances that keep themselves current", text: "Accruals, carry-forward and approvals without a spreadsheet.", href: "/features#leave", Preview: LeavePreview,
     bullets: ["Annual, casual, sick, maternity, paternity and unpaid leave on day one", "Yearly quota or monthly accrual, pro-rated for new joiners", "Working days counted automatically, skipping weekends and holidays", "Approval by the reporting manager with HR as fallback"] },
-  { id: "payroll", label: "Payroll", icon: Banknote, title: "Monthly payroll built for Pakistan", text: "Attendance, leave, loans and tax come together in one run.", href: "/features#payroll", Preview: PayrollPreview,
-    bullets: ["Salary structures with basic pay, allowances and deductions", "Salaried income-tax slabs per fiscal year, editable in settings", "EOBI contributions and optional provident fund", "Draft, approve and mark as paid, with a payslip for every employee"] },
+  { id: "payroll", label: "Payroll", icon: Banknote, title: "Monthly payroll in your currency", text: "Attendance, leave, loans and tax come together in one run.", href: "/features#payroll", Preview: PayrollPreview,
+    bullets: ["Salary structures with basic pay, allowances and deductions", "Income-tax slabs per fiscal year and statutory deductions, set per company", "Ready-made Pakistan settings: tax slabs, EOBI and provident fund", "Draft, approve and mark as paid, with a payslip for every employee"] },
   { id: "recruitment", label: "Recruitment", icon: Briefcase, title: "From open position to signed offer", text: "A pipeline your hiring managers can actually follow.", href: "/features#recruitment", Preview: RecruitmentPreview,
     bullets: ["Job openings by department, branch and employment type", "A public careers page where candidates apply with a resume", "Interview scheduling with interviewer feedback and ratings", "Convert a hired candidate into an employee record"] },
   { id: "performance", label: "Performance", icon: Target, title: "Goals and reviews people complete", text: "Lightweight goal setting with a clear review cycle.", href: "/features#performance", Preview: PerformancePreview,

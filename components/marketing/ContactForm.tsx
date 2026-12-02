@@ -46,7 +46,7 @@ export function ContactForm({ action }: { action: (prev: ActionResult | null, fd
         </div>
         <div>
           <label htmlFor="cf-phone" className={labelCls}>Phone</label>
-          <input id="cf-phone" name="phone" {...bind("phone")} type="tel" maxLength={30} autoComplete="tel" placeholder="03xx xxxxxxx" className={`${control} h-11`} />
+          <input id="cf-phone" name="phone" {...bind("phone")} type="tel" maxLength={30} autoComplete="tel" placeholder="With country code" className={`${control} h-11`} />
         </div>
       </div>
       <div>

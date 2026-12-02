@@ -46,7 +46,7 @@ export async function createCompany(_: ActionResult | null, fd: FormData): Promi
     const planCode = str(fd, "planCode") || undefined;
     if (planCode && !(await db.plan.findUnique({ where: { code: planCode } }))) throw new UserError("The selected plan no longer exists.");
 
-    const { company, owner } = await provisionCompany({ name, ownerName, ownerEmail, ownerPassword: password, planCode, trialDays, status, city: optStr(fd, "city"), phone: optStr(fd, "phone") });
+    const { company, owner } = await provisionCompany({ name, ownerName, ownerEmail, ownerPassword: password, planCode, trialDays, status, city: optStr(fd, "city"), phone: optStr(fd, "phone"), country: optStr(fd, "country"), currency: optStr(fd, "currency") });
     // The password was chosen by the platform team, so the owner must replace it on first sign-in.
     await db.user.update({ where: { id: owner.id }, data: { mustChangePassword: true } });
     await sendMail({ to: owner.email, companyId: company.id, subject: "Your NexHR workspace is ready", text: `Hi ${owner.name},\n\nA NexHR workspace has been created for "${company.name}". Sign in at ${appUrl("/login")} with this e-mail address and the temporary password shared with you by our team. You will be asked to choose a new password.\n\nNexHR` });

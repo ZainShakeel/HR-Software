@@ -42,26 +42,30 @@ function useInView<T extends Element>(margin = "0px 0px -8% 0px") {
 
 const nf = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
-/** Counts up to `value` the first time it becomes visible. Renders the final value on the server and under reduced motion. */
-export function Counter({ value, suffix = "", duration = 1500 }: { value: number; suffix?: string; duration?: number }) {
+/**
+ * Counts up to `value` the first time it becomes visible, and again whenever `value` changes (for example on a currency
+ * switch). Renders the final value on the server and under reduced motion. `format` turns the number into text.
+ */
+export function Counter({ value, suffix = "", duration = 1500, format }: { value: number; suffix?: string; duration?: number; format?: (n: number) => string }) {
   const [ref, seen] = useInView<HTMLSpanElement>();
-  const [shown, setShown] = useState(value);
+  const [anim, setAnim] = useState<number | null>(null);
   useEffect(() => {
     if (!seen || reducedMotion()) return;
     let raf = 0;
     const t0 = performance.now();
     const tick = (now: number) => {
       const k = Math.min(1, (now - t0) / duration);
-      setShown(k >= 1 ? value : value * (1 - Math.pow(1 - k, 4)));
+      setAnim(k >= 1 ? null : value * (1 - Math.pow(1 - k, 4)));
       if (k < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => { cancelAnimationFrame(raf); setAnim(null); };
   }, [seen, value, duration]);
+  const text = (n: number) => (format ? format(Math.round(n)) : nf.format(n)) + suffix;
   return (
     <span ref={ref} className="tabular-nums">
-      <span aria-hidden>{nf.format(shown)}{suffix}</span>
-      <span className="sr-only">{nf.format(value)}{suffix}</span>
+      <span aria-hidden>{text(anim ?? value)}</span>
+      <span className="sr-only">{text(value)}</span>
     </span>
   );
 }

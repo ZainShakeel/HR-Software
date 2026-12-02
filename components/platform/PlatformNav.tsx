@@ -29,11 +29,8 @@ export function PlatformNav() {
       <aside className={cn("no-print fixed inset-y-0 left-0 z-50 flex w-60 flex-col bg-noir-900 text-white transition-transform lg:static lg:translate-x-0", open ? "translate-x-0" : "-translate-x-full")}>
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/10 px-4">
           <Link href="/platform" className="flex items-center gap-2.5">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-500 text-sm font-bold text-white">N</span>
-            <span>
-              <span className="block text-sm font-semibold leading-tight">NexHR</span>
-              <span className="block text-[11px] leading-tight text-white/50">Platform console</span>
-            </span>
+            <img src="/nexhr-wordmark-dark.png" alt="NexHR" className="h-7 w-auto" />
+            <span className="rounded border border-white/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-white/55">Console</span>
           </Link>
           <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="rounded-md p-1 text-white/60 hover:bg-white/10 lg:hidden"><X className="h-4 w-4" /></button>
         </div>

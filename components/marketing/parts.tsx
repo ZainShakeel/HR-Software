@@ -19,10 +19,11 @@ export function Container({ className, children }: { className?: string; childre
 
 /** NexHR wordmark drawn in type. `onDark` is used on the navy footer. */
 export function Wordmark({ className, onDark }: { className?: string; onDark?: boolean }) {
+  // Both variants are rendered and cross-faded so the header can switch between its dark and light states smoothly.
   return (
-    <span className={cn("inline-flex items-center gap-2", className)}>
-      <span aria-hidden className={cn("grid h-7 w-7 place-items-center rounded-md font-display text-[15px] font-extrabold leading-none", onDark ? "bg-white text-noir-900" : "bg-brand-600 text-white")}>N</span>
-      <span className={cn("font-display text-[19px] font-bold leading-none tracking-tight", onDark ? "text-white" : "text-ink")}>Nex<span className={onDark ? "text-brand-300" : "text-brand-600"}>HR</span></span>
+    <span className={cn("relative inline-block h-8 w-[126px]", className)}>
+      <img src="/nexhr-wordmark.png" alt="NexHR" width={126} height={32} className={cn("absolute inset-0 h-8 w-auto transition-opacity duration-200", onDark ? "opacity-0" : "opacity-100")} />
+      <img src="/nexhr-wordmark-dark.png" alt="" aria-hidden width={126} height={32} className={cn("absolute inset-0 h-8 w-auto transition-opacity duration-200", onDark ? "opacity-100" : "opacity-0")} />
     </span>
   );
 }

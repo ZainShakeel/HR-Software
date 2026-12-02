@@ -1,8 +1,13 @@
-/** Provisions a brand-new company workspace with sensible Pakistani defaults. Used by sign-up, the platform console and the seed. */
+/**
+ * Provisions a brand-new company workspace. Used by sign-up, the platform console and the seed.
+ * Currency, timezone and weekend come from the chosen country. Pakistan additionally gets its statutory setup
+ * (income-tax slabs, EOBI); other countries start with tax switched off until the company enters its own slabs.
+ */
 import bcrypt from "bcryptjs";
 import { db } from "./db";
 import { slugify } from "./format";
 import { UserError } from "./action";
+import { countryInfo } from "./currency";
 
 /** Salaried income-tax slabs (Pakistan, Finance Act 2025). Editable per company in Settings → Payroll. */
 export const PK_TAX_SLABS = [
@@ -24,18 +29,26 @@ export async function uniqueSlug(name: string) {
 export async function provisionCompany(input: {
   name: string; ownerName: string; ownerEmail: string; ownerPassword: string;
   phone?: string | null; city?: string | null; industry?: string | null; size?: string | null; planCode?: string; trialDays?: number; status?: "TRIAL" | "ACTIVE";
+  /** Country name from lib/currency COUNTRIES (default "Other" = USD / UTC) */
+  country?: string | null; currency?: string | null; timezone?: string | null;
 }) {
   const email = input.ownerEmail.toLowerCase().trim();
   if (await db.user.findUnique({ where: { email } })) throw new UserError("An account with this e-mail already exists.");
   const plan = await db.plan.findFirst({ where: input.planCode ? { code: input.planCode } : { isActive: true }, orderBy: { sortOrder: "asc" } });
   const slug = await uniqueSlug(input.name);
   const trialDays = input.trialDays ?? 14;
+  const loc = countryInfo(input.country);
+  const country = input.country && input.country !== "Other" ? input.country : loc.name === "Other" ? "" : loc.name;
+  const isPK = loc.name === "Pakistan";
+  const currency = (input.currency || loc.currency).toUpperCase();
+  const timezone = input.timezone || loc.timezone;
 
   const company = await db.company.create({
     data: {
       name: input.name.trim(), slug, phone: input.phone ?? null, city: input.city ?? null, industry: input.industry ?? null, size: input.size ?? null,
       email, status: input.status ?? "TRIAL", trialEndsAt: new Date(Date.now() + trialDays * 86_400_000), planId: plan?.id ?? null,
-      settings: { create: {} },
+      country, currency, timezone,
+      settings: { create: isPK ? { weekendDays: loc.weekend } : { weekendDays: loc.weekend, fiscalYearStartMonth: 1, taxEnabled: false, eobiEnabled: false } },
     },
   });
   const cid = company.id;
@@ -65,8 +78,10 @@ export async function provisionCompany(input: {
       { name: "Health Insurance Contribution", code: "INS", type: "DEDUCTION" as const, calcType: "FIXED", defaultValue: 0, taxable: false, sortOrder: 20 },
     ].map((c) => ({ ...c, companyId: cid })),
   });
-  for (const fiscalYear of ["2025-26", "2026-27"]) {
-    await db.taxSlab.createMany({ data: PK_TAX_SLABS.map((s) => ({ ...s, companyId: cid, fiscalYear })) });
+  if (isPK) {
+    for (const fiscalYear of ["2025-26", "2026-27"]) {
+      await db.taxSlab.createMany({ data: PK_TAX_SLABS.map((s) => ({ ...s, companyId: cid, fiscalYear })) });
+    }
   }
   await db.expenseCategory.createMany({ data: ["Travel", "Meals", "Fuel", "Office Supplies", "Client Entertainment", "Training", "Other"].map((name) => ({ companyId: cid, name })) });
 
@@ -105,10 +120,10 @@ export async function provisionCompany(input: {
       { name: "Employment Verification", body: "{{today}}\n\nTO WHOM IT MAY CONCERN\n\nThis is to confirm that {{employee.name}}, CNIC {{employee.cnic}}, is employed with {{company.name}} as {{employee.designation}} since {{employee.joinDate}} on a {{employee.employmentType}} basis. Their current monthly gross salary is {{employee.grossSalary}}.\n\nThis letter is issued on the request of the employee without any liability on the part of the company.\n\n\nHuman Resources\n{{company.name}}" },
       { name: "Confirmation Letter", body: "{{today}}\n\nDear {{employee.firstName}},\n\nWe are pleased to inform you that you have successfully completed your probation period. Your employment with {{company.name}} as {{employee.designation}} is confirmed with effect from {{employee.confirmationDate}}.\n\nWe appreciate your contribution and look forward to your continued success.\n\n\nHuman Resources\n{{company.name}}" },
       { name: "Warning Letter", body: "{{today}}\n\nDear {{employee.firstName}},\n\nThis letter serves as a formal warning regarding: ______________________.\n\nYou are advised to improve immediately. Failure to do so may lead to further disciplinary action in line with company policy.\n\n\nHuman Resources\n{{company.name}}" },
-    ].map((t) => ({ ...t, companyId: cid })),
+    ].map((t) => ({ ...t, body: isPK ? t.body : t.body.replace("CNIC {{employee.cnic}}", "national ID {{employee.cnic}}"), companyId: cid })),
   });
   if (plan) {
-    await db.subscription.create({ data: { companyId: cid, planId: plan.id, amount: 0, cycle: "TRIAL", startDate: new Date(), endDate: company.trialEndsAt!, status: "ACTIVE", notes: `${trialDays}-day free trial` } });
+    await db.subscription.create({ data: { companyId: cid, planId: plan.id, amount: 0, currency: plan.currency, cycle: "TRIAL", startDate: new Date(), endDate: company.trialEndsAt!, status: "ACTIVE", notes: `${trialDays}-day free trial` } });
   }
   return { company, owner };
 }

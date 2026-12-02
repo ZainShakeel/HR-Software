@@ -2,15 +2,19 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/format";
 import { MODULES, type ModuleInfo } from "./content";
+import { Money } from "./currency";
+
+/** Sample payslip, in USD. */
+const PAY = { gross: 4_800, tax: 620, other: 180 };
 
 /** Net pay with a split bar, shown on the navy payroll card. */
 function PayrollVisual() {
   return (
     <div className="mt-10" aria-hidden>
       <p className="text-[12px] font-medium uppercase tracking-[0.16em] text-brand-300">Net pay, sample payslip</p>
-      <p className="mt-3 font-display text-[44px] font-light leading-none tracking-[-0.03em] text-white tabular-nums sm:text-[56px]"><span className="mr-2 text-sm font-medium tracking-normal text-white/60">PKR</span>143,630</p>
-      <div className="mt-6 flex h-1.5 overflow-hidden rounded-full bg-white/10"><span className="h-full w-[95.8%] bg-brand-400" /><span className="h-full w-[4%] bg-white" /></div>
-      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-white/70"><span>Gross 150,000</span><span>Income tax 6,000</span><span>EOBI 370</span></div>
+      <p className="mt-3 font-display text-[44px] font-light leading-none tracking-[-0.03em] text-white tabular-nums sm:text-[56px]"><Money usd={PAY.gross - PAY.tax - PAY.other} /></p>
+      <div className="mt-6 flex h-1.5 overflow-hidden rounded-full bg-white/10"><span className="h-full w-[83.3%] bg-brand-400" /><span className="h-full w-[12.9%] bg-white" /><span className="h-full w-[3.8%] bg-white/40" /></div>
+      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12px] text-white/70"><span>Gross <Money usd={PAY.gross} /></span><span>Income tax <Money usd={PAY.tax} /></span><span>Deductions <Money usd={PAY.other} /></span></div>
     </div>
   );
 }

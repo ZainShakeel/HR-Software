@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Check } from "lucide-react";
 import { Container, CtaBand, Eyebrow, Faq, PrimaryCta, SecondaryCta, SectionHeading } from "@/components/marketing/parts";
+import { CurrencyNote } from "@/components/marketing/currency";
 import { PlanComparison } from "@/components/marketing/PlanComparison";
 import { PricingCards } from "@/components/marketing/PricingCards";
 import { getPublicPlans } from "@/lib/platform/public-plans";
@@ -9,7 +10,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "NexHR plans are sized by the number of employees. Every plan starts with a 14-day free trial, with monthly or yearly billing in PKR.",
+  description: "NexHR plans are sized by the number of employees. Every plan starts with a 14-day free trial, with monthly or yearly billing in USD.",
 };
 
 const NOTES = [
@@ -22,6 +23,7 @@ const PRICING_FAQS = [
   { q: "What happens when the trial ends?", a: "You are reminded before the trial ends and again when it does. Choose a plan from Settings, Plan and billing to continue. Your data is kept." },
   { q: "How do we pay?", a: "Request a plan from inside your workspace and our team will share payment details. Once the payment is confirmed, the plan is activated for the paid period and you receive a confirmation by e-mail." },
   { q: "Which employees count towards the limit?", a: "People who currently work for you: on probation, active or serving notice. Employees who have resigned or been terminated stay on record without using your limit." },
+  { q: "Which currency are we billed in?", a: "Plans are billed in USD. The currency menu at the top of the site shows indicative conversions so you can compare prices in your own currency." },
   { q: "Can we switch between monthly and yearly billing?", a: "Yes. Choose the billing period each time you renew." },
   { q: "Do you offer a plan for larger teams?", a: "If your headcount is above the largest plan listed, contact us and we will set up a plan for your size." },
 ];
@@ -58,7 +60,7 @@ export default async function PricingPage() {
         <section aria-labelledby="compare-title" className="border-t border-line bg-canvas">
           <Container className="py-16 sm:py-24">
             <SectionHeading eyebrow="Compare" id="compare-title" title="Plan by plan, line by line" text="What each published plan includes. On a small screen, swipe the table sideways." />
-            <div className="mt-10"><PlanComparison plans={plans} /></div>
+            <div className="mt-10"><PlanComparison plans={plans} /><CurrencyNote className="mt-4" /></div>
           </Container>
         </section>
       )}
