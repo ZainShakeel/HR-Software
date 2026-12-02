@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Field, FormGrid, Input, Select } from "@/components/ui";
 import { ActionForm } from "@/components/ui/client";
 import { CountryCurrencyFields } from "@/components/auth/CountryCurrencyFields";
+import { WorkspaceAddressField } from "@/components/auth/WorkspaceAddressField";
 import { register } from "../actions";
 
 export const metadata = { title: "Start your free trial" };
@@ -15,6 +16,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
       <ActionForm action={register} submitLabel="Create workspace" className="mt-6 [&_button[type=submit]]:h-10 [&_button[type=submit]]:w-full" resetOnSuccess={false}>
         <input type="hidden" name="plan" value={plan ?? ""} />
         <Field label="Company name" required><Input name="company" required autoFocus /></Field>
+        <WorkspaceAddressField hint="Your team signs in at this address. Leave blank to use your company name." />
         <FormGrid>
           <Field label="Your name" required><Input name="name" autoComplete="name" required /></Field>
           <Field label="Phone"><Input name="phone" type="tel" autoComplete="tel" /></Field>

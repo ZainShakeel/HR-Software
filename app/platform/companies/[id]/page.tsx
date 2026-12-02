@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Banknote, CalendarPlus, HardDrive, History, Layers, Trash2, UserCog, Users } from "lucide-react";
+import { Banknote, CalendarPlus, Globe, HardDrive, History, Layers, Trash2, UserCog, Users } from "lucide-react";
 import { db } from "@/lib/db";
 import { requirePlatform } from "@/lib/session";
 import { dayOf, fmtDate, fmtDateTime, today, ymd } from "@/lib/dates";
@@ -9,7 +9,9 @@ import { ActionButton, ActionForm, Modal } from "@/components/ui/client";
 import { PaymentForm, ResetOwnerPassword } from "@/components/platform/CompanyForms";
 import { HEADCOUNT_STATUSES, PLATFORM_TZ, daysUntil } from "@/lib/platform";
 import { formatBytes } from "@/lib/platform/billing";
-import { cancelSubscription, changePlan, deleteCompany, extendTrial, recordPayment, resetOwnerPassword, setCompanyStatus } from "../../actions";
+import { cancelSubscription, changeCompanySlug, changePlan, deleteCompany, extendTrial, recordPayment, resetOwnerPassword, setCompanyStatus } from "../../actions";
+import { WorkspaceAddressField } from "@/components/auth/WorkspaceAddressField";
+import { SUBDOMAINS_ENABLED, tenantHost, tenantUrl } from "@/lib/tenant-host";
 
 export const metadata = { title: "Company" };
 
@@ -64,6 +66,11 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
                 </ActionForm>
               </Modal>
             )}
+            <Modal trigger={<Button variant="outline"><Globe className="h-4 w-4" />Change address</Button>} title="Change workspace address" description="This is the company's subdomain. The old address stops working as soon as you save, so tell the company first.">
+              <ActionForm action={changeCompanySlug.bind(null, id)} submitLabel="Save address">
+                <WorkspaceAddressField defaultValue={company.slug} required hint="Letters, numbers and hyphens, at least 3 characters." />
+              </ActionForm>
+            </Modal>
             {company.status === "TRIAL" && (
               <Modal trigger={<Button variant="outline"><CalendarPlus className="h-4 w-4" />Extend trial</Button>} title="Extend trial" description={company.trialEndsAt ? `The trial currently ${company.trialEndsAt < now ? "ended" : "ends"} on ${fmtDate(dayOf(company.trialEndsAt, tz))}.` : undefined} size="sm">
                 <ActionForm action={extendTrial.bind(null, id)} submitLabel="Extend trial">
@@ -102,6 +109,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
             ) : "No limit set" },
             { label: company.status === "TRIAL" ? "Trial ends" : "Trial end date", value: company.trialEndsAt ? `${fmtDate(dayOf(company.trialEndsAt, tz))}${company.status === "TRIAL" && trialLeft !== null ? (trialLeft > 0 ? ` (${trialLeft} day${trialLeft === 1 ? "" : "s"} left)` : " (ended)") : ""}` : null },
             { label: "Paid until", value: paid ? `${fmtDate(dayOf(paid.endDate, tz))} · ${paid.plan.name} ${paid.cycle.toLowerCase()}` : "No running paid subscription" },
+            { label: "Workspace address", value: SUBDOMAINS_ENABLED ? <a href={tenantUrl(company.slug, "/login")} target="_blank" rel="noreferrer" className="font-medium text-brand-700 hover:underline">{tenantHost(company.slug)}</a> : company.slug },
             { label: "Company e-mail", value: company.email },
             { label: "Phone", value: company.phone },
             { label: "City", value: [company.city, company.country].filter(Boolean).join(", ") },

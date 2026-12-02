@@ -6,6 +6,7 @@ import { MONTHS } from "@/lib/dates";
 import { Avatar, Checkbox, Field, FormGrid, Input, PageHeader, Section, Select, Textarea, buttonClass } from "@/components/ui";
 import { ActionForm } from "@/components/ui/client";
 import { saveCompanyProfile, saveOrgDefaults } from "./actions";
+import { SUBDOMAINS_ENABLED, tenantUrl } from "@/lib/tenant-host";
 
 export const metadata = { title: "Company profile" };
 
@@ -26,7 +27,8 @@ export default async function CompanySettingsPage() {
     db.company.findUniqueOrThrow({ where: { id: s.companyId } }),
     db.companySettings.findUnique({ where: { companyId: s.companyId } }),
   ]);
-  const careers = appUrl(`/careers/${company.slug}`);
+  const careers = SUBDOMAINS_ENABLED ? tenantUrl(company.slug, "/careers") : appUrl(`/careers/${company.slug}`);
+  const workspace = SUBDOMAINS_ENABLED ? tenantUrl(company.slug, "/login") : null;
   return (
     <div className="space-y-5">
       <PageHeader title="Company profile" description="How your company appears across NexHR, on payslips, letters and the careers page." />
@@ -76,6 +78,12 @@ export default async function CompanySettingsPage() {
           </FormGrid>
         </ActionForm>
       </Section>
+
+      {workspace && (
+        <Section title="Workspace address" description="Your team signs in at this address. Share it with new employees.">
+          <code className="block truncate rounded-lg border border-line bg-canvas px-3 py-2 text-[13px] text-ink">{workspace}</code>
+        </Section>
+      )}
 
       <Section title="Public careers page" description="Share this link in job posts. Open job openings are listed there and candidates can apply online.">
         <div className="flex flex-wrap items-center gap-3">

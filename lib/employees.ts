@@ -5,7 +5,7 @@ import { db } from "./db";
 import { addDays, addMonths, today } from "./dates";
 import { UserError } from "./action";
 import { ensureLeaveBalances, leaveYearOf } from "./leave-balances";
-import { appUrl, notifyAdmins, notifyUsers, sendMail } from "./notify";
+import { notifyAdmins, notifyUsers, sendMail, workspaceUrl } from "./notify";
 import { round2 } from "./format";
 
 export interface NewEmployee {
@@ -131,7 +131,7 @@ export async function createEmployee(companyId: string, input: NewEmployee, acto
     await applyChecklist(companyId, employee.id, "ONBOARDING", input.joinDate);
     await sendMail({
       to: email, companyId, subject: `Welcome to ${company.name} — your NexHR account`,
-      text: `Hi ${input.firstName},\n\nYour ${company.name} HR account is ready.\n\nSign in: ${appUrl("/login")}\nE-mail: ${email}\nTemporary password: ${password}\n\nYou will be asked to set a new password the first time you sign in.`,
+      text: `Hi ${input.firstName},\n\nYour ${company.name} HR account is ready.\n\nSign in: ${workspaceUrl(company.slug, "/login")}\nE-mail: ${email}\nTemporary password: ${password}\n\nYou will be asked to set a new password the first time you sign in.`,
     });
     await notifyAdmins(companyId, { title: `New employee added: ${name}`, body: `${code} joins on ${input.joinDate.toISOString().slice(0, 10)}`, link: `/people/${employee.id}`, type: "INFO" });
     if (input.managerId) {

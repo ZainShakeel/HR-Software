@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { act, bool, numOf, optStr, reqStr, str, UserError, type ActionResult } from "@/lib/action";
 import { requirePlatform } from "@/lib/session";
-import { provisionCompany } from "@/lib/company-setup";
+import { claimSlug, provisionCompany } from "@/lib/company-setup";
 import { addDays, dayOf, fmtDate, parseDate } from "@/lib/dates";
 import { money, round2 } from "@/lib/format";
 import { appUrl, notifyAdmins, sendMail } from "@/lib/notify";
@@ -46,7 +46,7 @@ export async function createCompany(_: ActionResult | null, fd: FormData): Promi
     const planCode = str(fd, "planCode") || undefined;
     if (planCode && !(await db.plan.findUnique({ where: { code: planCode } }))) throw new UserError("The selected plan no longer exists.");
 
-    const { company, owner } = await provisionCompany({ name, ownerName, ownerEmail, ownerPassword: password, planCode, trialDays, status, city: optStr(fd, "city"), phone: optStr(fd, "phone"), country: optStr(fd, "country"), currency: optStr(fd, "currency") });
+    const { company, owner } = await provisionCompany({ name, ownerName, ownerEmail, ownerPassword: password, planCode, trialDays, status, city: optStr(fd, "city"), phone: optStr(fd, "phone"), country: optStr(fd, "country"), currency: optStr(fd, "currency"), slug: optStr(fd, "slug") });
     // The password was chosen by the platform team, so the owner must replace it on first sign-in.
     await db.user.update({ where: { id: owner.id }, data: { mustChangePassword: true } });
     await sendMail({ to: owner.email, companyId: company.id, subject: "Your NexHR workspace is ready", text: `Hi ${owner.name},\n\nA NexHR workspace has been created for "${company.name}". Sign in at ${appUrl("/login")} with this e-mail address and the temporary password shared with you by our team. You will be asked to choose a new password.\n\nNexHR` });
@@ -308,5 +308,20 @@ export async function runAutomationJob(jobId: string): Promise<ActionResult> {
     refresh();
     if (r.status !== "SUCCESS") throw new UserError(`${job.name} finished with errors. See the run history for details.`);
     return `${job.name} finished: ${r.summary.slice(0, 120)}`;
+  });
+}
+
+/** Changes a company's workspace address (its subdomain). The old address stops working immediately. */
+export async function changeCompanySlug(companyId: string, _: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  return act(async () => {
+    const s = await requirePlatform();
+    const company = await db.company.findUnique({ where: { id: companyId }, select: { name: true, slug: true } });
+    if (!company) throw new UserError("Company not found.");
+    const slug = await claimSlug(reqStr(fd, "slug", "Workspace address"), companyId);
+    if (slug === company.slug) return "The workspace address is unchanged";
+    await db.company.update({ where: { id: companyId }, data: { slug } });
+    await platformAudit(s, "UPDATE", "Company", companyId, `Workspace address of ${company.name} changed from ${company.slug} to ${slug}`, companyId);
+    revalidatePath("/platform", "layout");
+    return `Workspace address changed to ${slug}`;
   });
 }

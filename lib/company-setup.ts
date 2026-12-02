@@ -8,6 +8,7 @@ import { db } from "./db";
 import { slugify } from "./format";
 import { UserError } from "./action";
 import { countryInfo } from "./currency";
+import { normalizeSlug, RESERVED_SLUGS, slugProblem } from "./tenant-host";
 
 /** Salaried income-tax slabs (Pakistan, Finance Act 2025). Editable per company in Settings → Payroll. */
 export const PK_TAX_SLABS = [
@@ -22,7 +23,18 @@ export const PK_TAX_SLABS = [
 export async function uniqueSlug(name: string) {
   const base = slugify(name) || "company";
   let slug = base, i = 1;
-  while (await db.company.findUnique({ where: { slug } })) slug = `${base}-${++i}`;
+  // the slug is also the company's subdomain, so names used by the main site are skipped
+  while (RESERVED_SLUGS.has(slug) || (await db.company.findUnique({ where: { slug } }))) slug = `${base}-${++i}`;
+  return slug;
+}
+
+/** Validates a chosen workspace address and makes sure no other company uses it. Returns the cleaned address. */
+export async function claimSlug(input: string, exceptCompanyId?: string): Promise<string> {
+  const slug = normalizeSlug(input);
+  const problem = slugProblem(slug);
+  if (problem) throw new UserError(problem);
+  const taken = await db.company.findUnique({ where: { slug }, select: { id: true } });
+  if (taken && taken.id !== exceptCompanyId) throw new UserError(`The workspace address "${slug}" is already taken. Please choose another.`);
   return slug;
 }
 
@@ -31,11 +43,13 @@ export async function provisionCompany(input: {
   phone?: string | null; city?: string | null; industry?: string | null; size?: string | null; planCode?: string; trialDays?: number; status?: "TRIAL" | "ACTIVE";
   /** Country name from lib/currency COUNTRIES (default "Other" = USD / UTC) */
   country?: string | null; currency?: string | null; timezone?: string | null;
+  /** Workspace address (subdomain). When empty it is derived from the company name. */
+  slug?: string | null;
 }) {
   const email = input.ownerEmail.toLowerCase().trim();
   if (await db.user.findUnique({ where: { email } })) throw new UserError("An account with this e-mail already exists.");
   const plan = await db.plan.findFirst({ where: input.planCode ? { code: input.planCode } : { isActive: true }, orderBy: { sortOrder: "asc" } });
-  const slug = await uniqueSlug(input.name);
+  const slug = input.slug?.trim() ? await claimSlug(input.slug) : await uniqueSlug(input.name);
   const trialDays = input.trialDays ?? 14;
   const loc = countryInfo(input.country);
   const country = input.country && input.country !== "Other" ? input.country : loc.name === "Other" ? "" : loc.name;

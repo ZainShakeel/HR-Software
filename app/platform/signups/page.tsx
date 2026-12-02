@@ -8,6 +8,7 @@ import { AutoSubmitSelect } from "@/components/ui/client";
 import { Pager } from "@/components/platform/Pager";
 import { daysUntil, HEADCOUNT_STATUSES, PAGE_SIZE, pageOf, PLATFORM_TZ } from "@/lib/platform";
 import { signupFilters } from "@/lib/platform/signups";
+import { tenantHost } from "@/lib/tenant-host";
 
 export const metadata = { title: "Sign-ups" };
 
@@ -79,7 +80,7 @@ export default async function SignupsPage({ searchParams }: { searchParams: Prom
                 return (
                   <TR key={c.id}>
                     <TD className="whitespace-nowrap"><div className="font-medium text-ink">{timeAgo(c.createdAt)}</div><div className="text-xs text-muted">{fmtDateTime(c.createdAt, PLATFORM_TZ)}</div></TD>
-                    <TD><Link href={`/platform/companies/${c.id}`} className="font-medium text-ink hover:text-brand-700">{c.name}</Link><div className="text-xs text-muted">{c.industry || c.currency}</div></TD>
+                    <TD><Link href={`/platform/companies/${c.id}`} className="font-medium text-ink hover:text-brand-700">{c.name}</Link><div className="text-xs text-muted">{tenantHost(c.slug)}</div></TD>
                     <TD>
                       <div className="font-medium text-ink">{o?.name ?? "—"}</div>
                       {o?.email && <a href={`mailto:${o.email}`} className="block text-xs text-brand-700 hover:underline">{o.email}</a>}

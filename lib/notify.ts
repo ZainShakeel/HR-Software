@@ -1,5 +1,6 @@
 import { db } from "./db";
 import type { Session } from "./session";
+import { SUBDOMAINS_ENABLED, tenantUrl } from "./tenant-host";
 
 type Note = { title: string; body?: string; link?: string; type?: "INFO" | "SUCCESS" | "WARNING" | "ACTION" };
 
@@ -53,3 +54,5 @@ export async function sendMail(opts: { to: string; subject: string; text: string
   await db.emailLog.create({ data: { companyId: opts.companyId ?? null, to: opts.to, subject: opts.subject, body: opts.text, status, error } }).catch(() => {});
 }
 export const appUrl = (path = "") => (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "") + path;
+/** Absolute link into a company's workspace: its own subdomain when subdomains are on, the main site otherwise. */
+export const workspaceUrl = (slug: string, path = "/") => (SUBDOMAINS_ENABLED ? tenantUrl(slug, path) : appUrl(path));

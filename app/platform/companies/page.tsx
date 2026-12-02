@@ -11,6 +11,7 @@ import { COMPANY_STATUSES, HEADCOUNT_STATUSES, PAGE_SIZE, PLATFORM_TZ, pageOf } 
 import { humanize } from "@/lib/format";
 import { createCompany } from "../actions";
 import { CountryCurrencyFields } from "@/components/auth/CountryCurrencyFields";
+import { WorkspaceAddressField } from "@/components/auth/WorkspaceAddressField";
 
 export const metadata = { title: "Companies" };
 
@@ -72,6 +73,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
                   <Select name="status" defaultValue="TRIAL"><option value="TRIAL">Trial</option><option value="ACTIVE">Active</option></Select>
                 </Field>
                 <Field label="Trial days" hint="Length of the free trial"><Input name="trialDays" type="number" min={0} max={365} defaultValue={14} /></Field>
+                <WorkspaceAddressField />
                 <CountryCurrencyFields />
                 <Field label="City"><Input name="city" /></Field>
               </FormGrid>

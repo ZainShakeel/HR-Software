@@ -67,3 +67,16 @@ Never commit `.env` files or put secrets in `vercel.json`.
 - Without `RESEND_API_KEY`, e-mails are written to the e-mail log (Settings → Automation) instead of being sent.
 - The seeded income-tax slabs are the FY 2025-26 salaried slabs; review them under Settings → Payroll & tax each budget.
 - Engineering conventions for contributors are in `AGENTS.md`.
+
+## Company subdomains
+
+Set `ROOT_DOMAIN` (for example `nexhr.com`) and every company gets its own address, `<workspace-address>.nexhr.com`:
+
+- The address is chosen at sign-up or by a super admin (Platform → Companies → New company / Change address).
+- `acme.nexhr.com` opens that company's branded sign-in page; only that company's people can sign in there.
+- Signing in on the main site sends the user on to their company's address.
+- `acme.nexhr.com/careers` is the company's public job board.
+- Locally use `ROOT_DOMAIN=localhost:3000` and open `http://acme.localhost:3000`.
+
+In production this needs a wildcard DNS record (`*.nexhr.com`) pointing at the app and a wildcard domain on the host
+(on Vercel: add `*.nexhr.com` to the project). Leave `ROOT_DOMAIN` empty to keep everything on one address.
