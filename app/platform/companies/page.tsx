@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { Building2, Plus } from "lucide-react";
+import { Building2, Plus, Download } from "lucide-react";
 import type { CompanyStatus, Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requirePlatform } from "@/lib/session";
 import { dayOf, fmtDate } from "@/lib/dates";
-import { Button, EmptyState, Field, FilterBar, FormGrid, Input, LinkButton, PageHeader, Progress, Section, Select, StatusBadge, Table, TBody, TD, TH, THead, TR } from "@/components/ui";
+import { Button, buttonClass, EmptyState, Field, FilterBar, FormGrid, Input, LinkButton, PageHeader, Progress, Section, Select, StatusBadge, Table, TBody, TD, TH, THead, TR } from "@/components/ui";
 import { ActionForm, AutoSubmitSelect, Modal } from "@/components/ui/client";
 import { Pager } from "@/components/platform/Pager";
 import { COMPANY_STATUSES, HEADCOUNT_STATUSES, PAGE_SIZE, PLATFORM_TZ, pageOf } from "@/lib/platform";
@@ -52,7 +52,8 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <PageHeader title="Companies" description={`${total} workspace${total === 1 ? "" : "s"}${filtered ? " match your filters" : ""}`}
-        actions={
+        actions={<>
+          <a href="/platform/companies/export" download className={buttonClass("outline")}><Download className="h-4 w-4" />Export sign-ups (CSV)</a>
           <Modal trigger={<Button><Plus className="h-4 w-4" />New company</Button>} title="New company" description="Creates the workspace with default policies and an owner account." size="lg">
             <ActionForm action={createCompany} submitLabel="Create company">
               <Field label="Company name" required><Input name="name" required maxLength={120} /></Field>
@@ -76,7 +77,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
               </FormGrid>
             </ActionForm>
           </Modal>
-        } />
+        </>} />
 
       {sp.deleted && <div role="status" className="mb-4 rounded-lg border border-brand-200 bg-brand-50 px-4 py-2.5 text-sm text-brand-900">The company and all of its data were deleted.</div>}
 
