@@ -13,7 +13,7 @@ import { SiteExtras } from "@/components/marketing/SiteExtras";
 import { UpdatesForm } from "@/components/marketing/UpdatesForm";
 
 const FOOTER = [
-  { title: "Product", links: [{ href: "/features", label: "All features" }, { href: "/solutions", label: "Solutions" }, { href: "/pricing", label: "Pricing" }, { href: "/get-app", label: "Get the app" }, { href: "/register", label: "Start free trial" }] },
+  { title: "Product", links: [{ href: "/features", label: "All features" }, { href: "/solutions", label: "Solutions" }, { href: "/pricing", label: "Pricing" }, { href: "/register", label: "Start free trial" }] },
   { title: "Resources", links: [{ href: "/guides", label: "Guides" }, { href: "/glossary", label: "HR glossary" }, { href: "/#calculator", label: "Salary and tax calculator" }] },
   { title: "Company", links: [{ href: "/about", label: "About NexHR" }, { href: "/contact", label: "Contact" }] },
   { title: "Account", links: [{ href: "/login", label: "Sign in" }, { href: "/register", label: "Create a workspace" }, { href: "/forgot", label: "Forgot password" }] },
