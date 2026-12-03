@@ -1,3 +1,4 @@
+import { Logo } from "@/components/Logo";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { Toaster } from "@/components/ui/client";
@@ -15,7 +16,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <div className="grid min-h-dvh bg-white lg:grid-cols-[1fr_1fr]">
         <div className="flex flex-col px-6 py-7 sm:px-12">
           <Link href="/" className="inline-flex items-center gap-2.5 self-start">
-            <img src="/nexhr-wordmark.png" alt="NexHR" className="h-9 w-auto" />
+            <Logo size={36} />
           </Link>
           <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10 [&_h1]:font-display [&_h1]:text-[28px] [&_h1]:font-bold">{children}</div>
           <p className="text-xs text-muted">© {new Date().getFullYear()} NexHR</p>

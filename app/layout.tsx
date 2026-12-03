@@ -8,7 +8,7 @@ const display = Manrope({ subsets: ["latin"], display: "swap", variable: "--font
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL || "http://localhost:3000"),
-  openGraph: { siteName: "NexHR", type: "website", images: [{ url: "/nexhr-logo.png", width: 942, height: 240, alt: "NexHR" }] },
+  openGraph: { siteName: "NexHR", type: "website", images: [{ url: "/nexhr-og.png", width: 1200, height: 630, alt: "NexHR" }] },
   twitter: { card: "summary" },
   title: { default: "NexHR — HR, Attendance & Payroll", template: "%s · NexHR" },
   description: "NexHR is a complete HRMS: employee records, attendance, leave, payroll, recruitment, performance and more.",

@@ -1,4 +1,5 @@
 "use client";
+import { Logo, LogoMark } from "@/components/Logo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -22,7 +23,7 @@ export function Sidebar({ groups, companyName, logoUrl }: { groups: NavGroup[]; 
       <aside className={cn("no-print fixed inset-y-0 left-0 z-50 flex w-60 flex-col bg-noir-900 transition-transform lg:static lg:translate-x-0", open ? "translate-x-0" : "-translate-x-full")}>
         <Link href="/dashboard" className="flex h-14 shrink-0 items-center gap-2.5 border-b border-white/10 px-4">
           {logoUrl ? <img src={logoUrl} alt="" className="h-8 w-8 rounded-lg object-contain" /> : (
-            <img src="/nexhr-mark.png" alt="" className="h-8 w-8 object-contain" />
+            <LogoMark size={32} />
           )}
           <span className="min-w-0">
             <span className="block truncate text-sm font-semibold text-white">{companyName}</span>
@@ -48,7 +49,7 @@ export function Sidebar({ groups, companyName, logoUrl }: { groups: NavGroup[]; 
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-2 border-t border-white/10 px-4 py-3 text-[11px] text-white/40">
-          Powered by <img src="/nexhr-wordmark-dark.png" alt="NexHR" className="h-4 w-auto opacity-90" />
+          Powered by <Logo size={18} onDark />
         </div>
       </aside>
     </>

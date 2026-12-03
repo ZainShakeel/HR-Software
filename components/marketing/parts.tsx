@@ -1,4 +1,5 @@
 /** Server-safe building blocks of the marketing site: flat white and cool-grey surfaces, ink text, blue for actions. */
+import { Logo } from "@/components/Logo";
 import Link from "next/link";
 import { ArrowRight, Plus } from "lucide-react";
 import { cn } from "@/lib/format";
@@ -19,13 +20,7 @@ export function Container({ className, children }: { className?: string; childre
 
 /** NexHR wordmark drawn in type. `onDark` is used on the navy footer. */
 export function Wordmark({ className, onDark }: { className?: string; onDark?: boolean }) {
-  // Both variants are rendered and cross-faded so the header can switch between its dark and light states smoothly.
-  return (
-    <span className={cn("relative inline-block h-8 w-[126px]", className)}>
-      <img src="/nexhr-wordmark.png" alt="NexHR" width={126} height={32} className={cn("absolute inset-0 h-8 w-auto transition-opacity duration-200", onDark ? "opacity-0" : "opacity-100")} />
-      <img src="/nexhr-wordmark-dark.png" alt="" aria-hidden width={126} height={32} className={cn("absolute inset-0 h-8 w-auto transition-opacity duration-200", onDark ? "opacity-100" : "opacity-0")} />
-    </span>
-  );
+  return <Logo size={34} onDark={onDark} className={className} />;
 }
 
 /** Short label above a heading. */
