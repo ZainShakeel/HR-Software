@@ -122,6 +122,8 @@ model CompanySettings {
   /// Worked minutes below this => HALF_DAY
   halfDayBelowMinutes  Int     @default(240)
   geofenceRequired     Boolean @default(false)
+  /// Also require the employee to be inside the office radius when checking out
+  geofenceCheckOut     Boolean @default(false)
   autoCheckoutEnabled  Boolean @default(true)
   allowRemoteCheckIn   Boolean @default(true)
 
@@ -321,6 +323,8 @@ model Employee {
   employmentType    EmploymentType @default(FULL_TIME)
   status            EmployeeStatus @default(PROBATION)
   workMode          String         @default("ONSITE")
+  /// Geofence rule for this person: DEFAULT = follow the company policy, REQUIRED = always inside the office radius, EXEMPT = may check in anywhere
+  geofenceMode      String         @default("DEFAULT")
 
   departmentId  String?
   department    Department?  @relation(fields: [departmentId], references: [id])

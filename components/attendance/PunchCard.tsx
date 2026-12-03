@@ -2,7 +2,7 @@ import { Clock, MapPin } from "lucide-react";
 import { getSession } from "@/lib/session";
 import { fmtDate, fmtMinutes, fmtTime } from "@/lib/dates";
 import { Badge, Card, StatusBadge } from "@/components/ui";
-import { getPunchState } from "@/lib/attendance/engine";
+import { getPunchState, geofenceEnforced } from "@/lib/attendance/engine";
 import { LiveClock, LiveDuration, PunchButton } from "./PunchClient";
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
@@ -25,7 +25,7 @@ export async function PunchCard() {
   const now = new Date();
   const clock = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(now);
   const elapsed = row?.checkIn ? Math.max(0, Math.floor((now.getTime() - row.checkIn.getTime()) / 60_000)) : 0;
-  const fenced = policy.geofenceRequired && employee.hasGeofence && (employee.workMode === "ONSITE" || !policy.allowRemoteCheckIn);
+  const fenced = employee.hasGeofence && geofenceEnforced(employee, policy);
 
   return (
     <Card className="@container overflow-hidden">

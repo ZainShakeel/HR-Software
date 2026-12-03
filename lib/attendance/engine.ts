@@ -17,9 +17,9 @@ export type ShiftLike = Pick<Shift, "name" | "startTime" | "endTime" | "breakMin
 export const FALLBACK_SHIFT: ShiftLike = { id: null, name: "General", startTime: "09:00", endTime: "18:00", breakMinutes: 60, graceMinutes: null, isNight: false };
 
 export type Policy = Pick<CompanySettings,
-  "weekendDays" | "workingHoursPerDay" | "lateGraceMinutes" | "halfDayBelowMinutes" | "geofenceRequired" | "allowRemoteCheckIn" | "autoCheckoutEnabled" | "overtimeEnabled" | "overtimeMinMinutes">;
+  "weekendDays" | "workingHoursPerDay" | "lateGraceMinutes" | "halfDayBelowMinutes" | "geofenceRequired" | "geofenceCheckOut" | "allowRemoteCheckIn" | "autoCheckoutEnabled" | "overtimeEnabled" | "overtimeMinMinutes">;
 export const DEFAULT_POLICY: Policy = {
-  weekendDays: [0, 6], workingHoursPerDay: 8, lateGraceMinutes: 15, halfDayBelowMinutes: 240, geofenceRequired: false,
+  weekendDays: [0, 6], workingHoursPerDay: 8, lateGraceMinutes: 15, halfDayBelowMinutes: 240, geofenceRequired: false, geofenceCheckOut: false,
   allowRemoteCheckIn: true, autoCheckoutEnabled: true, overtimeEnabled: true, overtimeMinMinutes: 30,
 };
 
@@ -71,6 +71,16 @@ export async function offDayResolver(companyId: string, from: Date, to: Date, po
 }
 
 // ── Geofence ──
+/**
+ * Whether this person must be inside their branch's radius to punch.
+ * Their own rule wins (REQUIRED / EXEMPT); otherwise the company policy applies, where remote and hybrid staff
+ * are let off when "allow remote check-in" is on.
+ */
+export function geofenceEnforced(employee: { geofenceMode: string; workMode: string }, policy: Pick<Policy, "geofenceRequired" | "allowRemoteCheckIn">): boolean {
+  if (employee.geofenceMode === "REQUIRED") return true;
+  if (employee.geofenceMode === "EXEMPT") return false;
+  return policy.geofenceRequired && (employee.workMode === "ONSITE" || !policy.allowRemoteCheckIn);
+}
 
 /** Great-circle distance in metres. */
 export function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
@@ -79,6 +89,8 @@ export function haversineMeters(lat1: number, lng1: number, lat2: number, lng2: 
   const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2;
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
 }
+/** Office radius the way it is configured: in kilometres. */
+const fmtRadius = (m: number) => `${Number((m / 1000).toFixed(2))} km`;
 const fmtDistance = (m: number) => (m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m)} m`);
 const validCoord = (lat?: number | null, lng?: number | null): lat is number =>
   typeof lat === "number" && typeof lng === "number" && isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
@@ -155,7 +167,7 @@ async function loadPunchContext(companyId: string, employeeId: string, tz: strin
 }
 
 export interface PunchState {
-  employee: { id: string; workMode: string; branchName: string | null; hasGeofence: boolean };
+  employee: { id: string; workMode: string; geofenceMode: string; branchName: string | null; hasGeofence: boolean };
   shift: ShiftLike;
   policy: Policy;
   /** The shift day the next punch belongs to */
@@ -174,7 +186,7 @@ export async function getPunchState(s: Session): Promise<PunchState | null> {
   const { employee, shift, policy, day, row } = ctx;
   const off = await offDayResolver(s.companyId, day, day, policy);
   return {
-    employee: { id: employee.id, workMode: employee.workMode, branchName: employee.branch?.name ?? null, hasGeofence: employee.branch?.latitude != null && employee.branch?.longitude != null },
+    employee: { id: employee.id, workMode: employee.workMode, geofenceMode: employee.geofenceMode, branchName: employee.branch?.name ?? null, hasGeofence: employee.branch?.latitude != null && employee.branch?.longitude != null },
     shift, policy, day, row,
     phase: !row?.checkIn ? "IN" : !row.checkOut ? "OUT" : "DONE",
     isOffDay: off(day, employee.branchId),
@@ -206,13 +218,9 @@ export async function checkIn(s: Session, input: { lat?: number | null; lng?: nu
   // A hybrid employee who is clearly away from the office is recorded as remote.
   if (employee.workMode === "HYBRID" && inGeofence === false) workMode = "REMOTE";
 
-  if (policy.geofenceRequired && hasFence) {
-    // Remote / hybrid staff may check in from anywhere only when the policy allows remote check-in.
-    const mustBeOnSite = employee.workMode === "ONSITE" || !policy.allowRemoteCheckIn;
-    if (mustBeOnSite) {
-      if (!hasLocation) throw new UserError(`Location is required to check in at ${branch!.name}. Please allow location access in your browser and try again.`);
-      if (!inGeofence) throw new UserError(`You are ${fmtDistance(distance!)} away from ${branch!.name}. Check-in is only allowed within ${branch!.radius} m of the office.`);
-    }
+  if (hasFence && geofenceEnforced(employee, policy)) {
+    if (!hasLocation) throw new UserError(`Location is required to check in at ${branch!.name}. Please allow location access in your browser and try again.`);
+    if (!inGeofence) throw new UserError(`You are ${fmtDistance(distance!)} away from ${branch!.name}. Check-in is only allowed within ${fmtRadius(branch!.radius)} of the office.`);
   }
 
   const off = await offDayResolver(s.companyId, day, day, policy);
@@ -247,6 +255,13 @@ export async function checkOut(s: Session, input: { lat?: number | null; lng?: n
   const off = await offDayResolver(s.companyId, day, day, policy);
   const c = recomputeAttendance({ day, checkIn: row.checkIn, checkOut: now, shift, policy, tz, isOffDay: off(day, employee.branchId) });
   const hasLocation = validCoord(input.lat, input.lng);
+  // Optional policy: the employee must also be inside the office radius to check out.
+  const branch = employee.branch;
+  if (policy.geofenceCheckOut && branch?.latitude != null && branch?.longitude != null && geofenceEnforced(employee, policy)) {
+    if (!hasLocation) throw new UserError(`Location is required to check out at ${branch.name}. Please allow location access in your browser and try again.`);
+    const away = haversineMeters(input.lat!, input.lng!, branch.latitude, branch.longitude);
+    if (away > branch.radius) throw new UserError(`You are ${fmtDistance(away)} away from ${branch.name}. Check-out is only allowed within ${fmtRadius(branch.radius)} of the office.`);
+  }
   const saved = await db.attendance.update({
     where: { id: row.id },
     data: { checkOut: now, ...c, overtimeApproved: false, outLat: hasLocation ? input.lat! : null, outLng: hasLocation ? input.lng! : null },
