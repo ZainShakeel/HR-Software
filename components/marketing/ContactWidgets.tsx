@@ -2,12 +2,14 @@
 /**
  * Floating contact widgets on the public site:
  *  - bottom right: the AI assistant launcher, and below it the "Talk to an expert" pill and contact hub (call, WhatsApp, e-mail, message, demo)
- *  - bottom left: WhatsApp chat launcher with quick replies (opens a real WhatsApp chat)
+ *  - bottom left: WhatsApp chat launcher with quick replies (opens a real WhatsApp chat), and above it a small
+ *    "Get the app" pop-up that links to /get-app
  * Change the number in one place: SUPPORT_PHONE.
  */
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Mail, MessageSquare, Phone, Send, X } from "lucide-react";
+import { Mail, MessageSquare, Phone, Send, Smartphone, X } from "lucide-react";
 import { SUPPORT_PHONE } from "@/lib/site";
 import { AssistantLauncher, AssistantPanel } from "./Assistant";
 
@@ -74,6 +76,7 @@ export function ContactWidgets({ email = "sales@nexhr.app" }: { email?: string }
             <p className="bg-white px-4 pb-3 text-center text-[11.5px] text-muted">Opens WhatsApp to continue the chat.</p>
           </div>
         )}
+        {!chatOpen && <GetAppChip />}
         <button type="button" onClick={() => { setChatOpen((o) => !o); setHubOpen(false); setAiOpen(false); }} aria-expanded={chatOpen} aria-label={chatOpen ? "Close WhatsApp chat" : "Chat with us on WhatsApp"}
           className="grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-[0_10px_30px_-8px_rgb(37_211_102/0.7)] transition-transform hover:scale-105">
           {chatOpen ? <X className="h-6 w-6" /> : <WhatsAppIcon className="h-7 w-7" />}
@@ -117,5 +120,37 @@ export function ContactWidgets({ email = "sales@nexhr.app" }: { email?: string }
         </div>
       </div>
     </>
+  );
+}
+
+/**
+ * Small pop-up above the WhatsApp button that takes visitors to the Get the app page.
+ * It pops in shortly after the page loads; closing it hides it for the rest of the visit.
+ * Not shown on the app page itself or when the site is already running as the installed app.
+ */
+function GetAppChip() {
+  const pathname = usePathname();
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    let hidden = false;
+    try { hidden = sessionStorage.getItem("nexhr_app_chip") === "0"; } catch { /* private mode */ }
+    const installed = window.matchMedia("(display-mode: standalone)").matches;
+    if (hidden || installed) return;
+    const t = setTimeout(() => setShow(true), 1200);
+    return () => clearTimeout(t);
+  }, []);
+  const close = () => { setShow(false); try { sessionStorage.setItem("nexhr_app_chip", "0"); } catch { /* ignore */ } };
+  if (!show || pathname.startsWith("/get-app")) return null;
+  return (
+    <div className="app-chip relative flex items-center">
+      <Link href="/get-app" aria-label="Get the NexHR app" className="group flex items-center gap-2 rounded-full bg-white py-1 pl-1 pr-3.5 shadow-[0_12px_32px_-14px_rgb(14_18_48/0.5)] ring-1 ring-black/5 transition-transform hover:scale-[1.03]">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-noir-900 text-white"><Smartphone className="h-[18px] w-[18px]" aria-hidden /></span>
+        <span className="leading-tight">
+          <span className="block text-[12.5px] font-semibold text-ink">Get the app</span>
+          <span className="block text-[10.5px] text-muted">Free · Android and iPhone</span>
+        </span>
+      </Link>
+      <button type="button" onClick={close} aria-label="Hide the app pop-up" className="absolute -right-2 -top-2 grid h-5 w-5 place-items-center rounded-full bg-white text-muted shadow ring-1 ring-black/10 hover:text-ink"><X className="h-3 w-3" /></button>
+    </div>
   );
 }
