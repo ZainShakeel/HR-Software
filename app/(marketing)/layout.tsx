@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Smartphone } from "lucide-react";
+import { InstallButton } from "@/components/pwa/Pwa";
 import { CurrencyProvider } from "@/components/marketing/currency";
 import { HeaderServer } from "@/components/marketing/HeaderServer";
 import { MotionRoot } from "@/components/marketing/motion";
@@ -39,6 +41,11 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
               <p className="mt-4 max-w-xs text-[14px] leading-relaxed text-white/70">HR, attendance and payroll software for growing teams anywhere. One workspace, one record per employee.</p>
               <UpdatesForm />
               <SocialLinks className="mt-6" />
+              {/* Installs in one tap where the browser allows it, otherwise shows the steps for this device */}
+              <InstallButton className="mt-6 inline-flex min-h-12 items-center gap-3 rounded-xl border border-white/15 bg-white/[0.06] py-2 pl-3 pr-5 text-left transition-colors hover:border-white/30 hover:bg-white/10">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-600 text-white"><Smartphone className="h-[18px] w-[18px]" aria-hidden /></span>
+                <span className="leading-tight"><span className="block text-[14px] font-semibold text-white">Install the app</span><span className="block text-[12px] text-white/60">Free on Android, iPhone and desktop</span></span>
+              </InstallButton>
             </div>
             <nav aria-label="Footer" className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4">
               {FOOTER.map((g) => (
