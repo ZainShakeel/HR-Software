@@ -6,6 +6,8 @@ import { Container, Wordmark } from "@/components/marketing/parts";
 import { MarketingStyles } from "@/components/marketing/styles";
 import { MODULES } from "@/components/marketing/content";
 import { SocialLinks } from "@/components/marketing/Social";
+import { ContactWidgets } from "@/components/marketing/ContactWidgets";
+import { OfferBanner } from "@/components/marketing/OfferBanner";
 
 const FOOTER = [
   { title: "Product", links: [{ href: "/features", label: "All features" }, { href: "/pricing", label: "Pricing" }, { href: "/#calculator", label: "Salary and tax calculator" }, { href: "/register", label: "Start free trial" }] },
@@ -61,6 +63,8 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
           </div>
         </Container>
       </footer>
+      <OfferBanner />
+      <ContactWidgets />
     </div>
   );
 }
