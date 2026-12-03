@@ -1,8 +1,9 @@
 "use client";
 /**
  * Background footage for the home hero: a short playlist of muted clips that cross-fade into each other.
- * Decorative only. It is skipped on phones, for visitors who asked for reduced motion or data saving, and it
- * pauses while the hero is off screen; in all of those cases the navy hero background underneath is what shows.
+ * Decorative only. It plays on phones and desktops alike. It is skipped for visitors who asked for reduced motion
+ * or data saving (and when the phone refuses autoplay, e.g. in Low Power Mode), and it pauses while the hero is off
+ * screen; in those cases the navy hero background underneath is what shows.
  *
  * Clips live in /public/hero (Mixkit Stock Video Free License: free for commercial use, no attribution needed).
  * To change the footage, replace the files or edit CLIPS. Keep each one short and around 720p.
@@ -24,14 +25,12 @@ export function HeroVideo() {
   const visible = useRef(true);
 
   useEffect(() => {
-    const wide = window.matchMedia("(min-width: 768px)");
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     const saver = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData === true;
-    const decide = () => setEnabled(wide.matches && !calm.matches && !saver);
+    const decide = () => setEnabled(!calm.matches && !saver);
     decide();
-    wide.addEventListener("change", decide);
     calm.addEventListener("change", decide);
-    return () => { wide.removeEventListener("change", decide); calm.removeEventListener("change", decide); };
+    return () => calm.removeEventListener("change", decide);
   }, []);
 
   // Play the active clip from its start and queue the following one.
