@@ -45,6 +45,20 @@ async function main() {
     create: { email: "admin@nexhr.app", name: "Platform Admin", role: "SUPER_ADMIN", passwordHash: await bcrypt.hash("Admin@1234", 10) },
   });
 
+  // Example review cards so the layout can be previewed in Platform → Reviews. They are drafts with placeholder
+  // identities and are NOT shown on the website: replace them with genuine customer reviews before publishing.
+  if ((await db.testimonial.count()) === 0) {
+    const quotes: [string, string][] = [
+      ["Payroll in an afternoon", "Attendance and leave flow straight into payroll, so month end is a review instead of a rebuild."],
+      ["Everything in one place", "Employee records, documents and approvals are finally in one system that the whole team actually uses."],
+      ["Attendance we can trust", "Office-radius check-in ended the arguments about who was on site and when."],
+      ["Clear leave balances", "People see their own balances and managers approve from their phone. HR stopped answering the same question all day."],
+      ["Smooth onboarding", "A new hire gets a login, a checklist and their leave balances the moment we add them."],
+      ["Hiring made simple", "The careers page and pipeline let us move a candidate from application to employee without retyping anything."],
+    ];
+    await db.testimonial.createMany({ data: quotes.map(([headline, quote], i) => ({ name: `Example customer ${i + 1}`, role: "Job title", company: "Company name", headline, quote, rating: 5, isPublished: false, sortOrder: i })) });
+  }
+
   console.log("Creating demo company…");
   const { company, owner } = await provisionCompany({
     name: "Demo Technologies", ownerName: "Ayesha Khan", ownerEmail: "owner@nexhr.demo", ownerPassword: PASSWORD,

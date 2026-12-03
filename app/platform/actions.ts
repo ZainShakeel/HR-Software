@@ -348,3 +348,39 @@ export async function updateCompany(companyId: string, _: ActionResult | null, f
     return "Company updated";
   });
 }
+
+// ───────────── Customer reviews for the public site ─────────────
+
+export async function saveTestimonial(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  return act(async () => {
+    const s = await requirePlatform();
+    const id = str(fd, "id");
+    const name = reqStr(fd, "name", "Customer name"), quote = reqStr(fd, "quote", "Review");
+    if (quote.length > 600) throw new UserError("Please keep the review under 600 characters.");
+    const rating = Math.round(numOf(fd, "rating", 5));
+    if (rating < 1 || rating > 5) throw new UserError("The rating must be between 1 and 5.");
+    const data = { name, quote, rating, role: optStr(fd, "role"), company: optStr(fd, "company"), headline: optStr(fd, "headline"), sortOrder: Math.round(numOf(fd, "sortOrder", 0)), isPublished: bool(fd, "isPublished") };
+    if (id) await db.testimonial.update({ where: { id }, data }); else await db.testimonial.create({ data });
+    await platformAudit(s, id ? "UPDATE" : "CREATE", "Testimonial", id || null, `${id ? "Updated" : "Added"} review by ${name}${data.isPublished ? " (published)" : ""}`);
+    revalidatePath("/", "layout");
+    return data.isPublished ? "Saved and published on the website" : "Saved as a draft";
+  });
+}
+export async function setTestimonialPublished(id: string, published: boolean): Promise<ActionResult> {
+  return act(async () => {
+    const s = await requirePlatform();
+    const t = await db.testimonial.update({ where: { id }, data: { isPublished: published } });
+    await platformAudit(s, "UPDATE", "Testimonial", id, `${published ? "Published" : "Unpublished"} review by ${t.name}`);
+    revalidatePath("/", "layout");
+    return published ? "Published on the website" : "Removed from the website";
+  });
+}
+export async function deleteTestimonial(id: string): Promise<ActionResult> {
+  return act(async () => {
+    const s = await requirePlatform();
+    const t = await db.testimonial.delete({ where: { id } });
+    await platformAudit(s, "DELETE", "Testimonial", id, `Deleted review by ${t.name}`);
+    revalidatePath("/", "layout");
+    return "Review deleted";
+  });
+}

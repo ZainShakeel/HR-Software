@@ -8,6 +8,7 @@ import { Counter } from "@/components/marketing/motion";
 import { Container, CtaBand, Faq, PrimaryCta, SecondaryCta, SectionHeading, textLink, textLinkOnDark } from "@/components/marketing/parts";
 import { PricingCards } from "@/components/marketing/PricingCards";
 import { ProductTour } from "@/components/marketing/ProductTour";
+import { Reviews } from "@/components/marketing/Reviews";
 import { TaxCalculator } from "@/components/marketing/TaxCalculator";
 import { getPublicPlans } from "@/lib/platform/public-plans";
 
@@ -197,6 +198,8 @@ export default async function HomePage() {
       </section>
 
       {/* Pricing */}
+      <Reviews />
+
       <section aria-labelledby="pricing-title" className="mk-wash-alt">
         <Container className={pad}>
           <div data-reveal><SectionHeading eyebrow="Pricing" id="pricing-title" title="Plans sized by your headcount" text="Every plan starts with a 14-day free trial." /></div>

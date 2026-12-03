@@ -1387,3 +1387,17 @@ model EmailLog {
 
   @@index([companyId, createdAt])
 }
+
+/// Customer reviews shown on the public site. Managed in the platform console; only published ones are public.
+model Testimonial {
+  id          String   @id @default(cuid())
+  name        String
+  role        String?
+  company     String?
+  headline    String?
+  quote       String
+  rating      Int      @default(5)
+  isPublished Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+}
