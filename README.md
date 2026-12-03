@@ -54,12 +54,30 @@ automatic draft payroll, probation / contract / document expiry reminders, revie
 
 ## Deploying
 
-1. Create a PostgreSQL database (Supabase, Neon, RDS …).
-2. Set the environment variables from `.env.example` (`DATABASE_URL`, `DIRECT_URL`, `SESSION_SECRET`, `APP_URL`, `CRON_SECRET`, optional `RESEND_API_KEY`).
-3. Apply the schema: `npx prisma db push` (then `npx tsx prisma/seed.ts` if you want the plans and demo data).
-4. `npm run build && npm start` (or deploy to Vercel).
+The app is a normal Node server with a PostgreSQL database (uploaded files are stored in the database, so no disk is needed).
 
-Never commit `.env` files or put secrets in `vercel.json`.
+**Railway (configured in `railway.json`)**
+
+1. New project → Deploy from GitHub repo → pick this repository.
+2. Add a PostgreSQL database to the same project.
+3. On the app service set these variables:
+   - `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`
+   - `SESSION_SECRET` and `CRON_SECRET` = long random strings
+   - `APP_URL` = the public address, e.g. `https://your-app.up.railway.app`
+   - `SUPERADMIN_EMAIL` and `SUPERADMIN_PASSWORD` (10+ characters) for the first deploy only
+   - optional: `RESEND_API_KEY`, `EMAIL_FROM`, `CONTACT_EMAIL`, `SIGNUP_WEBHOOK_URL`
+4. Deploy. The start command `npm run start:prod` first runs `scripts/release.mjs`, which applies the schema, creates the
+   default plans on an empty database and creates the super admin if none exists. It never adds demo data.
+5. Health check: `GET /api/health`.
+
+**Any other Node host:** set the same variables, then `npm ci && npm run build && npm run start:prod`.
+
+**Your own domain and company subdomains:** point `yourdomain.com` and `*.yourdomain.com` at the app (for example through
+Cloudflare DNS), add both as custom domains on the host, then set `ROOT_DOMAIN=yourdomain.com` and
+`APP_URL=https://yourdomain.com`.
+
+Never commit `.env` files or put secrets in config files. The demo seed (`npm run db:seed`) is for local use only: it
+creates accounts with published passwords.
 
 ## Notes
 

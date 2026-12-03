@@ -10,6 +10,7 @@ import { applyChecklist, createEmployee } from "../lib/employees";
 import { addDays, addMonths, dateOnly, dow, eachDay, monthRange, today, ymd, zonedTime } from "../lib/dates";
 import { countWorkingDays } from "../lib/calendar";
 import { leaveYearOf } from "../lib/leave-balances";
+import plans from "./plans.json";
 
 const PASSWORD = "Demo@1234";
 const TZ = "Asia/Karachi";
@@ -28,16 +29,6 @@ async function main() {
   const now = today(TZ);
   console.log("Seeding plans and platform admin…");
 
-  const plans = [
-    { code: "starter", name: "Starter", description: "For small teams getting organised", priceMonthly: 19, priceYearly: 190, currency: "USD", maxEmployees: 25, sortOrder: 1,
-      features: ["Employee records & documents", "Attendance with geofencing", "Leave management", "Payroll with payslips", "Employee self-service"] },
-    { code: "growth", name: "Growth", description: "For growing companies", priceMonthly: 49, priceYearly: 490, currency: "USD", maxEmployees: 100, sortOrder: 2,
-      features: ["Everything in Starter", "Recruitment & careers page", "Onboarding & offboarding checklists", "Loans, advances & expense claims", "Asset tracking", "Reports & CSV exports"] },
-    { code: "business", name: "Business", description: "For established organisations", priceMonthly: 99, priceYearly: 990, currency: "USD", maxEmployees: 300, sortOrder: 3,
-      features: ["Everything in Growth", "Performance reviews & goals", "Helpdesk", "Letters & policy acknowledgements", "Automation & audit log", "Multiple branches & shifts"] },
-    { code: "enterprise", name: "Enterprise", description: "For large workforces", priceMonthly: 249, priceYearly: 2490, currency: "USD", maxEmployees: 2000, sortOrder: 4,
-      features: ["Everything in Business", "Up to 2,000 employees", "Priority support", "Dedicated onboarding assistance"] },
-  ];
   for (const p of plans) await db.plan.upsert({ where: { code: p.code }, update: p, create: p });
 
   await db.user.upsert({
