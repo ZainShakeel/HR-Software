@@ -1401,3 +1401,23 @@ model Testimonial {
   sortOrder   Int      @default(0)
   createdAt   DateTime @default(now())
 }
+
+/// A visitor who gave their contact details to the website's AI assistant, with the conversation so far.
+model ChatLead {
+  id         String   @id @default(cuid())
+  /// Random id kept in the visitor's browser; one lead per chat session
+  sessionId  String   @unique
+  name       String
+  email      String
+  phone      String?
+  /// Page the chat was opened on
+  page       String?
+  /// [{ role: "user" | "assistant", content: string }]
+  transcript Json     @default("[]")
+  /// NEW | CONTACTED | CLOSED
+  status     String   @default("NEW")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([createdAt])
+}

@@ -384,3 +384,23 @@ export async function deleteTestimonial(id: string): Promise<ActionResult> {
     return "Review deleted";
   });
 }
+
+// ── Chat leads (website AI assistant) ──
+export async function setChatLeadStatus(id: string, status: "NEW" | "CONTACTED" | "CLOSED"): Promise<ActionResult> {
+  return act(async () => {
+    const s = await requirePlatform();
+    const lead = await db.chatLead.update({ where: { id }, data: { status } });
+    await platformAudit(s, "UPDATE", "ChatLead", id, `Marked chat lead ${lead.name} as ${status.toLowerCase()}`);
+    revalidatePath("/platform/leads");
+    return status === "CONTACTED" ? "Marked as contacted" : status === "CLOSED" ? "Lead closed" : "Lead reopened";
+  });
+}
+export async function deleteChatLead(id: string): Promise<ActionResult> {
+  return act(async () => {
+    const s = await requirePlatform();
+    const lead = await db.chatLead.delete({ where: { id } });
+    await platformAudit(s, "DELETE", "ChatLead", id, `Deleted chat lead ${lead.name}`);
+    revalidatePath("/platform/leads");
+    return "Lead deleted";
+  });
+}

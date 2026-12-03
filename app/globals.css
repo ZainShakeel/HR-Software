@@ -54,3 +54,16 @@
   main > div { padding: 0 !important; max-width: none !important; }
   .print-area { box-shadow: none !important; border: 0 !important; margin: 0 !important; }
 }
+
+/* AI assistant launcher and avatar: brand gradient with a soft breathing halo */
+.ai-orb {
+  background: linear-gradient(140deg, #6d7bff 0%, #3848e0 45%, #1a1f52 100%);
+  box-shadow: 0 12px 32px -10px rgb(56 72 224 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+button .ai-orb::before {
+  content: ""; position: absolute; inset: -5px; border-radius: inherit; z-index: -1;
+  background: conic-gradient(from 0deg, rgb(109 123 255 / 0.55), rgb(56 72 224 / 0), rgb(109 123 255 / 0.55));
+  animation: ai-orb-spin 6s linear infinite;
+}
+@keyframes ai-orb-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { button .ai-orb::before { animation: none; } }

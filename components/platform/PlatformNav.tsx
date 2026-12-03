@@ -3,12 +3,13 @@ import { Logo } from "@/components/Logo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Building2, CreditCard, Layers, LayoutDashboard, Menu, MessageSquareQuote, ServerCog, UserPlus, X } from "lucide-react";
+import { Building2, CreditCard, Layers, LayoutDashboard, Menu, MessageSquareQuote, MessagesSquare, ServerCog, UserPlus, X } from "lucide-react";
 import { cn } from "@/lib/format";
 
 const ITEMS = [
   { href: "/platform", label: "Dashboard", icon: LayoutDashboard },
   { href: "/platform/signups", label: "Sign-ups", icon: UserPlus },
+  { href: "/platform/leads", label: "Chat leads", icon: MessagesSquare },
   { href: "/platform/companies", label: "Companies", icon: Building2 },
   { href: "/platform/plans", label: "Plans", icon: Layers },
   { href: "/platform/subscriptions", label: "Subscriptions", icon: CreditCard },

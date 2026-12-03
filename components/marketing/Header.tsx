@@ -119,7 +119,7 @@ export function Header({ plans = [] }: { plans?: PricingPlan[] }) {
           <Link href="/" aria-label="NexHR home" className="-ml-1 flex min-h-11 shrink-0 items-center justify-self-start rounded-md px-1" onClick={() => setOpen(false)}><Wordmark onDark={onDark} /></Link>
 
           <nav aria-label="Main" className="hidden items-center lg:flex">
-            <Link href="/" aria-current={isOn("/") ? "page" : undefined} className={cn(linkCls(isOn("/")), "hidden xl:block")}>Home</Link>
+            <Link href="/" aria-current={isOn("/") ? "page" : undefined} className={linkCls(isOn("/"))}>Home</Link>
             {MENUS.map((m) => {
               const active = panel === m.id;
               return (

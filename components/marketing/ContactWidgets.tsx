@@ -1,15 +1,17 @@
 "use client";
 /**
  * Floating contact widgets on the public site:
- *  - bottom right: "Talk to an expert" pill and a contact hub (call, WhatsApp, e-mail, message, demo)
+ *  - bottom right: the AI assistant launcher, and below it the "Talk to an expert" pill and contact hub (call, WhatsApp, e-mail, message, demo)
  *  - bottom left: WhatsApp chat launcher with quick replies (opens a real WhatsApp chat)
  * Change the number in one place: SUPPORT_PHONE.
  */
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Mail, MessageSquare, Phone, Send, X } from "lucide-react";
+import { SUPPORT_PHONE } from "@/lib/site";
+import { AssistantLauncher, AssistantPanel } from "./Assistant";
 
-export const SUPPORT_PHONE = "+92 339 0765431";
+export { SUPPORT_PHONE };
 const DIGITS = SUPPORT_PHONE.replace(/\D/g, "");
 const waLink = (text: string) => `https://wa.me/${DIGITS}?text=${encodeURIComponent(text)}`;
 
@@ -22,6 +24,7 @@ const WhatsAppIcon = ({ className }: { className?: string }) => (
 export function ContactWidgets({ email = "sales@nexhr.app" }: { email?: string }) {
   const [chatOpen, setChatOpen] = useState(false);
   const [hubOpen, setHubOpen] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
   const [pillHidden, setPillHidden] = useState(false);
   const [message, setMessage] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -29,11 +32,11 @@ export function ContactWidgets({ email = "sales@nexhr.app" }: { email?: string }
   useEffect(() => { try { if (sessionStorage.getItem("nexhr_call_pill") === "0") setPillHidden(true); } catch { /* private mode */ } }, []);
   useEffect(() => { if (chatOpen) inputRef.current?.focus(); }, [chatOpen]);
   useEffect(() => {
-    if (!chatOpen && !hubOpen) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setChatOpen(false); setHubOpen(false); } };
+    if (!chatOpen && !hubOpen && !aiOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setChatOpen(false); setHubOpen(false); setAiOpen(false); } };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [chatOpen, hubOpen]);
+  }, [chatOpen, hubOpen, aiOpen]);
 
   const send = (text: string) => window.open(waLink(text), "_blank", "noopener,noreferrer");
   const hidePill = () => { setPillHidden(true); try { sessionStorage.setItem("nexhr_call_pill", "0"); } catch { /* ignore */ } };
@@ -71,7 +74,7 @@ export function ContactWidgets({ email = "sales@nexhr.app" }: { email?: string }
             <p className="bg-white px-4 pb-3 text-center text-[11.5px] text-muted">Opens WhatsApp to continue the chat.</p>
           </div>
         )}
-        <button type="button" onClick={() => { setChatOpen((o) => !o); setHubOpen(false); }} aria-expanded={chatOpen} aria-label={chatOpen ? "Close WhatsApp chat" : "Chat with us on WhatsApp"}
+        <button type="button" onClick={() => { setChatOpen((o) => !o); setHubOpen(false); setAiOpen(false); }} aria-expanded={chatOpen} aria-label={chatOpen ? "Close WhatsApp chat" : "Chat with us on WhatsApp"}
           className="grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-[0_10px_30px_-8px_rgb(37_211_102/0.7)] transition-transform hover:scale-105">
           {chatOpen ? <X className="h-6 w-6" /> : <WhatsAppIcon className="h-7 w-7" />}
         </button>
@@ -97,15 +100,17 @@ export function ContactWidgets({ email = "sales@nexhr.app" }: { email?: string }
             </div>
           </div>
         )}
+        {aiOpen && <AssistantPanel onClose={() => setAiOpen(false)} />}
+        {!hubOpen && <AssistantLauncher open={aiOpen} onToggle={() => { setAiOpen((o) => !o); setHubOpen(false); setChatOpen(false); }} />}
         <div className="flex items-center">
-          {!pillHidden && !hubOpen && (
+          {!pillHidden && !hubOpen && !aiOpen && (
             <div className="relative -mr-7 hidden rounded-full bg-white py-2.5 pl-6 pr-12 shadow-[0_14px_40px_-16px_rgb(14_18_48/0.45)] ring-1 ring-black/5 sm:block">
               <button type="button" onClick={hidePill} aria-label="Hide phone number" className="absolute -left-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-white text-muted shadow ring-1 ring-black/10 hover:text-ink"><X className="h-3.5 w-3.5" /></button>
               <div className="text-[12.5px] font-medium leading-tight text-brand-600">Talk to an Expert</div>
               <a href={`tel:+${DIGITS}`} className="block text-[16px] font-bold leading-tight tracking-tight text-ink hover:text-brand-700">{SUPPORT_PHONE}</a>
             </div>
           )}
-          <button type="button" onClick={() => { setHubOpen((o) => !o); setChatOpen(false); }} aria-expanded={hubOpen} aria-label={hubOpen ? "Close contact options" : "Contact options: call, WhatsApp, e-mail"}
+          <button type="button" onClick={() => { setHubOpen((o) => !o); setChatOpen(false); setAiOpen(false); }} aria-expanded={hubOpen} aria-label={hubOpen ? "Close contact options" : "Contact options: call, WhatsApp, e-mail"}
             className="relative grid h-14 w-14 place-items-center rounded-full bg-brand-600 text-white shadow-[0_10px_30px_-8px_rgb(56_72_224/0.75)] ring-4 ring-brand-600/15 transition-transform hover:scale-105">
             {hubOpen ? <X className="h-6 w-6" /> : <Phone className="h-6 w-6" />}
           </button>
