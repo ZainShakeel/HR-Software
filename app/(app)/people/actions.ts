@@ -343,13 +343,15 @@ export async function changeTerms(employeeId: string, _: ActionResult | null, fd
     const shiftId = optStr(fd, "shiftId");
     const employmentType = str(fd, "employmentType") as EmploymentType;
     const workMode = str(fd, "workMode");
+    const geo = str(fd, "geofenceMode");
+    const geofenceMode = geo === "REQUIRED" || geo === "EXEMPT" ? geo : "DEFAULT";
     if (!(EMPLOYMENT_TYPES as readonly string[]).includes(employmentType)) throw new UserError("Please choose an employment type.");
     if (!WORK_MODES.includes(workMode)) throw new UserError("Please choose a work mode.");
-    if (shiftId === emp.shiftId && employmentType === emp.employmentType && workMode === emp.workMode) throw new UserError("Nothing changed.");
+    if (shiftId === emp.shiftId && employmentType === emp.employmentType && workMode === emp.workMode && geofenceMode === emp.geofenceMode) throw new UserError("Nothing changed.");
     await assertOrgRefs(s.companyId, { shiftId });
     const shifts = await db.shift.findMany({ where: { id: { in: [shiftId, emp.shiftId].filter(Boolean) as string[] } }, select: { id: true, name: true } });
     const label = (type: string, mode: string, sh: string | null) => `${humanize(type)} · ${humanize(mode)} · ${shifts.find((x) => x.id === sh)?.name ?? "No shift"}`;
-    await db.employee.update({ where: { id: emp.id }, data: { shiftId, employmentType, workMode } });
+    await db.employee.update({ where: { id: emp.id }, data: { shiftId, employmentType, workMode, geofenceMode } });
     const to = label(employmentType, workMode, shiftId);
     await recordJobChange(s, emp, { type: "STATUS_CHANGE", from: label(emp.employmentType, emp.workMode, emp.shiftId), to, date: effective(fd, s.company.timezone), note: optStr(fd, "note") ?? "Shift / employment terms changed", title: "Your shift / employment terms were updated", summary: `Changed employment terms to ${to}` });
     return "Employment terms updated";

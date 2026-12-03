@@ -14,6 +14,8 @@ export interface NewEmployee {
   fatherName?: string | null; maritalStatus?: string | null; bloodGroup?: string | null; address?: string | null; city?: string | null;
   departmentId?: string | null; designationId?: string | null; branchId?: string | null; shiftId?: string | null; managerId?: string | null;
   employmentType?: EmploymentType; workMode?: string; contractEndDate?: Date | null;
+  /** Geofence rule: DEFAULT (follow company) | REQUIRED | EXEMPT */
+  geofenceMode?: string;
   paymentMode?: PaymentMode; bankName?: string | null; accountTitle?: string | null; accountNumber?: string | null; iban?: string | null;
   /** Monthly basic salary; when given an initial salary structure is created (with the company's default allowances). */
   basicSalary?: number | null;
@@ -112,6 +114,7 @@ export async function createEmployee(companyId: string, input: NewEmployee, acto
         probationEndDate: confirmed ? null : addMonths(input.joinDate, settings.probationMonths),
         confirmationDate: confirmed ? input.joinDate : null, contractEndDate: input.contractEndDate ?? null,
         employmentType: input.employmentType ?? "FULL_TIME", workMode: input.workMode ?? "ONSITE",
+        geofenceMode: ["REQUIRED", "EXEMPT"].includes(input.geofenceMode ?? "") ? input.geofenceMode! : "DEFAULT",
         departmentId: input.departmentId || null, designationId: input.designationId || null, branchId: input.branchId || null,
         shiftId: input.shiftId || defaultShift?.id || null, managerId: input.managerId || null,
         paymentMode: input.paymentMode ?? "BANK", bankName: input.bankName ?? null, accountTitle: input.accountTitle ?? null,

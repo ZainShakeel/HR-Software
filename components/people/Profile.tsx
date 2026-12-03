@@ -142,6 +142,7 @@ function OverviewTab({ emp, access, tz }: { emp: ProfileEmployee; access: Profil
     { label: "Shift", value: emp.shift ? `${emp.shift.name} (${emp.shift.startTime} - ${emp.shift.endTime})` : null },
     { label: "Employment type", value: humanize(emp.employmentType) },
     { label: "Work mode", value: humanize(emp.workMode) },
+    { label: "Geofencing", value: emp.geofenceMode === "REQUIRED" ? "Always required" : emp.geofenceMode === "EXEMPT" ? "Not required" : "Follows company setting" },
     { label: "Join date", value: fmtDate(emp.joinDate) },
     ...(emp.status === "PROBATION" || emp.probationEndDate ? [{ label: "Probation ends", value: emp.probationEndDate ? fmtDate(emp.probationEndDate) : null }] : []),
     { label: "Confirmation date", value: emp.confirmationDate ? fmtDate(emp.confirmationDate) : null },
@@ -288,13 +289,16 @@ async function JobTab({ emp, access, companyId, todayYmd }: { emp: ProfileEmploy
                 <EffectiveFields todayYmd={todayYmd} />
               </ActionForm>
             </Modal>
-            <Modal title="Change shift / employment type" trigger={<Button variant="outline" size="sm">Change shift / employment type</Button>}>
+            <Modal title="Change shift, work mode and geofencing" trigger={<Button variant="outline" size="sm">Change shift / work terms</Button>}>
               <ActionForm action={changeTerms.bind(null, emp.id)} submitLabel="Save changes">
                 <Field label="Shift"><Select name="shiftId" defaultValue={emp.shiftId ?? ""}><Options items={withCurrent(options.shifts, emp.shift && { id: emp.shift.id, label: emp.shift.name })} empty="No shift" /></Select></Field>
                 <FormGrid>
                   <Field label="Employment type"><Select name="employmentType" defaultValue={emp.employmentType}><PlainOptions items={EMPLOYMENT_TYPES} human /></Select></Field>
                   <Field label="Work mode"><Select name="workMode" defaultValue={emp.workMode}><PlainOptions items={WORK_MODES} human /></Select></Field>
                 </FormGrid>
+                <Field label="Geofencing (office location check)" hint="Must this person be inside the office radius to check in?">
+                  <Select name="geofenceMode" defaultValue={emp.geofenceMode}><option value="DEFAULT">Follow company setting</option><option value="REQUIRED">Always required (must be at the office)</option><option value="EXEMPT">Not required (can check in anywhere)</option></Select>
+                </Field>
                 <EffectiveFields todayYmd={todayYmd} />
               </ActionForm>
             </Modal>

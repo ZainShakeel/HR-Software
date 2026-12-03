@@ -73,6 +73,9 @@ export function NewEmployeeForm({ action, options, today, currency, probationMon
             <Field label="Reporting manager"><Select name="managerId" defaultValue=""><Options items={options.managers} empty="No manager" /></Select></Field>
             <Field label="Employment type"><Select name="employmentType" defaultValue="FULL_TIME"><PlainOptions items={EMPLOYMENT_TYPES} human /></Select></Field>
             <Field label="Work mode"><Select name="workMode" defaultValue="ONSITE"><PlainOptions items={WORK_MODES} human /></Select></Field>
+            <Field label="Geofencing (office location check)" hint="Whether this person must be inside the office radius to check in. You can change it later.">
+              <Select name="geofenceMode" defaultValue="DEFAULT"><option value="DEFAULT">Follow company setting</option><option value="REQUIRED">Always required (must be at the office)</option><option value="EXEMPT">Not required (can check in anywhere)</option></Select>
+            </Field>
             <Field label="Contract end date" hint="For contract / intern staff"><Input name="contractEndDate" type="date" /></Field>
           </FormGrid>
           <Checkbox name="confirmed" label={probationMonths > 0 ? `Already confirmed (skip the ${probationMonths}-month probation)` : "Already confirmed (skip probation)"} />
