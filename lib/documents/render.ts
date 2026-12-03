@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { UserError } from "@/lib/action";
 import { fmtDate, today } from "@/lib/dates";
 import { fullName, money } from "@/lib/format";
+import { companyCurrencyOnly } from "@/lib/display-currency";
 
 const LONG: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" };
 const EMPLOYMENT: Record<string, string> = { FULL_TIME: "full-time", PART_TIME: "part-time", CONTRACT: "contract", INTERN: "internship" };
@@ -41,7 +42,7 @@ export async function renderLetter(companyId: string, employeeId: string, templa
     "employee.confirmationDate": date(employee.confirmationDate),
     "employee.cnic": employee.cnic?.trim() || null,
     "employee.employmentType": EMPLOYMENT[employee.employmentType] ?? employee.employmentType.toLowerCase(),
-    "employee.grossSalary": gross != null ? money(gross, company.currency) : null,
+    "employee.grossSalary": gross != null ? (companyCurrencyOnly(), money(gross, company.currency)) : null, // letters always state the real currency
     "company.name": company.name,
     "company.address": companyAddress(company) || null,
     today: fmtDate(today(company.timezone), LONG),

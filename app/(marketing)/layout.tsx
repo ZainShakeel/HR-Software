@@ -54,7 +54,10 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
           </div>
           <div className="flex flex-col gap-2 border-t border-white/15 py-6 text-[13px] text-white/60 sm:flex-row sm:items-center sm:justify-between">
             <p>© {new Date().getFullYear()} NexHR. All rights reserved.</p>
-            <p>Payroll in your currency, with tax rules you configure.</p>
+            <ul className="flex flex-wrap items-center gap-x-6 gap-y-1">
+              <li><Link href="/terms" className="inline-flex min-h-11 items-center hover:text-white">Terms and Conditions</Link></li>
+              <li><Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-white">Privacy Policy</Link></li>
+            </ul>
           </div>
         </Container>
       </footer>

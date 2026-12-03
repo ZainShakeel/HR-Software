@@ -4,15 +4,22 @@ import { twMerge } from "tailwind-merge";
 export const cn = (...a: ClassValue[]) => twMerge(clsx(a));
 export const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
 
+/** Server-side hook installed by lib/display-currency.ts: converts for viewers who chose a display currency. */
+type MoneyHook = (n: number, currency: string) => { amount: number; currency: string } | null;
+const viewAs = (n: number, currency: string) => (globalThis as unknown as { __nexhrMoneyHook?: MoneyHook }).__nexhrMoneyHook?.(n, currency) ?? null;
+
 export function money(n: number | null | undefined, currency = "PKR"): string {
   if (n == null || isNaN(n)) return "—";
-  // non-breaking space keeps "PKR 5,000" on one line
-  return `${currency} ${new Intl.NumberFormat("en-US", { maximumFractionDigits: n % 1 ? 2 : 0 }).format(n)}`;
+  const v = viewAs(n, currency);
+  const amount = v ? v.amount : n, code = v ? v.currency : currency;
+  // "≈" marks an approximate conversion; the non-breaking space keeps "PKR 5,000" on one line
+  return `${v ? "≈ " : ""}${code}\u00A0${new Intl.NumberFormat("en-US", { maximumFractionDigits: amount % 1 ? 2 : 0 }).format(amount)}`;
 }
 /** Short money for KPI tiles: "PKR 5.22M", "PKR 845K". */
 export function moneyCompact(n: number | null | undefined, currency = "PKR"): string {
   if (n == null || isNaN(n)) return "—";
-  return `${currency} ${new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 }).format(n)}`;
+  const v = viewAs(n, currency);
+  return `${v ? "≈ " : ""}${v ? v.currency : currency}\u00A0${new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 }).format(v ? v.amount : n)}`;
 }
 export const num = (n: number | null | undefined, digits = 0) =>
   n == null ? "—" : new Intl.NumberFormat("en-US", { maximumFractionDigits: digits }).format(n);

@@ -2,9 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { rootUrl, subdomainOf } from "@/lib/tenant-host";
 
 /** Optimistic guard: signed-out visitors hitting app pages go straight to /login. Real checks happen server-side (lib/session). */
-const PUBLIC = [/^\/$/, /^\/(login|register|forgot|suspended|pricing|features|contact|about)(\/|$)/, /^\/reset\//, /^\/careers(\/|$)/, /^\/api\//, /^\/auth\//];
+const PUBLIC = [/^\/$/, /^\/(login|register|forgot|suspended|pricing|features|contact|about|terms|privacy)(\/|$)/, /^\/reset\//, /^\/careers(\/|$)/, /^\/api\//, /^\/auth\//];
 /** Pages that only exist on the main site, never on a company subdomain. */
-const MAIN_SITE_ONLY = /^\/(pricing|features|contact|about|register|platform)(\/|$)/;
+const MAIN_SITE_ONLY = /^\/(pricing|features|contact|about|terms|privacy|register|platform)(\/|$)/;
 
 export function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;

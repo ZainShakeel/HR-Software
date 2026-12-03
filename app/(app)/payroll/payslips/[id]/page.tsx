@@ -8,11 +8,13 @@ import { PageHeader, StatusBadge } from "@/components/ui";
 import { PrintButton } from "@/components/ui/client";
 import { amountInWords } from "@/lib/payroll/words";
 import { employeeYtd, payrollSettings } from "@/lib/payroll/queries";
+import { companyCurrencyOnly } from "@/lib/display-currency";
 
 export const metadata = { title: "Payslip" };
 
 export default async function PayslipPage({ params }: { params: Promise<{ id: string }> }) {
   const s = await requireSession();
+  companyCurrencyOnly(); // an official document: never show converted amounts
   const { id } = await params;
   const admin = isAdmin(s);
   const slip = await db.payslip.findFirst({

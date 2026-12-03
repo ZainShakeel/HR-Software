@@ -7,12 +7,14 @@ import { fullName, humanize, money } from "@/lib/format";
 import { savedSettlementOf } from "@/lib/offboarding/settlement";
 import { buttonClass, EmptyState, PageHeader, Section } from "@/components/ui";
 import { PrintButton } from "@/components/ui/client";
+import { companyCurrencyOnly } from "@/lib/display-currency";
 
 export const metadata = { title: "Settlement statement" };
 
 /** Printable full & final settlement statement (finalized settlements only). */
 export default async function SettlementStatementPage({ params }: { params: Promise<{ id: string }> }) {
   const s = await requireAdmin();
+  companyCurrencyOnly(); // an official document: never show converted amounts
   const { id } = await params;
   const sep = await db.separation.findFirst({
     where: { id, companyId: s.companyId },

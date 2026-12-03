@@ -6,6 +6,8 @@ import { Avatar } from "@/components/ui";
 import { Toaster } from "@/components/ui/client";
 import { PlatformNav } from "@/components/platform/PlatformNav";
 import { logout } from "@/app/(auth)/actions";
+import { CurrencySwitch } from "@/components/shell/CurrencySwitch";
+import { savedDisplayCurrency } from "@/lib/display-currency";
 
 export const metadata: Metadata = { title: { default: "Platform console", template: "%s · NexHR Platform" }, robots: { index: false, follow: false } };
 
@@ -18,6 +20,7 @@ export default async function PlatformLayout({ children }: { children: React.Rea
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="no-print flex h-14 shrink-0 items-center justify-end gap-3 border-b border-line bg-white px-4 pl-14 lg:pl-4">
             <span className="mr-auto hidden rounded-full bg-brand-50 px-3 py-1 text-xs font-medium text-brand-800 sm:inline">Super admin</span>
+            <CurrencySwitch base="USD" current={await savedDisplayCurrency()} />
             <Link href="/" className="hidden items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-muted hover:bg-canvas hover:text-ink sm:inline-flex">
               <ExternalLink className="h-4 w-4" />Public site
             </Link>

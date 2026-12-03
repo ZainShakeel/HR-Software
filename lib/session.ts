@@ -5,6 +5,7 @@ import { SignJWT, jwtVerify } from "jose";
 import type { Role } from "@prisma/client";
 import { db } from "./db";
 import { subdomainOf, SUBDOMAINS_ENABLED, tenantUrl } from "./tenant-host";
+import { applyDisplayCurrency } from "./display-currency";
 
 const COOKIE = "nexhr_session";
 const MAX_AGE = 60 * 60 * 24 * 7;
@@ -96,6 +97,7 @@ export async function requireSession(): Promise<Session> {
     if (host !== s.company.slug) redirect("/login?workspace=other");
   }
   if (s.company.status === "SUSPENDED" || s.company.status === "CANCELLED") redirect("/suspended");
+  await applyDisplayCurrency();
   return s;
 }
 export async function getPlatformSession(): Promise<PlatformSession | null> {
@@ -106,5 +108,6 @@ export async function getPlatformSession(): Promise<PlatformSession | null> {
 export async function requirePlatform(): Promise<PlatformSession> {
   const s = await getPlatformSession();
   if (!s) redirect("/login");
+  await applyDisplayCurrency();
   return s;
 }

@@ -8,6 +8,8 @@ import { fileUrl } from "@/lib/files";
 import { humanize } from "@/lib/format";
 import { Sidebar } from "@/components/shell/Sidebar";
 import { UserMenu } from "@/components/shell/UserMenu";
+import { CurrencySwitch } from "@/components/shell/CurrencySwitch";
+import { savedDisplayCurrency } from "@/lib/display-currency";
 import { Toaster } from "@/components/ui/client";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -35,6 +37,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                 {trialDays > 0 ? `Free trial: ${trialDays} day${trialDays === 1 ? "" : "s"} left` : "Trial ended — choose a plan"}
               </Link>
             )}
+            <CurrencySwitch base={s.company.currency} current={await savedDisplayCurrency()} />
             <Link href="/notifications" aria-label={`Notifications (${unread} unread)`} className="relative grid h-9 w-9 place-items-center rounded-lg text-muted hover:bg-canvas hover:text-ink">
               <Bell className="h-[18px] w-[18px]" />
               {unread > 0 && <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-red-500 px-1 text-[10px] font-semibold text-white">{unread > 99 ? "99+" : unread}</span>}
