@@ -107,7 +107,7 @@ export async function assistantReply(turns: ChatTurn[]): Promise<{ text: string;
 /** Topic-matched answers written from FACTS, used when no API key is configured (or the API call fails). */
 const TOPICS: { match: RegExp; answer: string | ((pricing: string) => string) }[] = [
   { match: /\b(price|pricing|cost|plan|plans|charges?|fee|fees|kitn[ea]|paisa|paisy|rate|subscription|monthly|yearly)\b/i,
-    answer: (pricing) => `${pricing.replace("(per company, per month; see /pricing)", "").trim()}\nEvery plan starts with a 14-day free trial, and yearly billing gives you twelve months for the price of ten. Full details are on /pricing.` },
+    answer: (pricing) => `${pricing.replace("Plans (per company, per month; see /pricing):", "Our plans:")}\nEvery plan starts with a 14-day free trial, and yearly billing gives you twelve months for the price of ten. Full details are on /pricing.` },
   { match: /\b(trial|free|demo|try|test)\b/i,
     answer: `You can try NexHR free for 14 days with every module included and no card needed. Start at /register, or message us on WhatsApp at ${SUPPORT_PHONE} to book a demo.` },
   { match: /\b(geo ?fenc\w*|location|gps|radius|premises)\b/i,
