@@ -3,7 +3,8 @@
  *  1. Applies the Prisma schema to the database. Stops if a change would delete data.
  *  2. On an empty database, creates the default plans.
  *  3. If there is no super admin yet, creates one from SUPERADMIN_EMAIL / SUPERADMIN_PASSWORD.
- * It never creates demo companies and never overwrites plans or users that already exist.
+ *  4. Only when SEED_DEMO=1: adds the demo company once.
+ * It never overwrites plans or users that already exist.
  */
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -43,5 +44,14 @@ try {
   }
 } finally {
   await db.$disconnect();
+}
+// Optional: a populated demo company for showing the product. Runs once (the seed skips when it already exists).
+// Set SEED_DEMO=1 together with SEED_PASSWORD (the password of the demo accounts) and SEED_DEMO_ONLY=1.
+if (process.env.SEED_DEMO === "1") {
+  if ((process.env.SEED_PASSWORD || "").length < 10) console.warn("[release] SEED_DEMO needs SEED_PASSWORD (10+ characters); skipping the demo company.");
+  else {
+    const seed = spawnSync("npx tsx prisma/seed.ts", { stdio: "inherit", shell: true, env: process.env });
+    if (seed.status !== 0) console.error("[release] Demo seed failed; the server will still start.");
+  }
 }
 console.log("[release] Done.");

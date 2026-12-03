@@ -30,6 +30,7 @@
     "react-dom": "19.2.8",
     "recharts": "^3.10.1",
     "tailwind-merge": "^3.7.0",
+    "tsx": "^4.19.0",
     "zod": "^4.0.0"
   },
   "devDependencies": {
@@ -39,7 +40,6 @@
     "@types/react-dom": "^19",
     "embedded-postgres": "19.0.0-beta.20",
     "tailwindcss": "^4",
-    "tsx": "^4.19.0",
     "typescript": "^5"
   },
   "allowScripts": {
