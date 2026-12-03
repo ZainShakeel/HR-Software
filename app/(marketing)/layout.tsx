@@ -68,7 +68,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       </footer>
       <SiteExtras />
       <OfferBanner />
-      <ContactWidgets />
+      <ContactWidgets email={process.env.CONTACT_EMAIL || "sales@nexhr.app"} />
     </div>
   );
 }

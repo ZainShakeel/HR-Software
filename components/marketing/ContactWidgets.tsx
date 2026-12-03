@@ -1,13 +1,13 @@
 "use client";
 /**
  * Floating contact widgets on the public site:
- *  - bottom right: "Talk to an expert" call pill
+ *  - bottom right: "Talk to an expert" pill and a contact hub (call, WhatsApp, e-mail, message, demo)
  *  - bottom left: WhatsApp chat launcher with quick replies (opens a real WhatsApp chat)
  * Change the number in one place: SUPPORT_PHONE.
  */
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Phone, Send, X } from "lucide-react";
+import { Mail, MessageSquare, Phone, Send, X } from "lucide-react";
 
 export const SUPPORT_PHONE = "+92 339 0765431";
 const DIGITS = SUPPORT_PHONE.replace(/\D/g, "");
@@ -19,8 +19,9 @@ const WhatsAppIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-export function ContactWidgets() {
+export function ContactWidgets({ email = "sales@nexhr.app" }: { email?: string }) {
   const [chatOpen, setChatOpen] = useState(false);
+  const [hubOpen, setHubOpen] = useState(false);
   const [pillHidden, setPillHidden] = useState(false);
   const [message, setMessage] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -28,11 +29,11 @@ export function ContactWidgets() {
   useEffect(() => { try { if (sessionStorage.getItem("nexhr_call_pill") === "0") setPillHidden(true); } catch { /* private mode */ } }, []);
   useEffect(() => { if (chatOpen) inputRef.current?.focus(); }, [chatOpen]);
   useEffect(() => {
-    if (!chatOpen) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setChatOpen(false); };
+    if (!chatOpen && !hubOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setChatOpen(false); setHubOpen(false); } };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [chatOpen]);
+  }, [chatOpen, hubOpen]);
 
   const send = (text: string) => window.open(waLink(text), "_blank", "noopener,noreferrer");
   const hidePill = () => { setPillHidden(true); try { sessionStorage.setItem("nexhr_call_pill", "0"); } catch { /* ignore */ } };
@@ -70,24 +71,45 @@ export function ContactWidgets() {
             <p className="bg-white px-4 pb-3 text-center text-[11.5px] text-muted">Opens WhatsApp to continue the chat.</p>
           </div>
         )}
-        <button type="button" onClick={() => setChatOpen((o) => !o)} aria-expanded={chatOpen} aria-label={chatOpen ? "Close WhatsApp chat" : "Chat with us on WhatsApp"}
+        <button type="button" onClick={() => { setChatOpen((o) => !o); setHubOpen(false); }} aria-expanded={chatOpen} aria-label={chatOpen ? "Close WhatsApp chat" : "Chat with us on WhatsApp"}
           className="grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-[0_10px_30px_-8px_rgb(37_211_102/0.7)] transition-transform hover:scale-105">
           {chatOpen ? <X className="h-6 w-6" /> : <WhatsAppIcon className="h-7 w-7" />}
         </button>
       </div>
 
-      {/* ── Call an expert, bottom right ── */}
-      <div className="fixed bottom-4 right-4 z-40 flex items-center sm:bottom-6 sm:right-6 print:hidden">
-        {!pillHidden && (
-          <div className="relative -mr-7 hidden rounded-full bg-white py-2.5 pl-6 pr-12 shadow-[0_14px_40px_-16px_rgb(14_18_48/0.45)] ring-1 ring-black/5 sm:block">
-            <button type="button" onClick={hidePill} aria-label="Hide phone number" className="absolute -left-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-white text-muted shadow ring-1 ring-black/10 hover:text-ink"><X className="h-3.5 w-3.5" /></button>
-            <div className="text-[12.5px] font-medium leading-tight text-brand-600">Talk to an Expert</div>
-            <a href={`tel:+${DIGITS}`} className="block text-[16px] font-bold leading-tight tracking-tight text-ink hover:text-brand-700">{SUPPORT_PHONE}</a>
+      {/* ── Contact hub, bottom right ── */}
+      <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-3 sm:bottom-6 sm:right-6 print:hidden">
+        {hubOpen && (
+          <div role="dialog" aria-label="Contact NexHR" className="w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-2xl bg-white shadow-[0_24px_60px_-20px_rgb(14_18_48/0.45)] ring-1 ring-black/5">
+            <div className="bg-noir-900 px-5 py-4 text-white">
+              <div className="text-[16px] font-semibold leading-tight">Talk to the NexHR team</div>
+              <div className="mt-1 text-[12.5px] leading-snug text-white/65">Pick the way that suits you. We reply within one business day.</div>
+            </div>
+            <ul className="divide-y divide-line">
+              <li><a href={`tel:+${DIGITS}`} className="flex min-h-14 items-center gap-3 px-5 py-3 hover:bg-canvas"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600"><Phone className="h-[18px] w-[18px]" /></span><span className="min-w-0"><span className="block text-[14px] font-semibold text-ink">Call us</span><span className="block truncate text-[13px] text-muted">{SUPPORT_PHONE}</span></span></a></li>
+              <li><a href={waLink("Hi NexHR, I have a question.")} target="_blank" rel="noopener noreferrer" className="flex min-h-14 items-center gap-3 px-5 py-3 hover:bg-canvas"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#25D366]/15 text-[#128C7E]"><WhatsAppIcon className="h-5 w-5" /></span><span className="min-w-0"><span className="block text-[14px] font-semibold text-ink">WhatsApp</span><span className="block truncate text-[13px] text-muted">Chat with us now</span></span></a></li>
+              <li><a href={`mailto:${email}`} className="flex min-h-14 items-center gap-3 px-5 py-3 hover:bg-canvas"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600"><Mail className="h-[18px] w-[18px]" /></span><span className="min-w-0"><span className="block text-[14px] font-semibold text-ink">E-mail</span><span className="block truncate text-[13px] text-muted">{email}</span></span></a></li>
+              <li><Link href="/contact" onClick={() => setHubOpen(false)} className="flex min-h-14 items-center gap-3 px-5 py-3 hover:bg-canvas"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600"><MessageSquare className="h-[18px] w-[18px]" /></span><span className="min-w-0"><span className="block text-[14px] font-semibold text-ink">Send a message</span><span className="block truncate text-[13px] text-muted">Use the contact form</span></span></Link></li>
+            </ul>
+            <div className="grid grid-cols-2 gap-2 border-t border-line bg-canvas p-3">
+              <a href={waLink("Hi NexHR, I would like to book a demo.")} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center justify-center rounded-lg border border-line bg-white text-[13.5px] font-semibold text-ink hover:bg-white/60">Book a demo</a>
+              <Link href="/register" onClick={() => setHubOpen(false)} className="inline-flex h-11 items-center justify-center rounded-lg bg-brand-600 text-[13.5px] font-semibold text-white hover:bg-brand-700">Start free trial</Link>
+            </div>
           </div>
         )}
-        <a href={`tel:+${DIGITS}`} aria-label={`Call NexHR on ${SUPPORT_PHONE}`} className="relative grid h-14 w-14 place-items-center rounded-full bg-brand-600 text-white shadow-[0_10px_30px_-8px_rgb(56_72_224/0.75)] ring-4 ring-brand-600/15 transition-transform hover:scale-105">
-          <Phone className="h-6 w-6" />
-        </a>
+        <div className="flex items-center">
+          {!pillHidden && !hubOpen && (
+            <div className="relative -mr-7 hidden rounded-full bg-white py-2.5 pl-6 pr-12 shadow-[0_14px_40px_-16px_rgb(14_18_48/0.45)] ring-1 ring-black/5 sm:block">
+              <button type="button" onClick={hidePill} aria-label="Hide phone number" className="absolute -left-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-white text-muted shadow ring-1 ring-black/10 hover:text-ink"><X className="h-3.5 w-3.5" /></button>
+              <div className="text-[12.5px] font-medium leading-tight text-brand-600">Talk to an Expert</div>
+              <a href={`tel:+${DIGITS}`} className="block text-[16px] font-bold leading-tight tracking-tight text-ink hover:text-brand-700">{SUPPORT_PHONE}</a>
+            </div>
+          )}
+          <button type="button" onClick={() => { setHubOpen((o) => !o); setChatOpen(false); }} aria-expanded={hubOpen} aria-label={hubOpen ? "Close contact options" : "Contact options: call, WhatsApp, e-mail"}
+            className="relative grid h-14 w-14 place-items-center rounded-full bg-brand-600 text-white shadow-[0_10px_30px_-8px_rgb(56_72_224/0.75)] ring-4 ring-brand-600/15 transition-transform hover:scale-105">
+            {hubOpen ? <X className="h-6 w-6" /> : <Phone className="h-6 w-6" />}
+          </button>
+        </div>
       </div>
     </>
   );
