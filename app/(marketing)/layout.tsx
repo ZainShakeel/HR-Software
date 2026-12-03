@@ -41,8 +41,9 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
               <p className="mt-4 max-w-xs text-[14px] leading-relaxed text-white/70">HR, attendance and payroll software for growing teams anywhere. One workspace, one record per employee.</p>
               <UpdatesForm />
               <SocialLinks className="mt-6" />
-              {/* Installs in one tap where the browser allows it, otherwise shows the steps for this device */}
-              <InstallButton className="mt-6 inline-flex min-h-12 items-center gap-3 rounded-xl border border-white/15 bg-white/[0.06] py-2 pl-3 pr-5 text-left transition-colors hover:border-white/30 hover:bg-white/10">
+              {/* Installs in one tap where the browser allows it, otherwise shows the steps for this device.
+                  Phones and tablets show it here; on desktop it sits under the Account links on the right. */}
+              <InstallButton className="mt-6 inline-flex lg:hidden min-h-12 items-center gap-3 rounded-xl border border-white/15 bg-white/[0.06] py-2 pl-3 pr-5 text-left transition-colors hover:border-white/30 hover:bg-white/10">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-600 text-white"><Smartphone className="h-[18px] w-[18px]" aria-hidden /></span>
                 <span className="leading-tight"><span className="block text-[14px] font-semibold text-white">Install the app</span><span className="block text-[12px] text-white/60">Free on Android, iPhone and desktop</span></span>
               </InstallButton>
@@ -54,6 +55,12 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                   <ul className="mt-3">
                     {g.links.map((l) => <li key={l.href + l.label}><Link href={l.href} className={footLink}>{l.label}</Link></li>)}
                   </ul>
+                  {g.title === "Account" && (
+                    <InstallButton className="mt-4 hidden items-center gap-2 whitespace-nowrap rounded-xl border border-white/15 bg-white/[0.06] py-1.5 pl-1.5 pr-3 text-left transition-colors hover:border-white/30 hover:bg-white/10 lg:inline-flex">
+                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-brand-600 text-white"><Smartphone className="h-4 w-4" aria-hidden /></span>
+                      <span className="text-[13.5px] font-semibold text-white">Install app</span>
+                    </InstallButton>
+                  )}
                 </div>
               ))}
             </nav>
