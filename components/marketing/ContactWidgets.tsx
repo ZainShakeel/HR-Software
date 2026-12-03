@@ -4,6 +4,7 @@
  *  - bottom right: the AI assistant launcher, and below it the "Talk to an expert" pill and contact hub (call, WhatsApp, e-mail, message, demo)
  *  - bottom left: WhatsApp chat launcher with quick replies (opens a real WhatsApp chat), and above it a small
  *    "Get the app" pop-up that links to /get-app
+ * The assistant also opens by itself once per visit when the visitor reaches the second-to-last section of a page.
  * Change the number in one place: SUPPORT_PHONE.
  */
 import Link from "next/link";
@@ -14,6 +15,9 @@ import { SUPPORT_PHONE } from "@/lib/site";
 import { AssistantLauncher, AssistantPanel } from "./Assistant";
 
 export { SUPPORT_PHONE };
+const AI_AUTO_KEY = "nexhr_ai_auto";
+/** Pages where a chat window opening by itself would get in the way of a form. */
+const AI_QUIET = ["/register", "/contact", "/get-app", "/terms", "/privacy"];
 const DIGITS = SUPPORT_PHONE.replace(/\D/g, "");
 const waLink = (text: string) => `https://wa.me/${DIGITS}?text=${encodeURIComponent(text)}`;
 
@@ -27,6 +31,34 @@ export function ContactWidgets({ email = "sales@nexhr.app" }: { email?: string }
   const [chatOpen, setChatOpen] = useState(false);
   const [hubOpen, setHubOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
+  /** True when the assistant opened by itself (not by a tap), so it does not pull up the phone keyboard. */
+  const [aiAuto, setAiAuto] = useState(false);
+  const pathname = usePathname();
+  const busy = useRef(false);
+  busy.current = chatOpen || hubOpen || aiOpen;
+
+  // Open the assistant once per visit when the second-to-last section reaches the middle of the screen.
+  useEffect(() => {
+    if (AI_QUIET.some((p) => pathname.startsWith(p))) return;
+    try { if (sessionStorage.getItem(AI_AUTO_KEY) === "1") return; } catch { /* private mode */ }
+    let done = false;
+    const check = () => {
+      if (done) return;
+      const sections = document.querySelectorAll("main section");
+      if (sections.length < 3) return;
+      const target = sections[sections.length - 2] as HTMLElement;
+      if (target.getBoundingClientRect().top > window.innerHeight * 0.5) return;
+      // Wait while something else has the visitor's attention: another widget, or the offer pop-up (it locks scrolling).
+      if (busy.current || document.body.style.overflow === "hidden") return;
+      // The visitor may have used the launcher themselves since this page loaded.
+      try { if (sessionStorage.getItem(AI_AUTO_KEY) === "1") { done = true; return; } } catch { /* private mode */ }
+      done = true;
+      try { sessionStorage.setItem(AI_AUTO_KEY, "1"); } catch { /* ignore */ }
+      setAiAuto(true); setAiOpen(true);
+    };
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, [pathname]);
   const [pillHidden, setPillHidden] = useState(false);
   const [message, setMessage] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -103,8 +135,8 @@ export function ContactWidgets({ email = "sales@nexhr.app" }: { email?: string }
             </div>
           </div>
         )}
-        {aiOpen && <AssistantPanel onClose={() => setAiOpen(false)} />}
-        {!hubOpen && <AssistantLauncher open={aiOpen} onToggle={() => { setAiOpen((o) => !o); setHubOpen(false); setChatOpen(false); }} />}
+        {aiOpen && <AssistantPanel autoOpened={aiAuto} onClose={() => setAiOpen(false)} />}
+        {!hubOpen && <AssistantLauncher open={aiOpen} onToggle={() => { setAiAuto(false); setAiOpen((o) => !o); setHubOpen(false); setChatOpen(false); try { sessionStorage.setItem(AI_AUTO_KEY, "1"); } catch { /* ignore */ } }} />}
         <div className="flex items-center">
           {!pillHidden && !hubOpen && !aiOpen && (
             <div className="relative -mr-7 hidden rounded-full bg-white py-2.5 pl-6 pr-12 shadow-[0_14px_40px_-16px_rgb(14_18_48/0.45)] ring-1 ring-black/5 sm:block">

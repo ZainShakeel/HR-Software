@@ -13,7 +13,8 @@ import { Reviews } from "@/components/marketing/Reviews";
 import { TaxCalculator } from "@/components/marketing/TaxCalculator";
 import { getPublicPlans } from "@/lib/platform/public-plans";
 
-export const revalidate = 300;
+// Rendered per request: plans (and reviews) come from the database, which is not reachable while the site is being built.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: { absolute: "NexHR — HR, attendance and payroll software for growing teams" },

@@ -29,7 +29,8 @@ function Linked({ text }: { text: string }) {
   return <>{parts.map((p, i) => (i % 2 ? <Link key={i} href={p} className="font-medium text-brand-700 underline underline-offset-2">{p === "/register" ? "the sign-up page" : `the ${p.slice(1)} page`}</Link> : <Fragment key={i}>{p}</Fragment>))}</>;
 }
 
-export function AssistantPanel({ onClose }: { onClose: () => void }) {
+/** `autoOpened`: the window opened by itself while the visitor was reading, so it must not grab the keyboard. */
+export function AssistantPanel({ onClose, autoOpened = false }: { onClose: () => void; autoOpened?: boolean }) {
   const pathname = usePathname();
   const [turns, setTurns] = useState<Turn[]>([]);
   const [hasLead, setHasLead] = useState(false);
@@ -48,7 +49,7 @@ export function AssistantPanel({ onClose }: { onClose: () => void }) {
     try { const saved = JSON.parse(read("session", K.chat) || "[]"); if (Array.isArray(saved)) setTurns(saved); } catch { /* start fresh */ }
     setHasLead(read("local", K.lead) === "1");
     setLoaded(true);
-    input.current?.focus();
+    if (!autoOpened) input.current?.focus();
   }, []);
   useEffect(() => { if (loaded) write("session", K.chat, JSON.stringify(turns)); }, [turns, loaded]);
 
