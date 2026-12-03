@@ -80,18 +80,24 @@ export function Faq({ items }: { items: { q: string; a: string }[] }) {
   );
 }
 
-/** Closing call to action: a navy band that runs into the footer. */
+/** Closing call to action: a royal-blue card on a light band, so it stands apart from the navy footer below it. */
 export function CtaBand({ title, text }: { title?: React.ReactNode; text?: string }) {
   return (
-    <section aria-labelledby="cta-title" className="mk-dark mk-navy">
-      <Container className="grid gap-8 py-20 sm:py-28 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-16">
-        <div className="max-w-2xl">
-          <h2 id="cta-title" className="font-display text-[clamp(1.75rem,3.6vw,2.5rem)] font-bold leading-[1.15] tracking-[-0.025em] text-white">{title ?? "Run next month's payroll from NexHR."}</h2>
-          <p className="mt-4 text-[17px] leading-relaxed text-white/70">{text ?? "Create your workspace, add your people and run attendance, leave and payroll together. The trial lasts 14 days and needs no card."}</p>
-        </div>
-        <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
-          <Link href="/register" className="inline-flex h-11 items-center justify-center gap-2 rounded-lg mk-cta-glow bg-brand-600 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-brand-500">Start free trial<ArrowRight className="h-4 w-4" aria-hidden /></Link>
-          <Link href="/contact" className="inline-flex h-11 items-center justify-center rounded-lg border border-white/25 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-white/10">Talk to us</Link>
+    <section aria-labelledby="cta-title" className="bg-canvas">
+      <Container className="py-14 sm:py-20">
+        <div className="relative overflow-hidden rounded-[28px] bg-brand-600 px-6 py-12 shadow-[0_30px_70px_-30px_rgb(56_72_224/0.75)] sm:px-12 sm:py-14 lg:px-16">
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_120%_at_100%_0%,rgb(255_255_255/0.22),transparent_55%),radial-gradient(90%_120%_at_0%_100%,rgb(20_24_82/0.55),transparent_60%)]" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.09] [background-image:linear-gradient(rgba(255,255,255,0.9)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.9)_1px,transparent_1px)] [background-size:48px_48px]" />
+          <div className="relative grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center lg:gap-16">
+            <div className="max-w-2xl">
+              <h2 id="cta-title" className="font-display text-[clamp(1.75rem,3.6vw,2.5rem)] font-bold leading-[1.15] tracking-[-0.025em] text-white">{title ?? "Run next month's payroll from NexHR."}</h2>
+              <p className="mt-4 text-[17px] leading-relaxed text-white/85">{text ?? "Create your workspace, add your people and run attendance, leave and payroll together. The trial lasts 14 days and needs no card."}</p>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
+              <Link href="/register" className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-white px-6 text-[15px] font-semibold text-brand-700 shadow-[0_10px_30px_-12px_rgb(14_18_48/0.6)] transition-colors hover:bg-brand-50">Start free trial<ArrowRight className="h-4 w-4" aria-hidden /></Link>
+              <Link href="/contact" className="inline-flex h-12 items-center justify-center rounded-lg border border-white/45 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-white/15">Talk to us</Link>
+            </div>
+          </div>
         </div>
       </Container>
     </section>
