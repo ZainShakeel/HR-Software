@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, KeyRound, LogOut, UserCircle } from "lucide-react";
+import { ChevronDown, KeyRound, LogOut, UserCircle, Download } from "lucide-react";
+import { InstallButton } from "@/components/pwa/Pwa";
 import { Avatar } from "@/components/ui";
 import { logout } from "@/app/(auth)/actions";
 
@@ -27,6 +28,7 @@ export function UserMenu({ name, roleLabel, avatarUrl, profileHref = "/me" }: { 
         <div className="absolute right-0 top-full z-50 mt-1 w-52 rounded-xl border border-line bg-white p-1 shadow-lg">
           {profileHref && <Link href={profileHref} onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink hover:bg-canvas"><UserCircle className="h-4 w-4 text-muted" />My profile</Link>}
           <Link href="/account" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink hover:bg-canvas"><KeyRound className="h-4 w-4 text-muted" />Change password</Link>
+          <InstallButton className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink hover:bg-canvas"><Download className="h-4 w-4 text-muted" />Install app</InstallButton>
           <form action={logout}>
             <button type="submit" className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50"><LogOut className="h-4 w-4" />Sign out</button>
           </form>

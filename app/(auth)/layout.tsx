@@ -2,7 +2,7 @@ import { Logo } from "@/components/Logo";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { Toaster } from "@/components/ui/client";
-import { InstallApp } from "@/components/pwa/Pwa";
+import { InstallApp, InstallButton } from "@/components/pwa/Pwa";
 
 const POINTS = [
   "Employee records, documents and org chart",
@@ -20,7 +20,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <Logo size={36} />
           </Link>
           <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10 [&_h1]:font-display [&_h1]:text-[28px] [&_h1]:font-bold">{children}</div>
-          <p className="text-xs text-muted">© {new Date().getFullYear()} NexHR</p>
+          <p className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-muted"><span>© {new Date().getFullYear()} NexHR</span><InstallButton className="inline-flex min-h-9 items-center gap-1.5 font-medium text-brand-700 hover:underline" /></p>
         </div>
         <div className="hidden bg-noir-900 lg:flex lg:flex-col lg:justify-center lg:px-16 xl:px-24">
           <p className="text-[13px] font-semibold text-brand-300">HR, attendance and payroll</p>
