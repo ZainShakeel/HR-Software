@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { Banknote, CalendarPlus, Globe, HardDrive, History, Layers, Trash2, UserCog, Users } from "lucide-react";
+import { Banknote, CalendarPlus, Globe, HardDrive, History, Layers, Pencil, Trash2, UserCog, Users } from "lucide-react";
 import { db } from "@/lib/db";
 import { requirePlatform } from "@/lib/session";
 import { dayOf, fmtDate, fmtDateTime, today, ymd } from "@/lib/dates";
@@ -11,6 +11,7 @@ import { HEADCOUNT_STATUSES, PLATFORM_TZ, daysUntil } from "@/lib/platform";
 import { formatBytes } from "@/lib/platform/billing";
 import { cancelSubscription, changeCompanySlug, changePlan, deleteCompany, extendTrial, recordPayment, resetOwnerPassword, setCompanyStatus } from "../../actions";
 import { WorkspaceAddressField } from "@/components/auth/WorkspaceAddressField";
+import { EditCompanyModal } from "@/components/platform/CompanyRowActions";
 import { SUBDOMAINS_ENABLED, tenantHost, tenantUrl } from "@/lib/tenant-host";
 
 export const metadata = { title: "Company" };
@@ -66,6 +67,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
                 </ActionForm>
               </Modal>
             )}
+            <EditCompanyModal company={company} plans={plans} trigger={<Button variant="outline"><Pencil className="h-4 w-4" />Edit details</Button>} />
             <Modal trigger={<Button variant="outline"><Globe className="h-4 w-4" />Change address</Button>} title="Change workspace address" description="This is the company's subdomain. The old address stops working as soon as you save, so tell the company first.">
               <ActionForm action={changeCompanySlug.bind(null, id)} submitLabel="Save address">
                 <WorkspaceAddressField defaultValue={company.slug} required hint="Letters, numbers and hyphens, at least 3 characters." />

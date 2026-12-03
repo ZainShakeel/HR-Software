@@ -325,3 +325,26 @@ export async function changeCompanySlug(companyId: string, _: ActionResult | nul
     return `Workspace address changed to ${slug}`;
   });
 }
+
+/** Edits a company's basic details from the console: name, workspace address, plan and contact details. */
+export async function updateCompany(companyId: string, _: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  return act(async () => {
+    const s = await requirePlatform();
+    const company = await db.company.findUnique({ where: { id: companyId } });
+    if (!company) throw new UserError("Company not found.");
+    const name = reqStr(fd, "name", "Company name");
+    const slug = await claimSlug(reqStr(fd, "slug", "Workspace address"), companyId);
+    const planId = optStr(fd, "planId");
+    if (planId && !(await db.plan.findUnique({ where: { id: planId }, select: { id: true } }))) throw new UserError("Plan not found.");
+    const email = optStr(fd, "email");
+    if (email && !EMAIL_RE.test(email)) throw new UserError("Enter a valid company e-mail address.");
+    await db.company.update({
+      where: { id: companyId },
+      data: { name, slug, planId: planId ?? company.planId, email, phone: optStr(fd, "phone"), city: optStr(fd, "city"), country: optStr(fd, "country") ?? "", industry: optStr(fd, "industry"), size: optStr(fd, "size") },
+    });
+    const changes = [name !== company.name && `name to ${name}`, slug !== company.slug && `address to ${slug}`, planId && planId !== company.planId && "plan"].filter(Boolean).join(", ");
+    await platformAudit(s, "UPDATE", "Company", companyId, `Company ${company.name} edited${changes ? ` (${changes})` : ""}`, companyId);
+    revalidatePath("/platform", "layout");
+    return "Company updated";
+  });
+}

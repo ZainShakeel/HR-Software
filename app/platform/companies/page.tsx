@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Building2, Plus, Download } from "lucide-react";
+import { Building2, Plus, Download, Pencil } from "lucide-react";
 import type { CompanyStatus, Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requirePlatform } from "@/lib/session";
@@ -39,7 +39,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
     db.company.findMany({
       where, orderBy: { createdAt: "desc" }, skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE,
       select: {
-        id: true, name: true, slug: true, status: true, createdAt: true, trialEndsAt: true, email: true,
+        id: true, name: true, slug: true, status: true, createdAt: true, trialEndsAt: true, email: true, planId: true, phone: true, city: true, country: true, industry: true, size: true,
         plan: { select: { name: true, maxEmployees: true } },
         users: { where: { role: "OWNER" }, orderBy: { createdAt: "asc" }, take: 1, select: { email: true } },
         subscriptions: { where: { status: "ACTIVE", cycle: { not: "TRIAL" }, endDate: { gte: now } }, orderBy: { endDate: "desc" }, take: 1, select: { endDate: true } },
@@ -104,7 +104,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
         ) : (
           <>
             <Table>
-              <THead><TR><TH>Company</TH><TH>Plan</TH><TH>Status</TH><TH>Employees</TH><TH>Owner</TH><TH>Created</TH><TH>Trial / paid until</TH></TR></THead>
+              <THead><TR><TH>Company</TH><TH>Plan</TH><TH>Status</TH><TH>Employees</TH><TH>Owner</TH><TH>Created</TH><TH>Trial / paid until</TH><TH /></TR></THead>
               <TBody>
                 {rows.map((c) => {
                   const used = c._count.employees;
@@ -137,6 +137,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
                           </span>
                         ) : <span className="text-muted">—</span>}
                       </TD>
+                      <TD className="text-right"><LinkButton href={`/platform/companies/${c.id}`} variant="outline" size="sm"><Pencil className="h-3.5 w-3.5" />Edit</LinkButton></TD>
                     </TR>
                   );
                 })}
