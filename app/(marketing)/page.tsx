@@ -4,6 +4,7 @@ import { ArrowRight, Check, Globe } from "lucide-react";
 import { Bento } from "@/components/marketing/Bento";
 import { AUTOMATIONS, FAQS } from "@/components/marketing/content";
 import { HeroComposition } from "@/components/marketing/HeroComposition";
+import { HeroVideo } from "@/components/marketing/HeroVideo";
 import { Counter } from "@/components/marketing/motion";
 import { Container, CtaBand, Faq, PrimaryCta, SecondaryCta, SectionHeading, textLink, textLinkOnDark } from "@/components/marketing/parts";
 import { PricingCards } from "@/components/marketing/PricingCards";
@@ -43,7 +44,8 @@ export default async function HomePage() {
       <section className="mk-dark relative">
         <div aria-hidden className="absolute inset-0 overflow-hidden">
           <div className="mk-hero-bg absolute inset-0" />
-          <div className="mk-grid-dark absolute inset-0" />
+          <HeroVideo />
+          <div className="mk-grid-dark absolute inset-0 opacity-60" />
           <div className="mk-arcs absolute inset-x-0 bottom-0 h-[70%]" />
         </div>
         <Container className="relative pb-16 pt-28 sm:pb-24 sm:pt-36 lg:pb-0 lg:pt-44">

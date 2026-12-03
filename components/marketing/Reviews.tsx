@@ -46,7 +46,7 @@ function Column({ items, duration, reverse, className }: { items: ReviewItem[]; 
       <div className="rv-track flex flex-col gap-4" style={{ animationDuration: `${duration}s`, animationDirection: reverse ? "reverse" : "normal" }}>
         {[0, 1].map((copy) => (
           <div key={copy} aria-hidden={copy === 1} className="flex flex-col gap-4">
-            {items.map((r) => <Card key={`${copy}-${r.id}`} r={r} />)}
+            {items.map((r, i) => <Card key={`${copy}-${i}-${r.id}`} r={r} />)}
           </div>
         ))}
       </div>
