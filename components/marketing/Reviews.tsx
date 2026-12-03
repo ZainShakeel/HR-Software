@@ -28,8 +28,7 @@ function Card({ r }: { r: ReviewItem }) {
       </div>
       {r.headline && <p className="mt-3 text-[15px] font-semibold leading-snug text-ink">{r.headline}</p>}
       <blockquote className="mt-2 text-[14px] leading-relaxed text-ink/75">{r.quote}</blockquote>
-      <figcaption className="mt-4 flex items-center gap-3 border-t border-line pt-4">
-        <span aria-hidden className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-[13px] font-bold ${tone}`}>{initials(r.name)}</span>
+      <figcaption className="mt-4 border-t border-line pt-4">
         <span className="min-w-0">
           <span className="block truncate text-[14px] font-semibold text-ink">{r.name}</span>
           {(r.role || r.company) && <span className="block truncate text-[12.5px] text-muted">{[r.role, r.company].filter(Boolean).join(" · ")}</span>}
