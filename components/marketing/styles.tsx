@@ -48,6 +48,15 @@ const CSS = `
 @keyframes mk-slide-in { from { opacity: 0; transform: translate3d(24px, 0, 0); } to { opacity: 1; transform: none; } }
 @media (max-width: 640px) { .mk-tilt { transform: none !important; } }
 
+/* Header mega menus: panel entrance and staggered items */
+.mk-panel { opacity: 0; visibility: hidden; transform: translate3d(0, -8px, 0) scale(.985); transform-origin: 50% 0; transition: opacity .2s ease-out, transform .2s ease-out, visibility 0s linear .2s; pointer-events: none; }
+.mk-panel[data-open] { opacity: 1; visibility: visible; transform: none; transition: opacity .2s ease-out, transform .2s ease-out, visibility 0s; pointer-events: auto; }
+.mk-panel[data-open] .mk-st { animation: mk-st .32s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 28ms + 40ms); }
+@keyframes mk-st { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
+.mk-acc { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s cubic-bezier(.2,.7,.2,1); }
+.mk-acc[data-open] { grid-template-rows: 1fr; }
+.mk-acc > div { overflow: hidden; min-height: 0; }
+
 /* Buttons, cards, floating panels */
 .mk-cta-glow { box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 12px 32px -10px rgba(76,99,240,.85); }
 .mk-shadow { box-shadow: 0 1px 2px rgba(21,26,51,.03), 0 16px 40px -24px rgba(21,26,51,.18); }
@@ -84,6 +93,9 @@ const CSS = `
 @media (prefers-reduced-motion: reduce) {
   [data-reveal] { opacity: 1; transform: none; }
   .mk-lift:hover { transform: none; }
+  .mk-panel { transform: none; }
+  .mk-panel[data-open] .mk-st { animation: none; }
+  .mk-acc { transition: none; }
   .mk-line[data-reveal] { transform: none; }
   .mk-tilt { transform: none !important; }
   .mk-draw { stroke-dashoffset: 0; }

@@ -52,7 +52,7 @@ function AttendancePreview() {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className={cap}>Month view, one employee</p>
-        <span className="inline-flex items-center gap-1.5 text-[12px] text-muted"><MapPin className="h-3.5 w-3.5" aria-hidden />Geofence 150 m</span>
+        <span className="inline-flex items-center gap-1.5 text-[12px] text-muted"><MapPin className="h-3.5 w-3.5" aria-hidden />Geofence 0.15 km</span>
       </div>
       <div className={cn(box, "p-3")}>
         <div role="img" aria-label="Sample month of attendance codes: present, late, half day, absent, leave and weekend" className="grid grid-cols-7 gap-1.5">
@@ -179,7 +179,7 @@ const STOPS: Stop[] = [
   { id: "people", label: "People", icon: Users, title: "One record for every person", text: "A searchable directory from joining date to the last working day.", href: "/features#core-hr", Preview: PeoplePreview,
     bullets: ["Personal, job, bank and statutory details such as national ID and tax number", "Departments, designations, branches and an org chart of reporting lines", "Documents per employee with expiry dates", "Job history for confirmations, promotions and salary revisions"] },
   { id: "attendance", label: "Attendance", icon: Clock, title: "Attendance that follows your policy", text: "Who is on which shift, where they may check in and what counts as late.", href: "/features#attendance", Preview: AttendancePreview,
-    bullets: ["Check in and out from any browser, on a phone or at a desk", "Geofence per branch with a radius in metres, or allow remote check-in", "Shifts with grace minutes, half-day and overtime thresholds", "Requests for missed punches and corrections with approval"] },
+    bullets: ["Check in and out from any browser, on a phone or at a desk", "Geofence per branch with a radius you set, or allow remote check-in", "Shifts with grace minutes, half-day and overtime thresholds", "Requests for missed punches and corrections with approval"] },
   { id: "leave", label: "Leave", icon: CalendarDays, title: "Balances that keep themselves current", text: "Accruals, carry-forward and approvals without a spreadsheet.", href: "/features#leave", Preview: LeavePreview,
     bullets: ["Annual, casual, sick, maternity, paternity and unpaid leave on day one", "Yearly quota or monthly accrual, pro-rated for new joiners", "Working days counted automatically, skipping weekends and holidays", "Approval by the reporting manager with HR as fallback"] },
   { id: "payroll", label: "Payroll", icon: Banknote, title: "Monthly payroll in your currency", text: "Attendance, leave, loans and tax come together in one run.", href: "/features#payroll", Preview: PayrollPreview,

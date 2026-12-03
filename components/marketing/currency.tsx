@@ -111,7 +111,7 @@ export function CurrencySwitcher({ tone = "light" }: { tone?: "light" | "dark" }
       <button ref={button} type="button" data-testid="currency-button" aria-haspopup="menu" aria-expanded={open} aria-controls={id} aria-label={`Currency: ${code}. Change currency`} onClick={() => setOpen((o) => !o)}
         className={cn("inline-flex h-9 items-center gap-1.5 rounded-full border px-2.5 text-[13px] xl:px-3 font-semibold tabular-nums transition-colors",
           tone === "dark" ? "border-white/20 text-white/85 hover:border-white/40 hover:text-white" : "border-line text-ink hover:border-brand-300")}>
-        <Globe className="hidden h-3.5 w-3.5 opacity-70 xl:block" aria-hidden />{code}<ChevronDown className={cn("h-3.5 w-3.5 opacity-60 transition-transform duration-200", open && "rotate-180")} aria-hidden />
+        {code}<ChevronDown className={cn("h-3.5 w-3.5 opacity-60 transition-transform duration-200", open && "rotate-180")} aria-hidden />
       </button>
       {open && (
         <ul ref={list} id={id} role="menu" aria-label="Display currency" onKeyDown={onListKey}

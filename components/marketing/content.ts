@@ -23,7 +23,7 @@ export const MODULES: ModuleInfo[] = [
     intro: "Attendance that follows your policy: who is on which shift, where they may check in, and what counts as late.",
     bullets: [
       "Check-in and check-out from any browser, on a phone or a desk",
-      "Geofencing per branch with a radius in metres; optional remote check-in",
+      "Geofencing per branch with a radius you set; optional remote check-in",
       "Shifts with break time and grace minutes, including night shifts",
       "Late, half-day and overtime calculated from your own thresholds",
       "Requests for missed punches, corrections and work from home with approval",
