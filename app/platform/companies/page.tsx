@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Building2, Plus, Download, Pencil } from "lucide-react";
+import { Building2, Plus, Download, Pencil, Trash2 } from "lucide-react";
 import type { CompanyStatus, Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requirePlatform } from "@/lib/session";
@@ -9,7 +9,7 @@ import { ActionForm, AutoSubmitSelect, Modal } from "@/components/ui/client";
 import { Pager } from "@/components/platform/Pager";
 import { COMPANY_STATUSES, HEADCOUNT_STATUSES, PAGE_SIZE, PLATFORM_TZ, pageOf } from "@/lib/platform";
 import { humanize } from "@/lib/format";
-import { createCompany } from "../actions";
+import { createCompany, deleteCompany } from "../actions";
 import { CountryCurrencyFields } from "@/components/auth/CountryCurrencyFields";
 import { WorkspaceAddressField } from "@/components/auth/WorkspaceAddressField";
 
@@ -137,7 +137,17 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
                           </span>
                         ) : <span className="text-muted">—</span>}
                       </TD>
-                      <TD className="text-right"><LinkButton href={`/platform/companies/${c.id}`} variant="outline" size="sm"><Pencil className="h-3.5 w-3.5" />Edit</LinkButton></TD>
+                      <TD className="text-right">
+                        <span className="inline-flex items-center gap-1.5">
+                          <LinkButton href={`/platform/companies/${c.id}`} variant="outline" size="sm"><Pencil className="h-3.5 w-3.5" />Edit</LinkButton>
+                          <Modal trigger={<Button variant="ghost" size="icon" title="Delete company" aria-label={`Delete ${c.name}`} className="text-red-600 hover:bg-red-50 hover:text-red-700"><Trash2 className="h-4 w-4" /></Button>} title={`Delete ${c.name}`} description="Everything in this workspace is removed permanently." size="sm">
+                            <ActionForm action={deleteCompany.bind(null, c.id)} submitLabel="Delete permanently" submitVariant="danger">
+                              <p className="text-[13px] text-muted">All employees, users, attendance, payroll and files of this company are deleted. This cannot be undone.</p>
+                              <Field label={<>Type <b>{c.name}</b> to confirm</>}><Input name="confirm" autoComplete="off" required /></Field>
+                            </ActionForm>
+                          </Modal>
+                        </span>
+                      </TD>
                     </TR>
                   );
                 })}
