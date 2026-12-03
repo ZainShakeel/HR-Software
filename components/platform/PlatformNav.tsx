@@ -30,9 +30,9 @@ export function PlatformNav() {
         <Menu className="h-5 w-5" />
       </button>
       {open && <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setOpen(false)} aria-hidden />}
-      <aside className={cn("no-print fixed inset-y-0 left-0 z-50 flex w-60 flex-col bg-noir-900 text-white transition-transform lg:static lg:translate-x-0", open ? "translate-x-0" : "-translate-x-full")}>
+      <aside className={cn("no-print fixed inset-y-0 left-0 z-50 flex w-60 flex-col overflow-hidden bg-noir-900 text-white transition-transform lg:static lg:translate-x-0", open ? "translate-x-0" : "-translate-x-full max-lg:pointer-events-none")}>
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/10 px-4">
-          <Link href="/platform" className="flex items-center gap-2.5">
+          <Link href="/platform" className="flex min-w-0 items-center gap-2">
             <Logo size={30} onDark />
             <span className="rounded border border-white/15 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-white/55">Console</span>
           </Link>

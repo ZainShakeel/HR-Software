@@ -68,9 +68,10 @@ export function InstallSteps({ env }: { env: Env }) {
   );
   if (env.device === "ios-safari") return (
     <ol className="space-y-3 text-[14.5px] leading-relaxed text-ink">
-      <Step n={1}>Tap the Share button <Share className={icon} aria-label="Share" /> at the bottom of Safari.</Step>
-      <Step n={2}>Scroll down and tap <b>Add to Home Screen</b> <SquarePlus className={icon} aria-hidden />.</Step>
+      <Step n={1}>Tap <b>•••</b> at the bottom right of Safari, then <b>Share</b> <Share className={icon} aria-label="Share" />. (On older iPhones the Share button is in the bottom bar itself.)</Step>
+      <Step n={2}>Scroll down the list and tap <b>Add to Home Screen</b> <SquarePlus className={icon} aria-hidden />.</Step>
       <Step n={3}>Tap <b>Add</b>. NexHR appears on your home screen like any other app.</Step>
+      <li className="rounded-xl bg-canvas px-3.5 py-3 text-[13px] leading-relaxed text-muted">Apple does not let any website install itself on iPhone with one tap, so these three taps are the only way. It takes about ten seconds and is needed once.</li>
     </ol>
   );
   if (env.device === "ios-other") return (

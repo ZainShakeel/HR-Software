@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 const DEVICES = [
   { icon: Smartphone, title: "Android", steps: ["Open this page in Chrome.", "Tap Install app below, then Install.", "No button response? Tap the menu (three dots) at the top right, then Add to Home screen."] },
-  { icon: TabletSmartphone, title: "iPhone and iPad", steps: ["Open this page in Safari.", "Tap the Share button at the bottom of the screen.", "Tap Add to Home Screen, then Add."] },
+  { icon: TabletSmartphone, title: "iPhone and iPad", steps: ["Open this page in Safari.", "Tap ••• at the bottom right, then Share (older iPhones: the Share button in the bottom bar).", "Tap Add to Home Screen, then Add."] },
   { icon: Laptop, title: "Windows and Mac", steps: ["Open this page in Chrome or Edge.", "Click Install app below, or the install icon at the right end of the address bar.", "NexHR opens in its own window and sits in your Start menu or Dock."] },
 ];
 

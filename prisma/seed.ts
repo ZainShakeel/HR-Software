@@ -12,7 +12,8 @@ import { countWorkingDays } from "../lib/calendar";
 import { leaveYearOf } from "../lib/leave-balances";
 import plans from "./plans.json";
 
-const PASSWORD = "Demo@1234";
+/** Demo accounts share one password. Set SEED_PASSWORD when seeding a database that is reachable from the internet. */
+const PASSWORD = process.env.SEED_PASSWORD || "Demo@1234";
 const TZ = "Asia/Karachi";
 
 // Deterministic pseudo-random so every seed looks the same
@@ -29,12 +30,13 @@ async function main() {
   const now = today(TZ);
   console.log("Seeding plans and platform admin…");
 
-  for (const p of plans) await db.plan.upsert({ where: { code: p.code }, update: p, create: p });
+  // Never overwrite plans that already exist (they may have been edited in the platform console).
+  for (const p of plans) await db.plan.upsert({ where: { code: p.code }, update: {}, create: p });
 
-  await db.user.upsert({
-    where: { email: "admin@nexhr.app" }, update: {},
-    create: { email: "admin@nexhr.app", name: "Platform Admin", role: "SUPER_ADMIN", passwordHash: await bcrypt.hash("Admin@1234", 10) },
-  });
+  // The well-known local super admin is only created on a database that has none (never on a live one).
+  if ((await db.user.count({ where: { role: "SUPER_ADMIN" } })) === 0) {
+    await db.user.create({ data: { email: "admin@nexhr.app", name: "Platform Admin", role: "SUPER_ADMIN", passwordHash: await bcrypt.hash("Admin@1234", 10) } });
+  }
 
   // Example review cards so the layout can be previewed in Platform → Reviews. They are drafts with placeholder
   // identities and are NOT shown on the website: replace them with genuine customer reviews before publishing.
@@ -62,7 +64,7 @@ async function main() {
   await db.subscription.create({ data: { companyId: cid, planId: businessPlan.id, amount: businessPlan.priceYearly, currency: businessPlan.currency, cycle: "YEARLY", startDate: addMonths(now, -4), endDate: addMonths(now, 8), status: "ACTIVE", reference: "INV-2026-0142", notes: "Annual subscription" } });
 
   // A second, trial tenant so the platform console has something to show
-  await provisionCompany({ name: "Bright Retail", ownerName: "Usman Tariq", ownerEmail: "owner@brightretail.demo", ownerPassword: PASSWORD, city: "Dubai", industry: "Retail", size: "51-200", planCode: "growth", trialDays: 9, country: "United Arab Emirates" });
+  if (!process.env.SEED_DEMO_ONLY) await provisionCompany({ name: "Bright Retail", ownerName: "Usman Tariq", ownerEmail: "owner@brightretail.demo", ownerPassword: PASSWORD, city: "Dubai", industry: "Retail", size: "51-200", planCode: "growth", trialDays: 9, country: "United Arab Emirates" });
 
   // ── Organisation ──
   const head = await db.branch.findFirstOrThrow({ where: { companyId: cid } });
@@ -148,6 +150,8 @@ async function main() {
     [["Junaid", "Abbasi", "Male", "Support Associate", "Customer Support", 52000, 10], sup.id],
     [["Mehwish", "Saleem", "Female", "Support Associate", "Customer Support", 50000, 4], sup.id],
     [["Rizwan", "Haider", "Male", "Office Administrator", "Operations", 60000, 24], ops.id],
+    [["Sara", "Naeem", "Female", "Accountant", "Finance", 80000, 8], fin.id],
+    [["Omer", "Khalid", "Male", "Sales Executive", "Sales", 62000, 6], sales.id],
   ];
   const others = [];
   for (const [p, m] of team) others.push(await mk(p, m));
@@ -399,10 +403,10 @@ async function main() {
   ] });
 
   console.log(`\nSeed complete: ${all.length} employees, ${att.length} attendance rows.`);
-  console.log("  Company admin : owner@nexhr.demo / Demo@1234");
-  console.log("  HR admin      : hr@nexhr.demo / Demo@1234");
-  console.log("  Manager       : manager@nexhr.demo / Demo@1234");
-  console.log("  Employee      : employee@nexhr.demo / Demo@1234");
+  console.log(`  Company admin : owner@nexhr.demo / ${PASSWORD}`);
+  console.log(`  HR admin      : hr@nexhr.demo / ${PASSWORD}`);
+  console.log(`  Manager       : manager@nexhr.demo / ${PASSWORD}`);
+  console.log(`  Employee      : employee@nexhr.demo / ${PASSWORD}`);
   console.log("  Platform admin: admin@nexhr.app / Admin@1234");
 }
 
