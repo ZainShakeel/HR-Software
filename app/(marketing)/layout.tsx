@@ -8,6 +8,8 @@ import { MODULES } from "@/components/marketing/content";
 import { SocialLinks } from "@/components/marketing/Social";
 import { ContactWidgets } from "@/components/marketing/ContactWidgets";
 import { OfferBanner } from "@/components/marketing/OfferBanner";
+import { SiteExtras } from "@/components/marketing/SiteExtras";
+import { UpdatesForm } from "@/components/marketing/UpdatesForm";
 
 const FOOTER = [
   { title: "Product", links: [{ href: "/features", label: "All features" }, { href: "/pricing", label: "Pricing" }, { href: "/#calculator", label: "Salary and tax calculator" }, { href: "/register", label: "Start free trial" }] },
@@ -35,6 +37,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
             <div>
               <Link href="/" aria-label="NexHR home" className="inline-flex min-h-11 items-center"><Wordmark onDark /></Link>
               <p className="mt-4 max-w-xs text-[14px] leading-relaxed text-white/70">HR, attendance and payroll software for growing teams anywhere. One workspace, one record per employee.</p>
+              <UpdatesForm />
               <SocialLinks className="mt-6" />
             </div>
             <nav aria-label="Footer" className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-4">
@@ -63,6 +66,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
           </div>
         </Container>
       </footer>
+      <SiteExtras />
       <OfferBanner />
       <ContactWidgets />
     </div>

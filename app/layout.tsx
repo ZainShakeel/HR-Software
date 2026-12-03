@@ -7,6 +7,9 @@ const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-int
 const display = Manrope({ subsets: ["latin"], display: "swap", variable: "--font-display-face" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.APP_URL || "http://localhost:3000"),
+  openGraph: { siteName: "NexHR", type: "website", images: [{ url: "/nexhr-logo.png", width: 942, height: 240, alt: "NexHR" }] },
+  twitter: { card: "summary" },
   title: { default: "NexHR — HR, Attendance & Payroll", template: "%s · NexHR" },
   description: "NexHR is a complete HRMS: employee records, attendance, leave, payroll, recruitment, performance and more.",
 };
