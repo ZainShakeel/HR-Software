@@ -5,13 +5,22 @@
 import { Star } from "lucide-react";
 import { db } from "@/lib/db";
 
-export interface ReviewItem { id: string; name: string; role: string | null; company: string | null; headline: string | null; quote: string; rating: number }
+export interface ReviewItem { id: string; name: string; role: string | null; company: string | null; headline: string | null; quote: string; rating: number; /** "highlight" cards describe the product: no stars, no person */ kind?: "review" | "highlight" }
 
 const TONES = ["bg-brand-100 text-brand-700", "bg-sky-100 text-sky-700", "bg-violet-100 text-violet-700", "bg-amber-100 text-amber-800", "bg-rose-100 text-rose-700", "bg-teal-100 text-teal-700"];
 const initials = (n: string) => n.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
 
 function Card({ r }: { r: ReviewItem }) {
   const tone = TONES[[...r.name].reduce((a, c) => a + c.charCodeAt(0), 0) % TONES.length];
+  if (r.kind === "highlight") {
+    return (
+      <article className="rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgb(21_26_51/0.04),0_14px_30px_-22px_rgb(21_26_51/0.35)]">
+        <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11.5px] font-semibold uppercase tracking-[0.1em] ${tone}`}>{r.name}</span>
+        <p className="mt-3 text-[16px] font-semibold leading-snug text-ink">{r.headline}</p>
+        <p className="mt-2 text-[14px] leading-relaxed text-ink/75">{r.quote}</p>
+      </article>
+    );
+  }
   return (
     <figure className="rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgb(21_26_51/0.04),0_14px_30px_-22px_rgb(21_26_51/0.35)]">
       <div className="flex items-center gap-0.5" aria-label={`${r.rating} out of 5 stars`}>
@@ -67,30 +76,47 @@ export function ReviewsWall({ reviews }: { reviews: ReviewItem[] }) {
   );
 }
 
-/** Public section: rendered only when at least one review is published. */
+/** Shown until genuine customer reviews are published: what the product does, in the same scrolling wall. No invented customers. */
+const HIGHLIGHTS: ReviewItem[] = ([
+  ["Payroll", "Month end becomes a review", "Attendance, leave, overtime, loans and expenses flow into a draft payroll, so you check the numbers instead of rebuilding them."],
+  ["Attendance", "Check-in you can rely on", "People check in from the web inside the radius of their office, and lates, half days and overtime are worked out by your rules."],
+  ["Leave", "Balances nobody has to ask about", "Everyone sees their own balance, managers approve in a click, and accrual and carry-forward happen on schedule."],
+  ["People", "One record per employee", "Personal details, documents, job history and assets live in one profile from joining day to final settlement."],
+  ["Onboarding", "New hires start organised", "Adding an employee creates their login, leave balances, salary structure and a checklist for HR, the manager and the employee."],
+  ["Recruitment", "From application to employee", "Publish a job to your careers page, move candidates through the pipeline and convert the hire without retyping anything."],
+  ["Loans and expenses", "Settled through payroll", "Approved loan instalments are deducted and expense claims reimbursed in the next payroll automatically."],
+  ["Performance", "Reviews that actually finish", "Goals with progress, review cycles with self and manager assessments, and reminders until every review is complete."],
+  ["Your company address", "A sign-in page of your own", "Each company gets its own address and branded sign-in page, and only its people can sign in there."],
+  ["Automation", "Routine work runs itself", "Attendance closing, leave rollover, draft payroll and expiry reminders run on a schedule you can see and control."],
+  ["Reports", "Answers without spreadsheets", "Headcount, attendance, leave and payroll reports with filters and exports for managers and admins."],
+  ["Payslips", "Clear for every employee", "Each person opens their own payslip with earnings, deductions and attendance for the month, ready to print."],
+] as const).map(([name, headline, quote], i) => ({ id: `h${i}`, name, role: null, company: null, headline, quote, rating: 0, kind: "highlight" as const }));
+
+/** Public section: genuine reviews once any are published, otherwise the product highlights. */
 export async function Reviews() {
-  const reviews = await db.testimonial.findMany({ where: { isPublished: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }], take: 60 }).catch(() => []);
-  if (!reviews.length) return null;
-  const avg = reviews.reduce((a, r) => a + r.rating, 0) / reviews.length;
+  const reviews: ReviewItem[] = await db.testimonial.findMany({ where: { isPublished: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }], take: 60 }).catch(() => []);
+  const real = reviews.length > 0;
+  const avg = real ? reviews.reduce((x, r) => x + r.rating, 0) / reviews.length : 0;
   return (
     <section aria-labelledby="reviews-title" className="bg-canvas">
       <div className="mx-auto w-full max-w-[1200px] px-5 py-20 sm:px-8 sm:py-28">
         <div className="mb-10 flex flex-col gap-6 lg:mb-14 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-brand-600">Reviews</p>
-            <h2 id="reviews-title" className="mt-4 font-display text-[34px] font-bold leading-[1.1] tracking-tight text-ink sm:text-[44px]">What HR teams say about NexHR</h2>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-brand-600">{real ? "Reviews" : "Why NexHR"}</p>
+            <h2 id="reviews-title" className="mt-4 font-display text-[34px] font-bold leading-[1.1] tracking-tight text-ink sm:text-[44px]">{real ? "What HR teams say about NexHR" : "Why HR teams choose NexHR"}</h2>
           </div>
           <div className="max-w-sm">
-            {reviews.length >= 3 && (
+            {real && reviews.length >= 3 && (
               <p className="flex items-center gap-2 text-[14px] text-ink">
                 <span className="flex items-center gap-0.5" aria-hidden>{[1, 2, 3, 4, 5].map((i) => <Star key={i} className={`h-4 w-4 ${i <= Math.round(avg) ? "fill-amber-400 text-amber-400" : "fill-slate-200 text-slate-200"}`} />)}</span>
                 <span><b className="font-semibold">{avg.toFixed(1)} out of 5</b> from {reviews.length} reviews</span>
               </p>
             )}
-            <p className="mt-2 text-[15px] leading-relaxed text-muted">In their own words: what changed for teams after moving their HR and payroll to NexHR.</p>
+            <p className="mt-2 text-[15px] leading-relaxed text-muted">{real ? "In their own words: what changed for teams after moving their HR and payroll to NexHR." : "What changes when attendance, leave and payroll share one record. Hover to pause."}</p>
+            <a href="/register" className="mt-4 inline-flex h-11 items-center rounded-lg bg-brand-600 px-5 text-[14.5px] font-semibold text-white hover:bg-brand-700">Start free trial</a>
           </div>
         </div>
-        <ReviewsWall reviews={reviews} />
+        <ReviewsWall reviews={real ? reviews : HIGHLIGHTS} />
       </div>
     </section>
   );
