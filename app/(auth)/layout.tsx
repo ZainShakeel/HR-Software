@@ -2,6 +2,7 @@ import { Logo } from "@/components/Logo";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { Toaster } from "@/components/ui/client";
+import { InstallApp } from "@/components/pwa/Pwa";
 
 const POINTS = [
   "Employee records, documents and org chart",
@@ -33,6 +34,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </ul>
         </div>
       </div>
+      <InstallApp />
     </Toaster>
   );
 }

@@ -11,6 +11,7 @@ import { UserMenu } from "@/components/shell/UserMenu";
 import { CurrencySwitch } from "@/components/shell/CurrencySwitch";
 import { savedDisplayCurrency } from "@/lib/display-currency";
 import { Toaster } from "@/components/ui/client";
+import { InstallApp } from "@/components/pwa/Pwa";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const s = await requireSession();
@@ -49,6 +50,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           </main>
         </div>
       </div>
+      <InstallApp />
     </Toaster>
   );
 }
