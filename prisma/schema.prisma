@@ -63,6 +63,7 @@ model Company {
 
   settings           CompanySettings?
   subscriptions      Subscription[]
+  apiKeys ApiKey[]
   users              User[]
   branches           Branch[]
   departments        Department[]
@@ -1469,4 +1470,24 @@ model Offer {
   showOnPlans    Boolean   @default(false)
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
+}
+
+/// A company's key for the public REST API (/api/v1). Only a hash of the secret is stored; the secret is shown once.
+model ApiKey {
+  id            String    @id @default(cuid())
+  companyId     String
+  company       Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name          String
+  /// First characters of the key, shown in lists so it can be recognised
+  prefix        String
+  /// SHA-256 of the full key
+  keyHash       String    @unique
+  /// e.g. employees:read, attendance:read, leave:read
+  scopes        String[]
+  createdByName String?
+  lastUsedAt    DateTime?
+  revokedAt     DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([companyId])
 }
