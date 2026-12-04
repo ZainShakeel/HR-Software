@@ -1,0 +1,48 @@
+/** Root of the app: sign-in state, then either the sign-in screen or the signed-in screens. */
+import { useEffect } from "react";
+import { ActivityIndicator, View } from "react-native";
+import { Stack, useRouter, useSegments } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { AuthProvider, useAuth } from "@/lib/auth";
+import { C } from "@/lib/theme";
+
+function Gate() {
+  const { user, ready } = useAuth();
+  const segments = useSegments();
+  const router = useRouter();
+  // Keep signed-out people on the sign-in screen and signed-in people out of it.
+  useEffect(() => {
+    if (!ready) return;
+    const onLogin = segments[0] === "login";
+    if (!user && !onLogin) router.replace("/login");
+    else if (user && onLogin) router.replace("/");
+  }, [ready, user, segments, router]);
+
+  if (!ready) return <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: C.navy }}><ActivityIndicator size="large" color="#fff" /></View>;
+  const header = { headerStyle: { backgroundColor: C.white }, headerTintColor: C.ink, headerTitleStyle: { fontWeight: "700" as const }, headerShadowVisible: false, headerBackTitle: "Back", contentStyle: { backgroundColor: C.canvas } };
+  return (
+    <Stack screenOptions={header}>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="login" options={{ headerShown: false }} />
+      <Stack.Screen name="leave-apply" options={{ title: "Apply for leave" }} />
+      <Stack.Screen name="payslip/[id]" options={{ title: "Payslip" }} />
+      <Stack.Screen name="notifications" options={{ title: "Notifications" }} />
+      <Stack.Screen name="announcements" options={{ title: "Announcements" }} />
+      <Stack.Screen name="approvals" options={{ title: "Approvals" }} />
+      <Stack.Screen name="team" options={{ title: "My team today" }} />
+      <Stack.Screen name="change-password" options={{ title: "Change password" }} />
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <AuthProvider>
+        <StatusBar style="dark" />
+        <Gate />
+      </AuthProvider>
+    </SafeAreaProvider>
+  );
+}
