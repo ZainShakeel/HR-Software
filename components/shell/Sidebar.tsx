@@ -20,7 +20,7 @@ export function Sidebar({ groups, companyName, logoUrl }: { groups: NavGroup[]; 
         <Icons.Menu className="h-5 w-5" />
       </button>
       {open && <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setOpen(false)} />}
-      <aside className={cn("no-print fixed inset-y-0 left-0 z-50 flex w-60 flex-col overflow-hidden bg-noir-900 transition-transform lg:static lg:translate-x-0", open ? "translate-x-0" : "-translate-x-full max-lg:pointer-events-none")}>
+      <aside className={cn("no-print fixed inset-y-0 left-0 z-50 flex w-60 flex-col overflow-hidden bg-gradient-to-b from-noir-900 to-noir-950 transition-transform lg:static lg:translate-x-0", open ? "translate-x-0" : "-translate-x-full max-lg:pointer-events-none")}>
         <Link href="/dashboard" className="flex h-14 shrink-0 items-center gap-2.5 border-b border-white/10 px-4">
           {logoUrl ? <img src={logoUrl} alt="" className="h-8 w-8 rounded-lg object-contain" /> : (
             <LogoMark size={32} />
@@ -39,8 +39,8 @@ export function Sidebar({ groups, companyName, logoUrl }: { groups: NavGroup[]; 
                 const on = active === i.href;
                 return (
                   <Link key={i.href} href={i.href} aria-current={on ? "page" : undefined}
-                    className={cn("mb-0.5 flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13.5px] font-medium", on ? "bg-brand-600 text-white" : "text-white/65 hover:bg-white/[0.07] hover:text-white")}>
-                    <Icon className={cn("h-[18px] w-[18px] shrink-0", on ? "text-white" : "text-white/40")} />
+                    className={cn("mb-1 flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-[13.5px] font-medium transition-colors", on ? "bg-gradient-to-r from-brand-500 to-brand-600 text-white shadow-[0_10px_24px_-12px_rgb(56_72_224/0.95)]" : "text-white/70 hover:bg-white/[0.07] hover:text-white")}>
+                    <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-lg", on ? "bg-white/20" : "bg-white/[0.07]")}><Icon className={cn("h-4 w-4", on ? "text-white" : "text-brand-200")} /></span>
                     {i.label}
                   </Link>
                 );
@@ -48,6 +48,13 @@ export function Sidebar({ groups, companyName, logoUrl }: { groups: NavGroup[]; 
             </div>
           ))}
         </nav>
+        <div className="mx-3 mb-3 shrink-0 rounded-2xl bg-white/[0.06] p-3.5 ring-1 ring-white/10">
+          <div className="flex items-center gap-2.5">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand-500/30 text-brand-100"><Icons.LifeBuoy className="h-4 w-4" /></span>
+            <div className="min-w-0"><div className="text-[13px] font-semibold text-white">Need help?</div><div className="text-[11px] leading-tight text-white/55">Ask your HR team</div></div>
+          </div>
+          <Link href="/helpdesk" className="mt-3 flex h-8 items-center justify-center rounded-lg bg-brand-500 text-[12.5px] font-semibold text-white hover:bg-brand-400">Open helpdesk</Link>
+        </div>
         <div className="flex shrink-0 items-center gap-2 border-t border-white/10 px-4 py-3 text-[11px] text-white/40">
           Powered by <Logo size={18} onDark />
         </div>

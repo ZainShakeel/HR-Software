@@ -16,7 +16,7 @@ export function buttonClass(variant: Variant = "primary", size: Size = "md", cla
     size === "md" && "h-9 px-4 text-sm",
     size === "lg" && "h-11 px-5 text-[15px]",
     size === "icon" && "h-8 w-8",
-    variant === "primary" && "bg-brand-600 text-white hover:bg-brand-700 shadow-sm",
+    variant === "primary" && "bg-gradient-to-b from-brand-500 to-brand-600 text-white hover:from-brand-600 hover:to-brand-700 shadow-[0_8px_18px_-10px_rgb(56_72_224/0.9)]",
     variant === "secondary" && "bg-brand-50 text-brand-800 hover:bg-brand-100",
     variant === "outline" && "border border-line bg-white text-ink hover:bg-canvas",
     variant === "ghost" && "text-muted hover:bg-canvas hover:text-ink",
@@ -72,7 +72,7 @@ export function PageHeader({ title, description, actions, back }: { title: React
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
         {back && <Link href={back.href} className="mb-1 inline-block text-[13px] text-muted hover:text-brand-700">← {back.label}</Link>}
-        <h1 className="font-display text-[24px] font-bold leading-tight tracking-tight text-ink">{title}</h1>
+        <h1 className="font-display text-[26px] font-bold leading-tight tracking-tight text-ink">{title}</h1>
         {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
       </div>
       {actions && <div className="no-print flex flex-wrap items-center gap-2">{actions}</div>}
@@ -80,7 +80,7 @@ export function PageHeader({ title, description, actions, back }: { title: React
   );
 }
 export function Card({ className, children, ...p }: ComponentProps<"div">) {
-  return <div {...p} className={cn("min-w-0 rounded-xl border border-line bg-white shadow-card", className)}>{children}</div>;
+  return <div {...p} className={cn("min-w-0 rounded-2xl border border-line/70 bg-white shadow-card", className)}>{children}</div>;
 }
 /** Card with a title row. `padded={false}` lets a table go edge to edge. */
 export function Section({ title, description, actions, padded = true, className, children }: { title?: ReactNode; description?: ReactNode; actions?: ReactNode; padded?: boolean; className?: string; children: ReactNode }) {
@@ -89,7 +89,7 @@ export function Section({ title, description, actions, padded = true, className,
       {(title || actions) && (
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3.5">
           <div>
-            <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
+            <h2 className="font-display text-[16px] font-bold tracking-tight text-ink">{title}</h2>
             {description && <p className="text-[13px] text-muted">{description}</p>}
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -99,18 +99,30 @@ export function Section({ title, description, actions, padded = true, className,
     </Card>
   );
 }
-export function StatCard({ label, value, hint, icon, tone = "brand", href }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode; tone?: Tone; href?: string }) {
+/** Colours a stat card cycles through when no tone is given, so a row of cards is never one flat colour. */
+const AUTO_TONES: Tone[] = ["brand", "purple", "green", "amber", "blue"];
+const toneTile: Record<Tone, string> = {
+  brand: "from-brand-100 to-brand-50 text-brand-600 ring-brand-200/80", purple: "from-violet-100 to-violet-50 text-violet-600 ring-violet-200/80",
+  green: "from-emerald-100 to-emerald-50 text-emerald-600 ring-emerald-200/80", amber: "from-amber-100 to-orange-50 text-orange-600 ring-amber-200/80",
+  blue: "from-sky-100 to-sky-50 text-sky-600 ring-sky-200/80", red: "from-rose-100 to-rose-50 text-rose-600 ring-rose-200/80", gray: "from-slate-100 to-slate-50 text-slate-600 ring-slate-200/80",
+};
+const toneGlow: Record<Tone, string> = { brand: "bg-brand-400/20", purple: "bg-violet-400/20", green: "bg-emerald-400/20", amber: "bg-amber-400/25", blue: "bg-sky-400/20", red: "bg-rose-400/20", gray: "bg-slate-300/25" };
+
+/** KPI tile: tinted icon, big value, label. Pass `tone` when the colour carries meaning (red for a problem); otherwise it is picked from the label. */
+export function StatCard({ label, value, hint, icon, tone, href }: { label: string; value: ReactNode; hint?: ReactNode; icon?: ReactNode; tone?: Tone; href?: string }) {
+  const t = tone ?? AUTO_TONES[[...label].reduce((n, c) => n + c.charCodeAt(0), 0) % AUTO_TONES.length]!;
   const body = (
-    <Card className={cn("@container flex items-start justify-between gap-3 p-4", href && "transition-shadow hover:shadow-md")}>
-      <div className="min-w-0">
-        <div className="text-[13px] font-medium text-muted">{label}</div>
-        <div className="mt-1 whitespace-nowrap text-[16px] leading-tight font-semibold tracking-tight text-ink tabular-nums @[210px]:text-[19px] @[270px]:text-[22px]">{value}</div>
-        {hint && <div className="mt-0.5 text-xs text-muted">{hint}</div>}
+    <Card className={cn("@container relative h-full overflow-hidden p-4", href && "transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-22px_rgb(56_72_224/0.45)]")}>
+      <span aria-hidden className={cn("pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full blur-2xl", toneGlow[t])} />
+      {icon && <div className={cn("relative grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br ring-1 [&>svg]:h-[22px] [&>svg]:w-[22px]", toneTile[t])}>{icon}</div>}
+      <div className={cn("relative min-w-0", icon && "mt-3")}>
+        <div className="whitespace-nowrap font-display text-[20px] font-bold leading-tight tracking-tight text-ink tabular-nums @[210px]:text-[23px] @[270px]:text-[26px]">{value}</div>
+        <div className="mt-0.5 text-[13px] font-medium text-muted">{label}</div>
+        {hint && <div className="mt-0.5 text-xs text-muted/90">{hint}</div>}
       </div>
-      {icon && <div className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-lg [&>svg]:h-5 [&>svg]:w-5", toneSoft[tone])}>{icon}</div>}
     </Card>
   );
-  return href ? <Link href={href}>{body}</Link> : body;
+  return href ? <Link href={href} className="block h-full">{body}</Link> : body;
 }
 
 // ── Badge ──
@@ -139,9 +151,9 @@ export function StatusBadge({ status, label }: { status: string; label?: string 
 export function Table({ className, children }: { className?: string; children: ReactNode }) {
   return <div className="overflow-x-auto"><table className={cn("w-full border-collapse text-left text-sm", className)}>{children}</table></div>;
 }
-export const THead = ({ children }: { children: ReactNode }) => <thead className="border-b border-line bg-canvas/60 text-xs font-medium uppercase tracking-wide text-muted">{children}</thead>;
+export const THead = ({ children }: { children: ReactNode }) => <thead className="border-b border-line bg-brand-50/50 text-[11.5px] font-semibold uppercase tracking-wide text-muted">{children}</thead>;
 export const TBody = ({ children }: { children: ReactNode }) => <tbody className="divide-y divide-line">{children}</tbody>;
-export const TR = ({ className, children }: { className?: string; children: ReactNode }) => <tr className={cn("hover:bg-canvas/50", className)}>{children}</tr>;
+export const TR = ({ className, children }: { className?: string; children: ReactNode }) => <tr className={cn("hover:bg-brand-50/40", className)}>{children}</tr>;
 export const TH = ({ className, children }: { className?: string; children?: ReactNode }) => <th className={cn("px-4 py-2.5 font-medium whitespace-nowrap", className)}>{children}</th>;
 export const TD = ({ className, children, colSpan }: { className?: string; children?: ReactNode; colSpan?: number }) => <td colSpan={colSpan} className={cn("px-4 py-3 align-middle", className)}>{children}</td>;
 

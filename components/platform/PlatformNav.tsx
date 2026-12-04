@@ -31,7 +31,7 @@ export function PlatformNav() {
         <Menu className="h-5 w-5" />
       </button>
       {open && <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setOpen(false)} aria-hidden />}
-      <aside className={cn("no-print fixed inset-y-0 left-0 z-50 flex w-60 flex-col overflow-hidden bg-noir-900 text-white transition-transform lg:static lg:translate-x-0", open ? "translate-x-0" : "-translate-x-full max-lg:pointer-events-none")}>
+      <aside className={cn("no-print fixed inset-y-0 left-0 z-50 flex w-60 flex-col overflow-hidden bg-gradient-to-b from-noir-900 to-noir-950 text-white transition-transform lg:static lg:translate-x-0", open ? "translate-x-0" : "-translate-x-full max-lg:pointer-events-none")}>
         <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/10 px-4">
           {/* Logo with the label under it, so the two can never collide in the 240px drawer */}
           <Link href="/platform" className="flex min-w-0 flex-col items-start gap-0.5">
@@ -45,8 +45,8 @@ export function PlatformNav() {
             const on = active === i.href;
             return (
               <Link key={i.href} href={i.href} aria-current={on ? "page" : undefined}
-                className={cn("mb-0.5 flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13.5px] font-medium", on ? "bg-brand-600 text-white" : "text-white/65 hover:bg-white/[0.07] hover:text-white")}>
-                <i.icon className={cn("h-[18px] w-[18px] shrink-0", on ? "text-brand-300" : "text-brand-300/70")} />
+                className={cn("mb-1 flex items-center gap-2.5 rounded-xl px-2 py-1.5 text-[13.5px] font-medium transition-colors", on ? "bg-gradient-to-r from-brand-500 to-brand-600 text-white shadow-[0_10px_24px_-12px_rgb(56_72_224/0.95)]" : "text-white/70 hover:bg-white/[0.07] hover:text-white")}>
+                <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-lg", on ? "bg-white/20" : "bg-white/[0.07]")}><i.icon className={cn("h-4 w-4", on ? "text-white" : "text-brand-200")} /></span>
                 {i.label}
               </Link>
             );

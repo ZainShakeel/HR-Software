@@ -37,7 +37,7 @@ export default async function PlatformLayout({ children }: { children: React.Rea
               </button>
             </form>
           </header>
-          <main className="flex-1 overflow-y-auto">
+          <main className="app-bg flex-1 overflow-y-auto">
             <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">{children}</div>
           </main>
         </div>
