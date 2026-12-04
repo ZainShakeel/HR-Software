@@ -4,7 +4,7 @@ import { Avatar, Badge, Field, Input, PageHeader, Section } from "@/components/u
 import { ActionButton, ActionForm } from "@/components/ui/client";
 import { PLATFORM_SECTIONS } from "@/lib/platform-access";
 import { removeMyPicture, uploadMyPicture } from "@/app/account-actions";
-import { changeOwnPassword } from "../actions";
+import { changeOwnName, changeOwnPassword } from "../actions";
 
 export const metadata = { title: "My account" };
 
@@ -15,7 +15,7 @@ export default async function PlatformAccountPage() {
     <div className="max-w-3xl">
       <PageHeader title="My account" description={s.email} />
       <div className="grid gap-6 md:grid-cols-2">
-        <Section title="Profile picture" description="Shown at the top of the console.">
+        <Section title="Profile" description="Your picture and name in the console.">
           <div className="mb-4 flex items-center gap-4">
             <Avatar name={s.name} src={picture} size={72} />
             <div>
@@ -27,6 +27,11 @@ export default async function PlatformAccountPage() {
             footer={picture ? <ActionButton action={removeMyPicture} variant="ghost" size="md" confirm="Remove your picture?">Remove</ActionButton> : undefined}>
             <Field label="Image" required hint="PNG, JPG or WebP, up to 5 MB"><Input type="file" name="file" accept="image/png,image/jpeg,image/webp" required /></Field>
           </ActionForm>
+          <div className="mt-6 border-t border-line pt-5">
+            <ActionForm action={changeOwnName} submitLabel="Save name" resetOnSuccess={false}>
+              <Field label="Your name" required hint="Shown in the greeting and at the top of the console"><Input name="name" defaultValue={s.name} required maxLength={120} /></Field>
+            </ActionForm>
+          </div>
           {!s.owner && <p className="mt-4 text-[13px] text-muted">Your access: {PLATFORM_SECTIONS.filter((x) => s.sections.includes(x.key)).map((x) => x.label).join(", ") || "Dashboard only"}.</p>}
         </Section>
         <Section title="Change your password">

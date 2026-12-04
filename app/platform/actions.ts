@@ -523,3 +523,16 @@ export async function setPlatformAccess(userId: string, _: ActionResult | null, 
     return "Access updated";
   });
 }
+
+/** The signed-in console user changes the name shown in the console. */
+export async function changeOwnName(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  return act(async () => {
+    const s = await requirePlatform();
+    const name = reqStr(fd, "name", "Name").slice(0, 120);
+    if (name.length < 2) throw new UserError("Please enter your name.");
+    await db.user.update({ where: { id: s.userId }, data: { name } });
+    await platformAudit(s, "UPDATE", "User", s.userId, `Console user renamed to ${name}`);
+    revalidatePath("/platform", "layout");
+    return "Name updated";
+  });
+}
