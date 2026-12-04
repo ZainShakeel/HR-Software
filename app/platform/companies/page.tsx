@@ -3,20 +3,20 @@ import { Building2, Plus, Download, Pencil, Trash2 } from "lucide-react";
 import type { CompanyStatus, Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requirePlatform } from "@/lib/session";
-import { dayOf, fmtDate } from "@/lib/dates";
-import { Button, buttonClass, EmptyState, Field, FilterBar, FormGrid, Input, LinkButton, PageHeader, Progress, Section, Select, StatusBadge, Table, TBody, TD, TH, THead, TR } from "@/components/ui";
-import { ActionForm, AutoSubmitSelect, Modal } from "@/components/ui/client";
+import { dayOf, fmtDate, timeAgo } from "@/lib/dates";
+import { Button, buttonClass, EmptyState, Field, FilterBar, FormGrid, Input, LinkButton, PageHeader, Progress, Section, Select, StatusBadge, Table, TBody, TD, TH, THead, Textarea, TR } from "@/components/ui";
+import { ActionButton, ActionForm, AutoSubmitSelect, Modal } from "@/components/ui/client";
 import { Pager } from "@/components/platform/Pager";
 import { COMPANY_STATUSES, HEADCOUNT_STATUSES, PAGE_SIZE, PLATFORM_TZ, pageOf } from "@/lib/platform";
 import { humanize } from "@/lib/format";
-import { createCompany, deleteCompany } from "../actions";
+import { approveCompanyRequest, createCompany, deleteCompany, rejectCompanyRequest } from "../actions";
 import { CountryCurrencyFields } from "@/components/auth/CountryCurrencyFields";
 import { WorkspaceAddressField } from "@/components/auth/WorkspaceAddressField";
 
 export const metadata = { title: "Companies" };
 
 export default async function CompaniesPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  await requirePlatform("companies");
+  const s0 = await requirePlatform("companies");
   const sp = await searchParams;
   const q = (sp.q ?? "").trim();
   const status = COMPANY_STATUSES.includes(sp.status as CompanyStatus) ? (sp.status as CompanyStatus) : undefined;
@@ -49,19 +49,21 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
     db.plan.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, code: true, name: true, isActive: true } }),
   ]);
   const filtered = Boolean(q || status || planId);
+  // Super admins see every pending request; an admin sees their own, with the outcome.
+  const requests = await db.companyRequest.findMany({ where: s0.owner ? { status: "PENDING" } : { requestedById: s0.userId }, orderBy: { createdAt: "desc" }, take: s0.owner ? 100 : 15 });
 
   return (
     <>
       <PageHeader title="Companies" description={`${total} workspace${total === 1 ? "" : "s"}${filtered ? " match your filters" : ""}`}
         actions={<>
           <a href="/platform/companies/export" download className={buttonClass("outline")}><Download className="h-4 w-4" />Export sign-ups (CSV)</a>
-          <Modal trigger={<Button><Plus className="h-4 w-4" />New company</Button>} title="New company" description="Creates the workspace with default policies and an owner account." size="lg">
-            <ActionForm action={createCompany} submitLabel="Create company">
+          <Modal trigger={<Button><Plus className="h-4 w-4" />{s0.owner ? "New company" : "Request new company"}</Button>} title={s0.owner ? "New company" : "Request a new company"} description={s0.owner ? "Creates the workspace with default policies and an owner account." : "A super admin reviews the request. On approval the workspace is created and the owner is e-mailed a temporary password."} size="lg">
+            <ActionForm action={createCompany} submitLabel={s0.owner ? "Create company" : "Send for approval"}>
               <Field label="Company name" required><Input name="name" required maxLength={120} /></Field>
               <FormGrid>
                 <Field label="Owner name" required><Input name="ownerName" required maxLength={120} /></Field>
                 <Field label="Owner e-mail" required hint="Also the sign-in e-mail"><Input name="ownerEmail" type="email" required /></Field>
-                <Field label="Temporary password" required hint="At least 8 characters; the owner must change it at first sign-in"><Input name="ownerPassword" type="text" minLength={8} required autoComplete="off" /></Field>
+                {s0.owner && <Field label="Temporary password" required hint="At least 8 characters; the owner must change it at first sign-in"><Input name="ownerPassword" type="text" minLength={8} required autoComplete="off" /></Field>}
                 <Field label="Phone"><Input name="phone" type="tel" /></Field>
                 <Field label="Plan">
                   <Select name="planCode" defaultValue={plans.find((p) => p.isActive)?.code ?? ""}>
@@ -69,9 +71,9 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
                     {plans.map((p) => <option key={p.id} value={p.code}>{p.name}{p.isActive ? "" : " (inactive)"}</option>)}
                   </Select>
                 </Field>
-                <Field label="Status">
+                {s0.owner && <Field label="Status">
                   <Select name="status" defaultValue="TRIAL"><option value="TRIAL">Trial</option><option value="ACTIVE">Active</option></Select>
-                </Field>
+                </Field>}
                 <Field label="Trial days" hint="Length of the free trial"><Input name="trialDays" type="number" min={0} max={365} defaultValue={14} /></Field>
                 <WorkspaceAddressField />
                 <CountryCurrencyFields />
@@ -80,6 +82,38 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
             </ActionForm>
           </Modal>
         </>} />
+
+      {requests.length > 0 && (
+        <Section className="mb-5" padded={false} title={s0.owner ? "Company requests waiting for your approval" : "Your company requests"} description={s0.owner ? "Sent by your admins. Approving creates the workspace and e-mails the owner a temporary password." : "A super admin approves or rejects each one."}>
+          <Table>
+            <THead><TR><TH>Company</TH><TH>Owner</TH><TH>Plan</TH><TH>{s0.owner ? "Requested by" : "Status"}</TH><TH>Sent</TH><TH /></TR></THead>
+            <TBody>
+              {requests.map((r) => {
+                const p = r.payload as { ownerName?: string; planCode?: string | null; country?: string | null; trialDays?: number };
+                return (
+                  <TR key={r.id}>
+                    <TD><div className="font-medium text-ink">{r.companyName}</div>{p.country && <div className="text-xs text-muted">{p.country}</div>}</TD>
+                    <TD><div>{p.ownerName}</div><div className="text-xs text-muted">{r.ownerEmail}</div></TD>
+                    <TD className="text-muted">{plans.find((x) => x.code === p.planCode)?.name ?? "Default"}{typeof p.trialDays === "number" && <div className="text-xs">{p.trialDays}-day trial</div>}</TD>
+                    <TD>{s0.owner ? r.requestedByName : <><StatusBadge status={r.status} />{r.decisionNote && <div className="mt-1 max-w-[220px] text-xs text-muted">{r.decisionNote}</div>}</>}</TD>
+                    <TD className="whitespace-nowrap text-muted">{timeAgo(r.createdAt)}</TD>
+                    <TD className="text-right">
+                      {s0.owner && (
+                        <span className="inline-flex items-center gap-1.5">
+                          <ActionButton action={approveCompanyRequest.bind(null, r.id)} variant="secondary" confirm={`Create the company "${r.companyName}" and e-mail ${r.ownerEmail} a temporary password?`}>Approve</ActionButton>
+                          <Modal trigger={<Button variant="outline" size="sm">Reject</Button>} title={`Reject "${r.companyName}"`} size="sm">
+                            <ActionForm action={rejectCompanyRequest.bind(null, r.id)} submitLabel="Reject request"><Field label="Reason" required hint="The admin who sent it will see this"><Textarea name="note" rows={3} required maxLength={300} /></Field></ActionForm>
+                          </Modal>
+                        </span>
+                      )}
+                    </TD>
+                  </TR>
+                );
+              })}
+            </TBody>
+          </Table>
+        </Section>
+      )}
 
       {sp.deleted && <div role="status" className="mb-4 rounded-lg border border-brand-200 bg-brand-50 px-4 py-2.5 text-sm text-brand-900">The company and all of its data were deleted.</div>}
 

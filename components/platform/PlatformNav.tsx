@@ -3,7 +3,7 @@ import { Logo } from "@/components/Logo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Building2, CreditCard, Layers, LayoutDashboard, Menu, Megaphone, MessageSquareQuote, MessagesSquare, ServerCog, UserPlus, X } from "lucide-react";
+import { Building2, CreditCard, Layers, LayoutDashboard, Menu, Megaphone, MessageSquareQuote, MessagesSquare, ServerCog, ShieldCheck, TrendingUp, UserPlus, X } from "lucide-react";
 import { cn } from "@/lib/format";
 
 const ITEMS = [
@@ -11,10 +11,12 @@ const ITEMS = [
   { href: "/platform/signups", label: "Sign-ups", icon: UserPlus, section: "signups" },
   { href: "/platform/leads", label: "Chat leads", icon: MessagesSquare, section: "leads" },
   { href: "/platform/companies", label: "Companies", icon: Building2, section: "companies" },
+  { href: "/platform/revenue", label: "Revenue", icon: TrendingUp, section: "revenue" },
   { href: "/platform/plans", label: "Plans", icon: Layers, section: "plans" },
   { href: "/platform/subscriptions", label: "Subscriptions", icon: CreditCard, section: "subscriptions" },
   { href: "/platform/offers", label: "Offers", icon: Megaphone, section: "offers" },
   { href: "/platform/reviews", label: "Reviews", icon: MessageSquareQuote, section: "reviews" },
+  { href: "/platform/team", label: "Team", icon: ShieldCheck, section: "team" },
   { href: "/platform/system", label: "System", icon: ServerCog, section: "system" },
 ];
 

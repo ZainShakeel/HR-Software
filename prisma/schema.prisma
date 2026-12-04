@@ -1491,3 +1491,24 @@ model ApiKey {
 
   @@index([companyId])
 }
+
+/// A company a limited console admin asked to add. It becomes a real company only when a super admin approves it.
+model CompanyRequest {
+  id              String    @id @default(cuid())
+  /// The form the admin filled in: name, ownerName, ownerEmail, phone, planCode, trialDays, slug, country, currency, city
+  payload         Json
+  companyName     String
+  ownerEmail      String
+  requestedById   String
+  requestedByName String
+  /// PENDING | APPROVED | REJECTED
+  status          String    @default("PENDING")
+  decidedByName   String?
+  decisionNote    String?
+  decidedAt       DateTime?
+  /// The company created on approval
+  companyId       String?
+  createdAt       DateTime  @default(now())
+
+  @@index([status])
+}

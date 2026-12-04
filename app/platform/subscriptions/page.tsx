@@ -14,7 +14,7 @@ import { cancelSubscription } from "../actions";
 export const metadata = { title: "Subscriptions" };
 
 export default async function SubscriptionsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  await requirePlatform("subscriptions");
+  await requirePlatform("owner");
   const sp = await searchParams;
   const { filters, where } = subscriptionFilters(sp);
   const page = pageOf(sp.page);

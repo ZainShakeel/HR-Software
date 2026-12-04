@@ -34,28 +34,77 @@ function refresh(companyId?: string) {
 
 // ───────────────────────────── Companies ─────────────────────────────
 
+/** The company form, without the password. */
+function companyFields(fd: FormData) {
+  const name = reqStr(fd, "name", "Company name");
+  const ownerName = reqStr(fd, "ownerName", "Owner name");
+  const ownerEmail = reqStr(fd, "ownerEmail", "Owner e-mail").toLowerCase();
+  if (!EMAIL_RE.test(ownerEmail)) throw new UserError("Enter a valid owner e-mail address.");
+  const trialDays = Math.round(numOf(fd, "trialDays", 14));
+  if (trialDays < 0 || trialDays > 365) throw new UserError("Trial days must be between 0 and 365.");
+  return { name, ownerName, ownerEmail, trialDays, planCode: str(fd, "planCode") || null, city: optStr(fd, "city"), phone: optStr(fd, "phone"), country: optStr(fd, "country"), currency: optStr(fd, "currency"), slug: optStr(fd, "slug") };
+}
+type CompanyFields = ReturnType<typeof companyFields>;
+
+async function provisionFromConsole(s: { userId: string; name: string }, f: CompanyFields, password: string, status: "TRIAL" | "ACTIVE", note: string) {
+  if (f.planCode && !(await db.plan.findUnique({ where: { code: f.planCode } }))) throw new UserError("The selected plan no longer exists.");
+  const { company, owner } = await provisionCompany({ name: f.name, ownerName: f.ownerName, ownerEmail: f.ownerEmail, ownerPassword: password, planCode: f.planCode ?? undefined, trialDays: f.trialDays, status, city: f.city, phone: f.phone, country: f.country, currency: f.currency, slug: f.slug });
+  // The password was chosen by the platform team, so the owner must replace it on first sign-in.
+  await db.user.update({ where: { id: owner.id }, data: { mustChangePassword: true } });
+  await sendMail({ to: owner.email, companyId: company.id, subject: "Your NexHR workspace is ready", text: `Hi ${owner.name},\n\nA NexHR workspace has been created for "${company.name}". Sign in at ${appUrl("/login")} with this e-mail address and the temporary password below, then choose your own password.\n\nTemporary password: ${password}\n` });
+  await platformAudit(s as Parameters<typeof platformAudit>[0], "CREATE", "Company", company.id, `Company ${company.name} created from the platform console (${status}, ${f.trialDays}-day trial)${note}`, company.id);
+  return company;
+}
+
+/** Super admins create the company at once. A limited admin's form becomes a request for a super admin to approve. */
 export async function createCompany(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   return act(async () => {
     const s = await requirePlatform("companies");
-    const name = reqStr(fd, "name", "Company name");
-    const ownerName = reqStr(fd, "ownerName", "Owner name");
-    const ownerEmail = reqStr(fd, "ownerEmail", "Owner e-mail").toLowerCase();
-    if (!EMAIL_RE.test(ownerEmail)) throw new UserError("Enter a valid owner e-mail address.");
+    const f = companyFields(fd);
+    if (!s.owner) {
+      if (await db.user.findUnique({ where: { email: f.ownerEmail } })) throw new UserError("An account with this owner e-mail already exists.");
+      if (await db.companyRequest.findFirst({ where: { status: "PENDING", ownerEmail: f.ownerEmail } })) throw new UserError("A request for this owner e-mail is already waiting for approval.");
+      const r = await db.companyRequest.create({ data: { payload: f as unknown as Prisma.InputJsonValue, companyName: f.name, ownerEmail: f.ownerEmail, requestedById: s.userId, requestedByName: s.name } });
+      await platformAudit(s, "CREATE", "CompanyRequest", r.id, `${s.name} asked to add company ${f.name}`);
+      // Tell every super admin.
+      const owners = await db.user.findMany({ where: { role: "SUPER_ADMIN", isActive: true, platformRole: { not: "ADMIN" } }, select: { email: true } });
+      for (const o of owners) await sendMail({ to: o.email, subject: `Company request: ${f.name}`, text: `${s.name} asked to add the company "${f.name}" (owner ${f.ownerName}, ${f.ownerEmail}).\n\nApprove or reject it: ${appUrl("/platform/companies")}` }).catch(() => {});
+      refresh();
+      return { message: "Sent to a super admin for approval", data: { requested: true } };
+    }
     const password = reqStr(fd, "ownerPassword", "Password");
     if (password.length < 8) throw new UserError("The password must be at least 8 characters.");
-    const trialDays = Math.round(numOf(fd, "trialDays", 14));
-    if (trialDays < 0 || trialDays > 365) throw new UserError("Trial days must be between 0 and 365.");
-    const status = str(fd, "status") === "ACTIVE" ? "ACTIVE" : "TRIAL";
-    const planCode = str(fd, "planCode") || undefined;
-    if (planCode && !(await db.plan.findUnique({ where: { code: planCode } }))) throw new UserError("The selected plan no longer exists.");
-
-    const { company, owner } = await provisionCompany({ name, ownerName, ownerEmail, ownerPassword: password, planCode, trialDays, status, city: optStr(fd, "city"), phone: optStr(fd, "phone"), country: optStr(fd, "country"), currency: optStr(fd, "currency"), slug: optStr(fd, "slug") });
-    // The password was chosen by the platform team, so the owner must replace it on first sign-in.
-    await db.user.update({ where: { id: owner.id }, data: { mustChangePassword: true } });
-    await sendMail({ to: owner.email, companyId: company.id, subject: "Your NexHR workspace is ready", text: `Hi ${owner.name},\n\nA NexHR workspace has been created for "${company.name}". Sign in at ${appUrl("/login")} with this e-mail address and the temporary password shared with you by our team. You will be asked to choose a new password.\n\nNexHR` });
-    await platformAudit(s, "CREATE", "Company", company.id, `Company ${company.name} created from the platform console (${status}, ${trialDays}-day trial)`, company.id);
+    const company = await provisionFromConsole(s, f, password, str(fd, "status") === "ACTIVE" ? "ACTIVE" : "TRIAL", "");
     refresh();
     return { message: `${company.name} created`, data: { id: company.id } };
+  });
+}
+
+/** Super admin approves an admin's request: the company is created with a temporary password e-mailed to its owner. */
+export async function approveCompanyRequest(id: string): Promise<ActionResult> {
+  return act(async () => {
+    const s = await requirePlatform("owner");
+    const r = await db.companyRequest.findUnique({ where: { id } });
+    if (!r || r.status !== "PENDING") throw new UserError("This request has already been decided.");
+    const f = r.payload as unknown as CompanyFields;
+    if (await db.user.findUnique({ where: { email: f.ownerEmail } })) throw new UserError("An account with this owner e-mail now exists. Reject the request or ask for another e-mail.");
+    const password = tempPassword();
+    const company = await provisionFromConsole(s, f, password, "TRIAL", `, requested by ${r.requestedByName}`);
+    await db.companyRequest.update({ where: { id }, data: { status: "APPROVED", decidedByName: s.name, decidedAt: new Date(), companyId: company.id } });
+    refresh();
+    return `${company.name} created. The owner was e-mailed a temporary password.`;
+  });
+}
+export async function rejectCompanyRequest(id: string, _: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  return act(async () => {
+    const s = await requirePlatform("owner");
+    const r = await db.companyRequest.findUnique({ where: { id } });
+    if (!r || r.status !== "PENDING") throw new UserError("This request has already been decided.");
+    const note = reqStr(fd, "note", "A reason").slice(0, 300);
+    await db.companyRequest.update({ where: { id }, data: { status: "REJECTED", decidedByName: s.name, decidedAt: new Date(), decisionNote: note } });
+    await platformAudit(s, "UPDATE", "CompanyRequest", id, `Rejected the request to add ${r.companyName}: ${note}`);
+    refresh();
+    return "Request rejected";
   });
 }
 
@@ -127,7 +176,7 @@ export async function extendTrial(companyId: string, _: ActionResult | null, fd:
 
 export async function recordPayment(companyId: string, _: ActionResult | null, fd: FormData): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform("subscriptions");
+    const s = await requirePlatform("owner");
     const company = await companyOrThrow(companyId);
     if (company.status === "CANCELLED") throw new UserError("This company is cancelled. Re-activate it before recording a payment.");
     const plan = await db.plan.findUnique({ where: { id: reqStr(fd, "planId", "Plan") } });
@@ -162,7 +211,7 @@ export async function recordPayment(companyId: string, _: ActionResult | null, f
 
 export async function cancelSubscription(subscriptionId: string): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform("subscriptions");
+    const s = await requirePlatform("owner");
     const sub = await db.subscription.findUnique({ where: { id: subscriptionId }, include: { plan: { select: { name: true } } } });
     if (!sub) throw new UserError("This subscription no longer exists.");
     if (sub.status !== "ACTIVE" && sub.status !== "PENDING") throw new UserError("Only an active or pending subscription can be cancelled.");

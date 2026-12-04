@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Building2, CircleCheck, Hourglass, Inbox, Layers, Megaphone, MessageSquareQuote, MessagesSquare, PauseCircle, TrendingUp, UserPlus, Users } from "lucide-react";
+import { Building2, CircleCheck, Hourglass, Inbox, Layers, Megaphone, MessageSquareQuote, MessagesSquare, PauseCircle, ShieldCheck, TrendingUp, UserPlus, Users } from "lucide-react";
 import { db } from "@/lib/db";
 import { requirePlatform } from "@/lib/session";
 import { dayOf, fmtDate, fmtDateTime, timeAgo } from "@/lib/dates";
@@ -17,7 +17,8 @@ const QUICK = [
   { href: "/platform/leads", section: "leads", label: "Chat leads", icon: MessagesSquare, tone: "from-emerald-100 to-emerald-50 text-emerald-600 ring-emerald-200/80" },
   { href: "/platform/plans", section: "plans", label: "Manage plans", icon: Layers, tone: "from-amber-100 to-orange-50 text-orange-600 ring-amber-200/80" },
   { href: "/platform/offers", section: "offers", label: "Offers", icon: Megaphone, tone: "from-sky-100 to-sky-50 text-sky-600 ring-sky-200/80" },
-  { href: "/platform/reviews", section: "reviews", label: "Reviews", icon: MessageSquareQuote, tone: "from-rose-100 to-rose-50 text-rose-600 ring-rose-200/80" },
+  { href: "/platform/revenue", section: "revenue", label: "Revenue", icon: TrendingUp, tone: "from-rose-100 to-rose-50 text-rose-600 ring-rose-200/80" },
+  { href: "/platform/team", section: "team", label: "Add admin", icon: ShieldCheck, tone: "from-slate-100 to-slate-50 text-slate-600 ring-slate-200/80" },
 ];
 
 export default async function PlatformDashboard({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -43,6 +44,7 @@ export default async function PlatformDashboard({ searchParams }: { searchParams
     db.auditLog.findMany({ where: { action: "PLAN_REQUEST" }, orderBy: { createdAt: "desc" }, take: 8, select: { id: true, summary: true, userName: true, createdAt: true, company: { select: { id: true, name: true } } } }),
   ]);
 
+  const pendingRequests = s.owner ? await db.companyRequest.count({ where: { status: "PENDING" } }) : 0;
   const count = (st: string) => byStatus.find((b) => b.status === st)?._count._all ?? 0;
   const total = byStatus.reduce((a, b) => a + b._count._all, 0);
   const currency = plans[0]?.currency ?? "PKR";
@@ -61,6 +63,7 @@ export default async function PlatformDashboard({ searchParams }: { searchParams
   return (
     <>
       <PageHeader title={`Welcome back, ${s.name.split(" ")[0]}`} description="Here is what is happening across your NexHR platform today." actions={s.sections.includes("companies") ? <LinkButton href="/platform/companies">Manage companies</LinkButton> : undefined} />
+      {pendingRequests > 0 && <Link href="/platform/companies" className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13.5px] font-medium text-amber-900 hover:bg-amber-100"><span>{pendingRequests} new company request{pendingRequests === 1 ? "" : "s"} from your admins {pendingRequests === 1 ? "is" : "are"} waiting for your approval.</span><span className="underline">Review</span></Link>}
       {sp.denied && <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13.5px] text-amber-900">That page is not part of your access. Ask a super admin if you need it.</div>}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -69,7 +72,7 @@ export default async function PlatformDashboard({ searchParams }: { searchParams
         <StatCard label="On trial" value={num(count("TRIAL"))} hint={`${trialsEnding.length} ending in 7 days`} icon={<Hourglass />} tone="amber" href="/platform/companies?status=TRIAL" />
         <StatCard label="Suspended" value={num(count("SUSPENDED"))} hint="Sign-in blocked" icon={<PauseCircle />} tone="red" href="/platform/companies?status=SUSPENDED" />
         <StatCard label="Employees" value={num(employees)} hint="Current staff across all tenants" icon={<Users />} tone="blue" />
-        <StatCard label="MRR" value={money(mrr, currency)} hint={`${runningSubs.length} running paid subscription${runningSubs.length === 1 ? "" : "s"}`} icon={<TrendingUp />} href="/platform/subscriptions?status=ACTIVE" />
+        {s.owner && <StatCard label="MRR" value={money(mrr, currency)} hint={`${runningSubs.length} running paid subscription${runningSubs.length === 1 ? "" : "s"}`} icon={<TrendingUp />} href="/platform/revenue" />}
         <StatCard label="Trials ending soon" value={num(trialsEnding.length)} hint="Within the next 7 days" icon={<Hourglass />} tone="amber" />
         <StatCard label="New sign-ups" value={num(signupsThisMonth)} hint="This month" icon={<UserPlus />} tone="purple" />
       </div>
@@ -78,9 +81,9 @@ export default async function PlatformDashboard({ searchParams }: { searchParams
         <Section title="Sign-ups per month" description="New workspaces, last 12 months">
           {signupDates.length === 0 ? <EmptyState title="No sign-ups in the last 12 months" /> : <SignupsChart data={signupSeries} />}
         </Section>
-        <Section title="Revenue per month" description="Recorded subscription payments by period start, last 12 months">
+        {s.owner && <Section title="Revenue per month" description="Recorded subscription payments by period start, last 12 months">
           {payments.length === 0 ? <EmptyState title="No payments recorded yet" description="Record a subscription payment from a company page." /> : <RevenueChart data={revenueSeries} currency={currency} />}
-        </Section>
+        </Section>}
       </div>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
@@ -145,7 +148,7 @@ export default async function PlatformDashboard({ searchParams }: { searchParams
       </div>
 
       <Section className="mt-6" title="Quick actions">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7">
           {QUICK.filter((q) => s.sections.includes(q.section)).map((q) => (
             <Link key={q.href} href={q.href} className="group flex flex-col items-center gap-2.5 rounded-2xl border border-line/70 bg-white px-3 py-4 text-center transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-22px_rgb(56_72_224/0.5)]">
               <span className={`grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br ring-1 ${q.tone}`}><q.icon className="h-[22px] w-[22px]" /></span>
