@@ -1430,7 +1430,7 @@ model Offer {
   name           String
   /// split | discount | minimal | deadline | spotlight
   template       String    @default("split")
-  /// section = after the third section of a page; middle = when the visitor is half way down the page
+  /// section = after the third section of a page; visit = by itself, a few seconds after the visitor arrives
   placement      String    @default("section")
   badge          String?
   title          String

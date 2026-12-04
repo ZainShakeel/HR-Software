@@ -87,6 +87,7 @@ export function OfferCard({ offer, onAction, preview }: { offer: PublicOffer; on
         <Headline offer={offer} tone="dark" className="mt-6 text-[24px] sm:text-[28px]" />
         {offer.text && <p className="mt-3 max-w-md text-[15px] leading-relaxed text-white/80">{offer.text}</p>}
         {offer.code && <div className="mt-5"><Code code={offer.code} tone="dark" /></div>}
+        {offer.endsAt && <p className="mt-4 flex items-center gap-2 text-[13.5px] font-medium text-white/85"><Clock className="h-4 w-4" aria-hidden />Offer ends {new Date(offer.endsAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</p>}
         <div className="mt-7 w-full"><Buttons {...p} tone="dark" center /></div>
       </div>
     </div>

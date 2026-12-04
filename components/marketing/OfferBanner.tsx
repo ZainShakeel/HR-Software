@@ -2,7 +2,7 @@
 /**
  * Offer pop-ups on the public site. Content, layout and timing come from Platform -> Offers (GET /api/offer):
  *   placement "section": opens when the visitor reaches the 3rd section of a page;
- *   placement "middle":  opens by itself when the visitor is half way down the page.
+ *   placement "visit":   opens by itself in the middle of the screen a few seconds after the visitor arrives.
  * Each offer is shown once per visit (again after it is edited). Two offers never show together or back to back.
  * Closes with the X, the Escape key, a click outside, or "Maybe later".
  */
@@ -17,6 +17,8 @@ const KEY = "nexhr_offer_seen";
 const QUIET = ["/register", "/contact", "/terms", "/privacy"];
 /** Which section (1-based) triggers the "section" offer when its top reaches the middle of the screen. */
 const TRIGGER_SECTION = 3;
+/** How long after arriving the "visit" offer opens. */
+const VISIT_DELAY_MS = 3500;
 /** Quiet time after one pop-up closes before another may open. */
 const GAP_MS = 8000;
 
@@ -46,7 +48,22 @@ export function OfferBanner() {
     setTimeout(() => { setCurrent(null); showing.current = false; }, 200);
   }, []);
 
-  // Decide on every scroll whether one of the offers is due.
+  // The "visit" offer: opens by itself shortly after the page is opened (once per visit).
+  useEffect(() => {
+    if (quiet) return;
+    const offer = offers.find((o) => o.placement === "visit");
+    if (!offer) return;
+    const t = setTimeout(() => {
+      const seen = seenList();
+      if (showing.current || seen.includes("1") || seen.includes(tag(offer)) || document.body.style.overflow === "hidden") return;
+      showing.current = true;
+      try { sessionStorage.setItem(KEY, [...seen, tag(offer)].join(",")); } catch { /* private mode */ }
+      setCurrent(offer);
+    }, VISIT_DELAY_MS);
+    return () => clearTimeout(t);
+  }, [quiet, pathname, offers]);
+
+  // The "section" offer: decide on every scroll whether it is due.
   useEffect(() => {
     if (quiet || offers.length === 0) return;
     const check = () => {
@@ -57,10 +74,7 @@ export function OfferBanner() {
       const sections = document.querySelectorAll("main section");
       const third = sections[Math.min(TRIGGER_SECTION, sections.length) - 1] as HTMLElement | undefined;
       const atSection = third ? third.getBoundingClientRect().top <= window.innerHeight * 0.5 : window.scrollY > window.innerHeight * 2;
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      const atMiddle = scrollable > 0 && window.scrollY / scrollable >= 0.5;
-      // The section offer comes first when both are due.
-      const due = [...offers].sort((a) => (a.placement === "section" ? -1 : 1)).find((o) => !seen.includes(tag(o)) && (o.placement === "middle" ? atMiddle : atSection));
+      const due = offers.find((o) => o.placement === "section" && !seen.includes(tag(o)) && atSection);
       if (!due) return;
       showing.current = true;
       try { sessionStorage.setItem(KEY, [...seen, tag(due)].join(",")); } catch { /* private mode */ }

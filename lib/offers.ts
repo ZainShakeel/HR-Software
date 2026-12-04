@@ -16,12 +16,12 @@ export interface PublicOffer {
 }
 
 /** When the pop-up appears. One offer can be live in each slot. */
-export type OfferPlacement = "section" | "middle";
+export type OfferPlacement = "section" | "visit";
 export const OFFER_PLACEMENTS: { key: OfferPlacement; label: string; description: string }[] = [
   { key: "section", label: "After the third section", description: "Opens when the visitor reaches the third section of a page." },
-  { key: "middle", label: "Middle of the page", description: "Opens by itself when the visitor is half way down the page." },
+  { key: "visit", label: "When the site opens", description: "Opens by itself in the middle of the screen a few seconds after a visitor arrives." },
 ];
-export const placementOf = (key: string): OfferPlacement => (key === "middle" ? "middle" : "section");
+export const placementOf = (key: string): OfferPlacement => (key === "visit" || key === "middle" ? "visit" : "section");
 
 export type OfferTemplate = "split" | "discount" | "minimal" | "deadline" | "spotlight";
 type Starter = Omit<PublicOffer, "id" | "version" | "template" | "placement" | "endsAt"> & { name: string };

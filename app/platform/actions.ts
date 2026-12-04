@@ -456,8 +456,8 @@ export async function addOfferFromTemplate(template: string): Promise<ActionResu
     const { bullets, ...rest } = t.starter;
     // A deadline offer needs a date to count down to: start with two weeks from now.
     const endsAt = t.key === "deadline" ? new Date(Date.now() + 14 * 86_400_000) : null;
-    // A discount is the classic "appears by itself" pop-up, so it starts in the middle-of-page slot.
-    await db.offer.create({ data: { ...rest, template: t.key, placement: t.key === "discount" ? "middle" : "section", endsAt, bullets: bullets as unknown as Prisma.InputJsonValue } });
+    // A discount is the classic "appears by itself" pop-up, so it starts in the when-the-site-opens slot.
+    await db.offer.create({ data: { ...rest, template: t.key, placement: t.key === "discount" ? "visit" : "section", endsAt, bullets: bullets as unknown as Prisma.InputJsonValue } });
     await platformAudit(s, "CREATE", "Offer", null, `Added website offer from the "${t.label}" layout`);
     revalidatePath("/platform/offers");
     return "Added as a draft. Edit it, then activate it.";

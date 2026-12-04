@@ -72,7 +72,7 @@ export default async function OffersPage() {
 
   return (
     <>
-      <PageHeader title="Offers" description="Pop-ups on the website. There are two places: after the third section of a page, and the middle of the page. One offer can be live in each." />
+      <PageHeader title="Offers" description="Pop-ups on the website. There are two moments: when the site opens, and after the third section of a page. One offer can be live in each." />
 
       {rows.length === 0 ? (
         <div className="mb-6 rounded-xl border border-line bg-white px-4 py-3 text-[13.5px] leading-relaxed text-muted">No offers created yet, so the website shows the built-in welcome offer after the third section (previewed below). Add an offer and activate it to replace it.</div>
