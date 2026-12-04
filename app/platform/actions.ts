@@ -1,5 +1,7 @@
 "use server";
 import bcrypt from "bcryptjs";
+import type { Prisma } from "@prisma/client";
+import { placementOf, safeHref, templateOf, textToBullets } from "@/lib/offers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -402,5 +404,87 @@ export async function deleteChatLead(id: string): Promise<ActionResult> {
     await platformAudit(s, "DELETE", "ChatLead", id, `Deleted chat lead ${lead.name}`);
     revalidatePath("/platform/leads");
     return "Lead deleted";
+  });
+}
+
+// ── Website offer pop-ups ──
+function offerFields(fd: FormData) {
+  const template = templateOf(str(fd, "template")).key;
+  const ends = str(fd, "endsOn");
+  if (ends && !/^\d{4}-\d{2}-\d{2}$/.test(ends)) throw new UserError("Please pick a valid end date.");
+  const secondaryLabel = optStr(fd, "secondaryLabel");
+  const primaryHref = str(fd, "primaryHref") || "/register", secondaryHref = optStr(fd, "secondaryHref");
+  for (const [label, href] of [["Main button link", primaryHref], ["Second button link", secondaryHref]] as const) {
+    if (href && safeHref(href, "") === "") throw new UserError(`${label} must be a page on this site (like /pricing) or a full https:// address.`);
+  }
+  if (secondaryLabel && !secondaryHref) throw new UserError("Add a link for the second button, or clear its label.");
+  return {
+    name: reqStr(fd, "name", "Name").slice(0, 80), template, placement: placementOf(str(fd, "placement")),
+    badge: optStr(fd, "badge")?.slice(0, 40) ?? null, title: reqStr(fd, "title", "Headline").slice(0, 120), highlight: optStr(fd, "highlight")?.slice(0, 120) ?? null,
+    text: optStr(fd, "text")?.slice(0, 300) ?? null, bigText: optStr(fd, "bigText")?.slice(0, 8) ?? null, bigLabel: optStr(fd, "bigLabel")?.slice(0, 40) ?? null,
+    code: optStr(fd, "code")?.slice(0, 24) ?? null,
+    // The offer runs through the end of the chosen day (UTC).
+    endsAt: ends ? new Date(`${ends}T23:59:59.000Z`) : null,
+    bullets: textToBullets(str(fd, "bullets")) as unknown as Prisma.InputJsonValue,
+    primaryLabel: (str(fd, "primaryLabel") || "Start free trial").slice(0, 40), primaryHref,
+    secondaryLabel: secondaryLabel?.slice(0, 40) ?? null, secondaryHref: secondaryLabel ? secondaryHref : null,
+  };
+}
+export async function saveOffer(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  return act(async () => {
+    const s = await requirePlatform();
+    const id = str(fd, "id");
+    const data = offerFields(fd);
+    if (id) {
+      const before = await db.offer.findUnique({ where: { id }, select: { isActive: true } });
+      await db.$transaction([
+        // Moving a live offer to the other slot takes that slot over.
+        ...(before?.isActive ? [db.offer.updateMany({ where: { isActive: true, placement: data.placement, id: { not: id } }, data: { isActive: false } })] : []),
+        db.offer.update({ where: { id }, data }),
+      ]);
+    } else await db.offer.create({ data });
+    await platformAudit(s, id ? "UPDATE" : "CREATE", "Offer", id || null, `${id ? "Updated" : "Created"} website offer "${data.name}"`);
+    revalidatePath("/platform/offers");
+    return id ? "Offer saved" : "Offer created as a draft";
+  });
+}
+/** Starts a new draft from a layout's starter content. */
+export async function addOfferFromTemplate(template: string): Promise<ActionResult> {
+  return act(async () => {
+    const s = await requirePlatform();
+    const t = templateOf(template);
+    const { bullets, ...rest } = t.starter;
+    // A deadline offer needs a date to count down to: start with two weeks from now.
+    const endsAt = t.key === "deadline" ? new Date(Date.now() + 14 * 86_400_000) : null;
+    // A discount is the classic "appears by itself" pop-up, so it starts in the middle-of-page slot.
+    await db.offer.create({ data: { ...rest, template: t.key, placement: t.key === "discount" ? "middle" : "section", endsAt, bullets: bullets as unknown as Prisma.InputJsonValue } });
+    await platformAudit(s, "CREATE", "Offer", null, `Added website offer from the "${t.label}" layout`);
+    revalidatePath("/platform/offers");
+    return "Added as a draft. Edit it, then activate it.";
+  });
+}
+/** Activating an offer switches off the other offer in the same slot: the website shows one offer per placement. */
+export async function setOfferActive(id: string, active: boolean): Promise<ActionResult> {
+  return act(async () => {
+    const s = await requirePlatform();
+    const offer = await db.offer.findUnique({ where: { id } });
+    if (!offer) throw new UserError("This offer no longer exists.");
+    if (active && offer.endsAt && offer.endsAt <= new Date()) throw new UserError("This offer's end date has passed. Change the date first.");
+    await db.$transaction([
+      ...(active ? [db.offer.updateMany({ where: { isActive: true, placement: offer.placement, id: { not: id } }, data: { isActive: false } })] : []),
+      db.offer.update({ where: { id }, data: { isActive: active } }),
+    ]);
+    await platformAudit(s, "UPDATE", "Offer", id, `${active ? "Activated" : "Switched off"} website offer "${offer.name}"`);
+    revalidatePath("/platform/offers");
+    return active ? "This offer is now live on the website" : "Offer switched off";
+  });
+}
+export async function deleteOffer(id: string): Promise<ActionResult> {
+  return act(async () => {
+    const s = await requirePlatform();
+    const offer = await db.offer.delete({ where: { id } });
+    await platformAudit(s, "DELETE", "Offer", id, `Deleted website offer "${offer.name}"`);
+    revalidatePath("/platform/offers");
+    return "Offer deleted";
   });
 }

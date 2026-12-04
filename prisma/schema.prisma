@@ -1421,3 +1421,36 @@ model ChatLead {
 
   @@index([createdAt])
 }
+
+/// Offer pop-up shown on the public website (after the third section of a page). Managed in the platform console.
+/// `template` picks the layout and `placement` the moment it appears; at most one offer is active per placement.
+model Offer {
+  id             String    @id @default(cuid())
+  /// Internal name, only seen in the console
+  name           String
+  /// split | discount | minimal | deadline | spotlight
+  template       String    @default("split")
+  /// section = after the third section of a page; middle = when the visitor is half way down the page
+  placement      String    @default("section")
+  badge          String?
+  title          String
+  /// Second, coloured part of the headline
+  highlight      String?
+  text           String?
+  /// Large figure, e.g. "14" or "30%"
+  bigText        String?
+  bigLabel       String?
+  /// Coupon code shown on the discount layout
+  code           String?
+  /// When the offer ends (countdown on the deadline layout; an expired offer is no longer shown)
+  endsAt         DateTime?
+  /// [{ title: string, text: string }]
+  bullets        Json      @default("[]")
+  primaryLabel   String    @default("Start free trial")
+  primaryHref    String    @default("/register")
+  secondaryLabel String?
+  secondaryHref  String?
+  isActive       Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}

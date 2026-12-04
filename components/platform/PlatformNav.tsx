@@ -3,7 +3,7 @@ import { Logo } from "@/components/Logo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Building2, CreditCard, Layers, LayoutDashboard, Menu, MessageSquareQuote, MessagesSquare, ServerCog, UserPlus, X } from "lucide-react";
+import { Building2, CreditCard, Layers, LayoutDashboard, Menu, Megaphone, MessageSquareQuote, MessagesSquare, ServerCog, UserPlus, X } from "lucide-react";
 import { cn } from "@/lib/format";
 
 const ITEMS = [
@@ -13,6 +13,7 @@ const ITEMS = [
   { href: "/platform/companies", label: "Companies", icon: Building2 },
   { href: "/platform/plans", label: "Plans", icon: Layers },
   { href: "/platform/subscriptions", label: "Subscriptions", icon: CreditCard },
+  { href: "/platform/offers", label: "Offers", icon: Megaphone },
   { href: "/platform/reviews", label: "Reviews", icon: MessageSquareQuote },
   { href: "/platform/system", label: "System", icon: ServerCog },
 ];
