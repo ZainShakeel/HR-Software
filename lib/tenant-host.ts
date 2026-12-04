@@ -5,6 +5,11 @@
  */
 export const ROOT_DOMAIN = (process.env.ROOT_DOMAIN || "").toLowerCase().replace(/^https?:\/\//, "").replace(/\/$/, "");
 export const SUBDOMAINS_ENABLED = ROOT_DOMAIN !== "";
+/**
+ * The domain workspace addresses are shown with (acme.nexhr.co). It equals ROOT_DOMAIN once subdomains are on;
+ * before that it is the domain the product is moving to, so companies can already reserve their address.
+ */
+export const WORKSPACE_DOMAIN = ROOT_DOMAIN || (process.env.WORKSPACE_DOMAIN || "nexhr.co").toLowerCase();
 
 /** Names a company may not take because they are (or may become) part of the main site. */
 export const RESERVED_SLUGS = new Set(["www", "app", "api", "admin", "platform", "console", "mail", "email", "smtp", "ftp", "cdn", "static", "assets", "status", "help", "support", "docs", "blog", "careers", "login", "register", "signup", "dashboard", "billing", "nexhr", "demo", "test", "staging", "dev"]);
