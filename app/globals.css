@@ -80,3 +80,43 @@ button .ai-orb::before {
     radial-gradient(38% 30% at 0% 0%, rgb(139 92 246 / 0.07), transparent 70%),
     var(--color-canvas);
 }
+
+/* ── Panel motion ──
+   Content rises in when a page opens, cards in a grid follow one another, numbers count up (CountUp),
+   bars fill, and the sidebar slides in once. All of it is switched off for people who ask for reduced motion
+   (see the prefers-reduced-motion rule near the top of this file). */
+@keyframes ui-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes ui-slide { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes ui-pop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.08); } }
+@keyframes ui-grow { from { transform: scaleX(0); } }
+@keyframes ui-glow { 50% { opacity: 0.55; transform: scale(1.15); } }
+
+/* The page's own blocks, top to bottom */
+.app-bg > div > * { animation: ui-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.app-bg > div > *:nth-child(2) { animation-delay: 60ms; }
+.app-bg > div > *:nth-child(3) { animation-delay: 120ms; }
+.app-bg > div > *:nth-child(4) { animation-delay: 180ms; }
+.app-bg > div > *:nth-child(n + 5) { animation-delay: 240ms; }
+/* Cards that sit side by side come in one after another */
+.app-bg .grid > .ui-card, .app-bg .grid > a > .ui-card { animation: ui-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.app-bg .grid > :nth-child(2) > .ui-card, .app-bg .grid > .ui-card:nth-child(2) { animation-delay: 70ms; }
+.app-bg .grid > :nth-child(3) > .ui-card, .app-bg .grid > .ui-card:nth-child(3) { animation-delay: 140ms; }
+.app-bg .grid > :nth-child(4) > .ui-card, .app-bg .grid > .ui-card:nth-child(4) { animation-delay: 210ms; }
+.app-bg .grid > :nth-child(5) > .ui-card, .app-bg .grid > .ui-card:nth-child(5) { animation-delay: 280ms; }
+.app-bg .grid > :nth-child(n + 6) > .ui-card, .app-bg .grid > .ui-card:nth-child(n + 6) { animation-delay: 350ms; }
+.ui-card { transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease; }
+.ui-pop { animation: ui-pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.15s backwards; }
+.ui-glow { animation: ui-glow 6s ease-in-out infinite; }
+.ui-grow { transform-origin: left center; animation: ui-grow 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s backwards; }
+/* Table rows fade in */
+.app-bg tbody tr { animation: ui-rise 0.4s ease backwards; }
+.app-bg tbody tr:nth-child(2) { animation-delay: 30ms; } .app-bg tbody tr:nth-child(3) { animation-delay: 60ms; } .app-bg tbody tr:nth-child(4) { animation-delay: 90ms; }
+.app-bg tbody tr:nth-child(5) { animation-delay: 120ms; } .app-bg tbody tr:nth-child(n + 6) { animation-delay: 150ms; }
+/* Sidebar links slide in when the panel first loads */
+aside nav a { animation: ui-slide 0.4s ease backwards; }
+aside nav a:nth-child(2) { animation-delay: 30ms; } aside nav a:nth-child(3) { animation-delay: 60ms; } aside nav a:nth-child(4) { animation-delay: 90ms; }
+aside nav a:nth-child(5) { animation-delay: 120ms; } aside nav a:nth-child(n + 6) { animation-delay: 150ms; }
+aside nav a svg { transition: transform 0.2s ease; }
+aside nav a:hover svg { transform: scale(1.15); }
+/* Buttons give a little under the finger */
+.app-bg button:active, .app-bg a[class*="rounded-lg"]:active { transform: scale(0.97); }

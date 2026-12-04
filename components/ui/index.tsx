@@ -5,6 +5,7 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { cn, initials } from "@/lib/format";
+import { CountUp } from "./CountUp";
 
 // ── Button ──
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "outline";
@@ -80,7 +81,7 @@ export function PageHeader({ title, description, actions, back }: { title: React
   );
 }
 export function Card({ className, children, ...p }: ComponentProps<"div">) {
-  return <div {...p} className={cn("min-w-0 rounded-2xl border border-line/70 bg-white shadow-card", className)}>{children}</div>;
+  return <div {...p} className={cn("ui-card min-w-0 rounded-2xl border border-line/70 bg-white shadow-card", className)}>{children}</div>;
 }
 /** Card with a title row. `padded={false}` lets a table go edge to edge. */
 export function Section({ title, description, actions, padded = true, className, children }: { title?: ReactNode; description?: ReactNode; actions?: ReactNode; padded?: boolean; className?: string; children: ReactNode }) {
@@ -113,10 +114,10 @@ export function StatCard({ label, value, hint, icon, tone, href }: { label: stri
   const t = tone ?? AUTO_TONES[[...label].reduce((n, c) => n + c.charCodeAt(0), 0) % AUTO_TONES.length]!;
   const body = (
     <Card className={cn("@container relative h-full overflow-hidden p-4", href && "transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-22px_rgb(56_72_224/0.45)]")}>
-      <span aria-hidden className={cn("pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full blur-2xl", toneGlow[t])} />
-      {icon && <div className={cn("relative grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br ring-1 [&>svg]:h-[22px] [&>svg]:w-[22px]", toneTile[t])}>{icon}</div>}
+      <span aria-hidden className={cn("ui-glow pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full blur-2xl", toneGlow[t])} />
+      {icon && <div className={cn("ui-pop relative grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br ring-1 [&>svg]:h-[22px] [&>svg]:w-[22px]", toneTile[t])}>{icon}</div>}
       <div className={cn("relative min-w-0", icon && "mt-3")}>
-        <div className="whitespace-nowrap font-display text-[20px] font-bold leading-tight tracking-tight text-ink tabular-nums @[210px]:text-[23px] @[270px]:text-[26px]">{value}</div>
+        <div className="whitespace-nowrap font-display text-[20px] font-bold leading-tight tracking-tight text-ink tabular-nums @[210px]:text-[23px] @[270px]:text-[26px]">{typeof value === "number" ? <CountUp text={String(value)} /> : typeof value === "string" ? <CountUp text={value} /> : value}</div>
         <div className="mt-0.5 text-[13px] font-medium text-muted">{label}</div>
         {hint && <div className="mt-0.5 text-xs text-muted/90">{hint}</div>}
       </div>
@@ -229,7 +230,7 @@ export function DL({ items, cols = 2 }: { items: { label: string; value: ReactNo
 /** Simple progress bar (0-100). */
 export function Progress({ value, tone = "brand" }: { value: number; tone?: "brand" | "amber" | "red" }) {
   const c = tone === "brand" ? "bg-brand-500" : tone === "amber" ? "bg-amber-500" : "bg-red-500";
-  return <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100"><div className={cn("h-full rounded-full", c)} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} /></div>;
+  return <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100"><div className={cn("ui-grow h-full rounded-full", c)} style={{ width: `${Math.max(0, Math.min(100, value))}%` }} /></div>;
 }
 /** GET filter bar: wrap inputs/selects (with name=) — submitting updates the URL query. */
 export function FilterBar({ children, action }: { children: ReactNode; action?: string }) {
