@@ -12,15 +12,16 @@ import { monthlyEquivalent } from "@/lib/platform/billing";
 export const metadata = { title: "Dashboard" };
 
 const QUICK = [
-  { href: "/platform/companies", label: "Add company", icon: Building2, tone: "from-brand-100 to-brand-50 text-brand-600 ring-brand-200/80" },
-  { href: "/platform/signups", label: "Sign-ups", icon: UserPlus, tone: "from-violet-100 to-violet-50 text-violet-600 ring-violet-200/80" },
-  { href: "/platform/leads", label: "Chat leads", icon: MessagesSquare, tone: "from-emerald-100 to-emerald-50 text-emerald-600 ring-emerald-200/80" },
-  { href: "/platform/plans", label: "Manage plans", icon: Layers, tone: "from-amber-100 to-orange-50 text-orange-600 ring-amber-200/80" },
-  { href: "/platform/offers", label: "Offers", icon: Megaphone, tone: "from-sky-100 to-sky-50 text-sky-600 ring-sky-200/80" },
-  { href: "/platform/reviews", label: "Reviews", icon: MessageSquareQuote, tone: "from-rose-100 to-rose-50 text-rose-600 ring-rose-200/80" },
+  { href: "/platform/companies", section: "companies", label: "Add company", icon: Building2, tone: "from-brand-100 to-brand-50 text-brand-600 ring-brand-200/80" },
+  { href: "/platform/signups", section: "signups", label: "Sign-ups", icon: UserPlus, tone: "from-violet-100 to-violet-50 text-violet-600 ring-violet-200/80" },
+  { href: "/platform/leads", section: "leads", label: "Chat leads", icon: MessagesSquare, tone: "from-emerald-100 to-emerald-50 text-emerald-600 ring-emerald-200/80" },
+  { href: "/platform/plans", section: "plans", label: "Manage plans", icon: Layers, tone: "from-amber-100 to-orange-50 text-orange-600 ring-amber-200/80" },
+  { href: "/platform/offers", section: "offers", label: "Offers", icon: Megaphone, tone: "from-sky-100 to-sky-50 text-sky-600 ring-sky-200/80" },
+  { href: "/platform/reviews", section: "reviews", label: "Reviews", icon: MessageSquareQuote, tone: "from-rose-100 to-rose-50 text-rose-600 ring-rose-200/80" },
 ];
 
-export default async function PlatformDashboard() {
+export default async function PlatformDashboard({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const sp = await searchParams;
   const s = await requirePlatform();
   const now = new Date();
   const months = lastMonths(12);
@@ -59,7 +60,8 @@ export default async function PlatformDashboard() {
 
   return (
     <>
-      <PageHeader title={`Welcome back, ${s.name.split(" ")[0]}`} description="Here is what is happening across your NexHR platform today." actions={<LinkButton href="/platform/companies">Manage companies</LinkButton>} />
+      <PageHeader title={`Welcome back, ${s.name.split(" ")[0]}`} description="Here is what is happening across your NexHR platform today." actions={s.sections.includes("companies") ? <LinkButton href="/platform/companies">Manage companies</LinkButton> : undefined} />
+      {sp.denied && <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13.5px] text-amber-900">That page is not part of your access. Ask a super admin if you need it.</div>}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard label="Companies" value={num(total)} hint={`${count("CANCELLED")} cancelled`} icon={<Building2 />} href="/platform/companies" />
@@ -144,7 +146,7 @@ export default async function PlatformDashboard() {
 
       <Section className="mt-6" title="Quick actions">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-          {QUICK.map((q) => (
+          {QUICK.filter((q) => s.sections.includes(q.section)).map((q) => (
             <Link key={q.href} href={q.href} className="group flex flex-col items-center gap-2.5 rounded-2xl border border-line/70 bg-white px-3 py-4 text-center transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-[0_16px_34px_-22px_rgb(56_72_224/0.5)]">
               <span className={`grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br ring-1 ${q.tone}`}><q.icon className="h-[22px] w-[22px]" /></span>
               <span className="text-[13px] font-semibold text-ink">{q.label}</span>

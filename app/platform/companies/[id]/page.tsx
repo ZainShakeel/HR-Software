@@ -17,7 +17,7 @@ import { SUBDOMAINS_ENABLED, tenantHost, tenantUrl } from "@/lib/tenant-host";
 export const metadata = { title: "Company" };
 
 export default async function CompanyPage({ params }: { params: Promise<{ id: string }> }) {
-  await requirePlatform();
+  await requirePlatform("companies");
   const { id } = await params;
   const company = await db.company.findUnique({ where: { id }, include: { plan: true } });
   if (!company) notFound();

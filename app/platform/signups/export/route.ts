@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { getPlatformSession } from "@/lib/session";
+import { canPlatform } from "@/lib/platform-access";
 import { dayOf, today, ymd } from "@/lib/dates";
 import { csvResponse, toCsv } from "@/lib/format";
 import { HEADCOUNT_STATUSES, PLATFORM_TZ } from "@/lib/platform";
@@ -8,7 +9,7 @@ import { signupFilters } from "@/lib/platform/signups";
 /** CSV of every company with its sign-up details (super admins only). Opens in Excel / Google Sheets. */
 export async function GET(req: Request) {
   const s = await getPlatformSession();
-  if (!s) return new Response("Not authorised", { status: 401 });
+  if (!s || !canPlatform(s, "signups")) return new Response("Not authorised", { status: 401 });
   const { where } = signupFilters(Object.fromEntries(new URL(req.url).searchParams));
   const rows = await db.company.findMany({
     where, orderBy: { createdAt: "desc" }, take: 20_000,

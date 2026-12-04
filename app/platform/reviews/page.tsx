@@ -34,7 +34,7 @@ function ReviewForm({ t }: { t?: T }) {
 }
 
 export default async function ReviewsPage() {
-  await requirePlatform();
+  await requirePlatform("reviews");
   const rows = await db.testimonial.findMany({ orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }] });
   const published = rows.filter((r) => r.isPublished);
   return (

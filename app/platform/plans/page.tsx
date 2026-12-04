@@ -32,7 +32,7 @@ function PlanForm({ plan, nextSort }: { plan?: Plan; nextSort: number }) {
 }
 
 export default async function PlansPage() {
-  await requirePlatform();
+  await requirePlatform("plans");
   const plans = await db.plan.findMany({ orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }], include: { _count: { select: { companies: true, subscriptions: true } } } });
   const nextSort = plans.reduce((a, p) => Math.max(a, p.sortOrder), 0) + 1;
 

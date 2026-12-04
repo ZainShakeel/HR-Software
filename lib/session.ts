@@ -6,6 +6,7 @@ import type { Role } from "@prisma/client";
 import { db } from "./db";
 import { subdomainOf, SUBDOMAINS_ENABLED, tenantUrl } from "./tenant-host";
 import { applyDisplayCurrency } from "./display-currency";
+import { canPlatform, cleanSections, PLATFORM_SECTIONS, type PlatformGate } from "./platform-access";
 
 const COOKIE = "nexhr_session";
 const MAX_AGE = 60 * 60 * 24 * 7;
@@ -58,7 +59,7 @@ export interface Session {
   mustChangePassword: boolean;
   company: { id: string; name: string; slug: string; timezone: string; currency: string; status: string; logoUrl: string | null };
 }
-export interface PlatformSession { userId: string; name: string; email: string; role: "SUPER_ADMIN" }
+export interface PlatformSession { userId: string; name: string; email: string; role: "SUPER_ADMIN"; /** Full access (see lib/platform-access) */ owner: boolean; /** Sections a limited admin may open */ sections: string[] }
 
 const loadUser = cache(async () => {
   const token = (await cookies()).get(COOKIE)?.value;
@@ -103,11 +104,17 @@ export async function requireSession(): Promise<Session> {
 export async function getPlatformSession(): Promise<PlatformSession | null> {
   const u = await loadUser();
   if (!u || u.role !== "SUPER_ADMIN") return null;
-  return { userId: u.id, name: u.name, email: u.email, role: "SUPER_ADMIN" };
+  const owner = u.platformRole !== "ADMIN";
+  return { userId: u.id, name: u.name, email: u.email, role: "SUPER_ADMIN", owner, sections: owner ? PLATFORM_SECTIONS.map((x) => x.key) : cleanSections(u.platformSections) };
 }
-export async function requirePlatform(): Promise<PlatformSession> {
+/**
+ * Use at the top of every console page and action. Pass the section the page belongs to (or "owner"):
+ * a limited admin without it is sent back to the console dashboard.
+ */
+export async function requirePlatform(gate?: PlatformGate): Promise<PlatformSession> {
   const s = await getPlatformSession();
   if (!s) redirect("/login");
+  if (gate && !canPlatform(s, gate)) redirect("/platform?denied=1");
   await applyDisplayCurrency();
   return s;
 }

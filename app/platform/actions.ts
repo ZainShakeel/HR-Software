@@ -1,6 +1,7 @@
 "use server";
 import bcrypt from "bcryptjs";
 import type { Prisma } from "@prisma/client";
+import { cleanSections } from "@/lib/platform-access";
 import { PLACEMENT_ALIASES, placementOf, safeHref, templateOf, textToBullets } from "@/lib/offers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -35,7 +36,7 @@ function refresh(companyId?: string) {
 
 export async function createCompany(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("companies");
     const name = reqStr(fd, "name", "Company name");
     const ownerName = reqStr(fd, "ownerName", "Owner name");
     const ownerEmail = reqStr(fd, "ownerEmail", "Owner e-mail").toLowerCase();
@@ -60,7 +61,7 @@ export async function createCompany(_: ActionResult | null, fd: FormData): Promi
 
 export async function changePlan(companyId: string, _: ActionResult | null, fd: FormData): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("companies");
     const company = await companyOrThrow(companyId);
     const plan = await db.plan.findUnique({ where: { id: reqStr(fd, "planId", "Plan") } });
     if (!plan) throw new UserError("The selected plan no longer exists.");
@@ -75,7 +76,7 @@ export async function changePlan(companyId: string, _: ActionResult | null, fd: 
 
 export async function setCompanyStatus(companyId: string, target: "ACTIVE" | "SUSPENDED" | "CANCELLED"): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("companies");
     if (!["ACTIVE", "SUSPENDED", "CANCELLED"].includes(target)) throw new UserError("Unknown status.");
     const company = await companyOrThrow(companyId);
     let next: "ACTIVE" | "TRIAL" | "SUSPENDED" | "CANCELLED" = target;
@@ -105,7 +106,7 @@ export async function setCompanyStatus(companyId: string, target: "ACTIVE" | "SU
 
 export async function extendTrial(companyId: string, _: ActionResult | null, fd: FormData): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("companies");
     const company = await companyOrThrow(companyId);
     if (company.status !== "TRIAL") throw new UserError("Only a company on trial can have its trial extended. Re-activate it first if it is suspended.");
     const days = Math.round(numOf(fd, "days", 0));
@@ -126,7 +127,7 @@ export async function extendTrial(companyId: string, _: ActionResult | null, fd:
 
 export async function recordPayment(companyId: string, _: ActionResult | null, fd: FormData): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("subscriptions");
     const company = await companyOrThrow(companyId);
     if (company.status === "CANCELLED") throw new UserError("This company is cancelled. Re-activate it before recording a payment.");
     const plan = await db.plan.findUnique({ where: { id: reqStr(fd, "planId", "Plan") } });
@@ -161,7 +162,7 @@ export async function recordPayment(companyId: string, _: ActionResult | null, f
 
 export async function cancelSubscription(subscriptionId: string): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("subscriptions");
     const sub = await db.subscription.findUnique({ where: { id: subscriptionId }, include: { plan: { select: { name: true } } } });
     if (!sub) throw new UserError("This subscription no longer exists.");
     if (sub.status !== "ACTIVE" && sub.status !== "PENDING") throw new UserError("Only an active or pending subscription can be cancelled.");
@@ -175,7 +176,7 @@ export async function cancelSubscription(subscriptionId: string): Promise<Action
 /** Sets a temporary password for the company owner. The password is returned once in `data.password` and never stored in clear. */
 export async function resetOwnerPassword(companyId: string): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("companies");
     const company = await companyOrThrow(companyId);
     const owner = await ownerOf(companyId);
     if (!owner) throw new UserError("This company has no owner account.");
@@ -189,7 +190,7 @@ export async function resetOwnerPassword(companyId: string): Promise<ActionResul
 
 export async function deleteCompany(companyId: string, _: ActionResult | null, fd: FormData): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("owner");
     const company = await companyOrThrow(companyId);
     if (str(fd, "confirm") !== company.name) throw new UserError("The name you typed does not match. Type the company name exactly to confirm.");
     // Rows that reference tenant lookups with a restricting foreign key go first; everything else cascades from the company.
@@ -210,7 +211,7 @@ export async function deleteCompany(companyId: string, _: ActionResult | null, f
 
 export async function savePlan(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("plans");
     const id = str(fd, "id");
     const code = reqStr(fd, "code", "Code").replace(/[^A-Za-z0-9_-]/g, "");
     if (!code) throw new UserError("The code may contain letters, digits, dashes and underscores only.");
@@ -240,7 +241,7 @@ export async function savePlan(_: ActionResult | null, fd: FormData): Promise<Ac
 
 export async function deletePlan(id: string): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("plans");
     const plan = await db.plan.findUnique({ where: { id }, include: { _count: { select: { companies: true, subscriptions: true } } } });
     if (!plan) throw new UserError("This plan no longer exists.");
     if (plan._count.companies > 0) throw new UserError(`${plan._count.companies} compan${plan._count.companies === 1 ? "y is" : "ies are"} on this plan. Move them to another plan first, or mark the plan inactive.`);
@@ -258,23 +259,26 @@ export async function deletePlan(id: string): Promise<ActionResult> {
 
 export async function addSuperAdmin(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("owner");
     const name = reqStr(fd, "name", "Name");
     const email = reqStr(fd, "email", "E-mail").toLowerCase();
     if (!EMAIL_RE.test(email)) throw new UserError("Enter a valid e-mail address.");
     const password = reqStr(fd, "password", "Password");
     if (password.length < 8) throw new UserError("The password must be at least 8 characters.");
     if (await db.user.findUnique({ where: { email } })) throw new UserError("An account with this e-mail already exists.");
-    const user = await db.user.create({ data: { name, email, passwordHash: await bcrypt.hash(password, 10), role: "SUPER_ADMIN", companyId: null } });
-    await platformAudit(s, "CREATE", "User", user.id, `Super admin ${email} added`);
+    const limited = str(fd, "access") === "ADMIN";
+    const sections = limited ? cleanSections(fd.getAll("sections").map(String)) : [];
+    if (limited && sections.length === 0) throw new UserError("Tick at least one section this admin may open.");
+    const user = await db.user.create({ data: { name, email, passwordHash: await bcrypt.hash(password, 10), role: "SUPER_ADMIN", companyId: null, platformRole: limited ? "ADMIN" : "OWNER", platformSections: sections } });
+    await platformAudit(s, "CREATE", "User", user.id, limited ? `Admin ${email} added (${sections.join(", ")})` : `Super admin ${email} added`);
     refresh();
-    return "Super admin added";
+    return limited ? "Admin added" : "Super admin added";
   });
 }
 
 export async function setSuperAdminActive(userId: string, active: boolean): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("owner");
     if (userId === s.userId) throw new UserError("You cannot deactivate your own account.");
     const user = await db.user.findFirst({ where: { id: userId, role: "SUPER_ADMIN" } });
     if (!user) throw new UserError("This super admin no longer exists.");
@@ -302,7 +306,7 @@ export async function changeOwnPassword(_: ActionResult | null, fd: FormData): P
 /** Runs one automation job now for every active / trial company. */
 export async function runAutomationJob(jobId: string): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("system");
     const job = JOBS.find((j) => j.id === jobId);
     if (!job) throw new UserError("Unknown automation job.");
     const r = await runJob(job, "MANUAL");
@@ -316,7 +320,7 @@ export async function runAutomationJob(jobId: string): Promise<ActionResult> {
 /** Changes a company's workspace address (its subdomain). The old address stops working immediately. */
 export async function changeCompanySlug(companyId: string, _: ActionResult | null, fd: FormData): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("companies");
     const company = await db.company.findUnique({ where: { id: companyId }, select: { name: true, slug: true } });
     if (!company) throw new UserError("Company not found.");
     const slug = await claimSlug(reqStr(fd, "slug", "Workspace address"), companyId);
@@ -331,7 +335,7 @@ export async function changeCompanySlug(companyId: string, _: ActionResult | nul
 /** Edits a company's basic details from the console: name, workspace address, plan and contact details. */
 export async function updateCompany(companyId: string, _: ActionResult | null, fd: FormData): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("companies");
     const company = await db.company.findUnique({ where: { id: companyId } });
     if (!company) throw new UserError("Company not found.");
     const name = reqStr(fd, "name", "Company name");
@@ -355,7 +359,7 @@ export async function updateCompany(companyId: string, _: ActionResult | null, f
 
 export async function saveTestimonial(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("reviews");
     const id = str(fd, "id");
     const name = reqStr(fd, "name", "Customer name"), quote = reqStr(fd, "quote", "Review");
     if (quote.length > 600) throw new UserError("Please keep the review under 600 characters.");
@@ -370,7 +374,7 @@ export async function saveTestimonial(_: ActionResult | null, fd: FormData): Pro
 }
 export async function setTestimonialPublished(id: string, published: boolean): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("reviews");
     const t = await db.testimonial.update({ where: { id }, data: { isPublished: published } });
     await platformAudit(s, "UPDATE", "Testimonial", id, `${published ? "Published" : "Unpublished"} review by ${t.name}`);
     revalidatePath("/", "layout");
@@ -379,7 +383,7 @@ export async function setTestimonialPublished(id: string, published: boolean): P
 }
 export async function deleteTestimonial(id: string): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("reviews");
     const t = await db.testimonial.delete({ where: { id } });
     await platformAudit(s, "DELETE", "Testimonial", id, `Deleted review by ${t.name}`);
     revalidatePath("/", "layout");
@@ -390,7 +394,7 @@ export async function deleteTestimonial(id: string): Promise<ActionResult> {
 // ── Chat leads (website AI assistant) ──
 export async function setChatLeadStatus(id: string, status: "NEW" | "CONTACTED" | "CLOSED"): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("leads");
     const lead = await db.chatLead.update({ where: { id }, data: { status } });
     await platformAudit(s, "UPDATE", "ChatLead", id, `Marked chat lead ${lead.name} as ${status.toLowerCase()}`);
     revalidatePath("/platform/leads");
@@ -399,7 +403,7 @@ export async function setChatLeadStatus(id: string, status: "NEW" | "CONTACTED" 
 }
 export async function deleteChatLead(id: string): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("leads");
     const lead = await db.chatLead.delete({ where: { id } });
     await platformAudit(s, "DELETE", "ChatLead", id, `Deleted chat lead ${lead.name}`);
     revalidatePath("/platform/leads");
@@ -433,7 +437,7 @@ function offerFields(fd: FormData) {
 }
 export async function saveOffer(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("offers");
     const id = str(fd, "id");
     const data = offerFields(fd);
     if (data.showOnPlans && !/^\s*\d{1,2}(\.\d+)?\s*%/.test(data.bigText ?? "")) throw new UserError('To show the discount on the plans, the big figure must be a percentage such as "40%".');
@@ -453,7 +457,7 @@ export async function saveOffer(_: ActionResult | null, fd: FormData): Promise<A
 /** Starts a new draft from a layout's starter content. */
 export async function addOfferFromTemplate(template: string): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("offers");
     const t = templateOf(template);
     const { bullets, ...rest } = t.starter;
     // A deadline offer needs a date to count down to: start with two weeks from now.
@@ -467,7 +471,7 @@ export async function addOfferFromTemplate(template: string): Promise<ActionResu
 /** Activating an offer switches off the other offer in the same slot: the website shows one offer per placement. */
 export async function setOfferActive(id: string, active: boolean): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("offers");
     const offer = await db.offer.findUnique({ where: { id } });
     if (!offer) throw new UserError("This offer no longer exists.");
     if (active && offer.endsAt && offer.endsAt <= new Date()) throw new UserError("This offer's end date has passed. Change the date first.");
@@ -482,7 +486,7 @@ export async function setOfferActive(id: string, active: boolean): Promise<Actio
 }
 export async function deleteOffer(id: string): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("offers");
     const offer = await db.offer.delete({ where: { id } });
     await platformAudit(s, "DELETE", "Offer", id, `Deleted website offer "${offer.name}"`);
     revalidatePath("/platform/offers"); revalidatePath("/", "layout");
@@ -493,12 +497,29 @@ export async function deleteOffer(id: string): Promise<ActionResult> {
 /** Swaps which live offer is the 1st pop-up and which is the 2nd. */
 export async function swapOfferOrder(): Promise<ActionResult> {
   return act(async () => {
-    const s = await requirePlatform();
+    const s = await requirePlatform("offers");
     const live = await db.offer.findMany({ where: { isActive: true }, select: { id: true, placement: true } });
     if (live.length === 0) throw new UserError("Activate an offer first.");
     await db.$transaction(live.map((o) => db.offer.update({ where: { id: o.id }, data: { placement: placementOf(o.placement) === "section" ? "second" : "section" } })));
     await platformAudit(s, "UPDATE", "Offer", null, "Swapped the 1st and 2nd website pop-ups");
     revalidatePath("/platform/offers"); revalidatePath("/", "layout");
     return "Order swapped";
+  });
+}
+
+/** Owner only: change whether a console user is an owner or a limited admin, and which sections an admin may open. */
+export async function setPlatformAccess(userId: string, _: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  return act(async () => {
+    const s = await requirePlatform("owner");
+    if (userId === s.userId) throw new UserError("You cannot change your own access.");
+    const user = await db.user.findFirst({ where: { id: userId, role: "SUPER_ADMIN" } });
+    if (!user) throw new UserError("This account no longer exists.");
+    const limited = str(fd, "access") === "ADMIN";
+    const sections = limited ? cleanSections(fd.getAll("sections").map(String)) : [];
+    if (limited && sections.length === 0) throw new UserError("Tick at least one section this admin may open.");
+    await db.user.update({ where: { id: user.id }, data: { platformRole: limited ? "ADMIN" : "OWNER", platformSections: sections } });
+    await platformAudit(s, "UPDATE", "User", user.id, limited ? `Access of ${user.email} set to admin (${sections.join(", ")})` : `Access of ${user.email} set to super admin`);
+    refresh();
+    return "Access updated";
   });
 }

@@ -15,7 +15,7 @@ export const metadata = { title: "Chat leads" };
 interface Turn { role: string; content: string }
 
 export default async function ChatLeadsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  await requirePlatform();
+  await requirePlatform("leads");
   const sp = await searchParams;
   const q = (sp.q ?? "").trim();
   const status = ["NEW", "CONTACTED", "CLOSED"].includes(sp.status ?? "") ? sp.status! : "";

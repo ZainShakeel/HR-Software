@@ -16,7 +16,7 @@ import { WorkspaceAddressField } from "@/components/auth/WorkspaceAddressField";
 export const metadata = { title: "Companies" };
 
 export default async function CompaniesPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  await requirePlatform();
+  await requirePlatform("companies");
   const sp = await searchParams;
   const q = (sp.q ?? "").trim();
   const status = COMPANY_STATUSES.includes(sp.status as CompanyStatus) ? (sp.status as CompanyStatus) : undefined;

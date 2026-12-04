@@ -40,6 +40,11 @@ export async function createEmployeeAction(_: ActionResult | null, fd: FormData)
     const s = await assertAdmin();
     const input = await readNewEmployee(fd, s.companyId, s.company.timezone);
     const { employee, tempPassword } = await createEmployee(s.companyId, input, s.name);
+    // Optional photo from the form. A problem with the image must not undo the new employee.
+    try {
+      const photoId = await saveUpload(s, fd.get("photo"), { isPublic: false, ownerEmployeeId: employee.id, accept: /^image\/(png|jpe?g|webp)$/ });
+      if (photoId) await db.employee.update({ where: { id: employee.id }, data: { avatarFileId: photoId } });
+    } catch { /* the photo can be added from the profile */ }
     const name = fullName(employee);
     await audit(s, "CREATE", "Employee", employee.id, `Added employee ${name} (${employee.code})`);
     refresh();

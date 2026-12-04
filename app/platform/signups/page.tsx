@@ -13,7 +13,7 @@ import { tenantHost } from "@/lib/tenant-host";
 export const metadata = { title: "Sign-ups" };
 
 export default async function SignupsPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  await requirePlatform();
+  await requirePlatform("signups");
   const sp = await searchParams;
   const { where, q, status, from, to } = signupFilters(sp);
   const page = pageOf(sp.page);

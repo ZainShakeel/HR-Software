@@ -58,6 +58,7 @@ export function NewEmployeeForm({ action, options, today, currency, probationMon
     <form onSubmit={(e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); start(async () => setState(await action(null, fd))); }}>
       <Card className="space-y-8 p-5 sm:p-6">
         <FormSection title="Personal" description="Identity and contact details.">
+          <Field label="Profile photo" hint="Optional. PNG, JPG or WebP, up to 5 MB. It can also be added later from the profile." className="max-w-md"><Input type="file" name="photo" accept="image/png,image/jpeg,image/webp" /></Field>
           <IdentityFields />
           <ContactFields />
         </FormSection>

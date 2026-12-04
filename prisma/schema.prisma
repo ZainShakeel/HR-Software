@@ -208,8 +208,22 @@ model User {
   employee           Employee?
   notifications      Notification[]
   auditLogs          AuditLog[]
+  /// Platform console only (role SUPER_ADMIN): OWNER sees everything; ADMIN sees only the sections in platformSections
+  platformRole       String    @default("OWNER")
+  platformSections   String[]  @default([])
+  avatar             UserAvatar?
 
   @@index([companyId])
+}
+
+/// Profile picture of a sign-in account (console users, and company owners who have no employee record).
+/// Kept in its own table so the image is never loaded with the user on every request.
+model UserAvatar {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mimeType  String
+  data      Bytes
+  updatedAt DateTime @updatedAt
 }
 
 // ───────────────────────────── Organisation ─────────────────────────────

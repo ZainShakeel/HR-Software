@@ -7,23 +7,25 @@ import { Building2, CreditCard, Layers, LayoutDashboard, Menu, Megaphone, Messag
 import { cn } from "@/lib/format";
 
 const ITEMS = [
-  { href: "/platform", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/platform/signups", label: "Sign-ups", icon: UserPlus },
-  { href: "/platform/leads", label: "Chat leads", icon: MessagesSquare },
-  { href: "/platform/companies", label: "Companies", icon: Building2 },
-  { href: "/platform/plans", label: "Plans", icon: Layers },
-  { href: "/platform/subscriptions", label: "Subscriptions", icon: CreditCard },
-  { href: "/platform/offers", label: "Offers", icon: Megaphone },
-  { href: "/platform/reviews", label: "Reviews", icon: MessageSquareQuote },
-  { href: "/platform/system", label: "System", icon: ServerCog },
+  { href: "/platform", label: "Dashboard", icon: LayoutDashboard, section: null },
+  { href: "/platform/signups", label: "Sign-ups", icon: UserPlus, section: "signups" },
+  { href: "/platform/leads", label: "Chat leads", icon: MessagesSquare, section: "leads" },
+  { href: "/platform/companies", label: "Companies", icon: Building2, section: "companies" },
+  { href: "/platform/plans", label: "Plans", icon: Layers, section: "plans" },
+  { href: "/platform/subscriptions", label: "Subscriptions", icon: CreditCard, section: "subscriptions" },
+  { href: "/platform/offers", label: "Offers", icon: Megaphone, section: "offers" },
+  { href: "/platform/reviews", label: "Reviews", icon: MessageSquareQuote, section: "reviews" },
+  { href: "/platform/system", label: "System", icon: ServerCog, section: "system" },
 ];
 
 /** Dark-green sidebar of the platform console (drawer on small screens). */
-export function PlatformNav() {
+/** `sections` are the section keys this user may open (the dashboard is always shown). */
+export function PlatformNav({ sections, owner }: { sections: string[]; owner: boolean }) {
+  const items = ITEMS.filter((i) => i.section === null || sections.includes(i.section));
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [pathname]);
-  const active = ITEMS.map((i) => i.href).filter((h) => pathname === h || pathname.startsWith(h + "/")).sort((a, b) => b.length - a.length)[0];
+  const active = items.map((i) => i.href).filter((h) => pathname === h || pathname.startsWith(h + "/")).sort((a, b) => b.length - a.length)[0];
   return (
     <>
       <button type="button" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}
@@ -36,12 +38,12 @@ export function PlatformNav() {
           {/* Logo with the label under it, so the two can never collide in the 240px drawer */}
           <Link href="/platform" className="flex min-w-0 flex-col items-start gap-0.5">
             <Logo size={19} onDark />
-            <span className="pl-0.5 text-[9.5px] font-semibold uppercase leading-none tracking-[0.2em] text-white/50">Admin console</span>
+            <span className="pl-0.5 text-[9.5px] font-semibold uppercase leading-none tracking-[0.2em] text-white/50">{owner ? "Super admin console" : "Admin console"}</span>
           </Link>
           <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="rounded-md p-1 text-white/60 hover:bg-white/10 lg:hidden"><X className="h-4 w-4" /></button>
         </div>
         <nav aria-label="Platform" className="flex-1 overflow-y-auto px-2.5 py-4">
-          {ITEMS.map((i) => {
+          {items.map((i) => {
             const on = active === i.href;
             return (
               <Link key={i.href} href={i.href} aria-current={on ? "page" : undefined}
@@ -53,7 +55,7 @@ export function PlatformNav() {
           })}
         </nav>
         <div className="border-t border-white/10 px-4 py-3 text-[11px] leading-snug text-white/45">
-          Super-admin area. Actions here affect customer workspaces and are audited.
+          {owner ? "Super-admin area." : "Admin area."} Actions here affect customer workspaces and are audited.
         </div>
       </aside>
     </>

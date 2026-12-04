@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { getPlatformSession } from "@/lib/session";
+import { canPlatform } from "@/lib/platform-access";
 import { dayOf, today, ymd } from "@/lib/dates";
 import { csvResponse, toCsv } from "@/lib/format";
 import { PLATFORM_TZ } from "@/lib/platform";
@@ -8,7 +9,7 @@ import { subscriptionFilters } from "@/lib/platform/subscriptions";
 /** CSV of all subscriptions matching the current filters (super admins only). */
 export async function GET(req: Request) {
   const s = await getPlatformSession();
-  if (!s) return new Response("Not authorised", { status: 401 });
+  if (!s || !canPlatform(s, "subscriptions")) return new Response("Not authorised", { status: 401 });
   const sp = Object.fromEntries(new URL(req.url).searchParams) as Record<string, string | undefined>;
   const { where } = subscriptionFilters(sp);
   const rows = await db.subscription.findMany({

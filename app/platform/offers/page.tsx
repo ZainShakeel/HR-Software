@@ -75,7 +75,7 @@ function Thumb({ offer }: { offer: PublicOffer }) {
 }
 
 export default async function OffersPage() {
-  await requirePlatform();
+  await requirePlatform("offers");
   const rows = await db.offer.findMany({ orderBy: [{ isActive: "desc" }, { updatedAt: "desc" }] });
   const now = new Date();
   const liveIn = (slot: string) => rows.find((r) => r.isActive && placementOf(r.placement) === slot && (!r.endsAt || r.endsAt > now));

@@ -11,6 +11,7 @@ import { UserMenu } from "@/components/shell/UserMenu";
 import { CurrencySwitch } from "@/components/shell/CurrencySwitch";
 import { savedDisplayCurrency } from "@/lib/display-currency";
 import { Toaster } from "@/components/ui/client";
+import { userAvatarUrl } from "@/lib/avatar";
 import { InstallApp } from "@/components/pwa/Pwa";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -43,7 +44,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <Bell className="h-[18px] w-[18px]" />
               {unread > 0 && <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-red-500 px-1 text-[10px] font-semibold text-white">{unread > 99 ? "99+" : unread}</span>}
             </Link>
-            <UserMenu name={s.name} roleLabel={s.role === "HR_ADMIN" ? "HR Admin" : humanize(s.role)} avatarUrl={fileUrl(me?.avatarFileId)} profileHref={s.employeeId ? "/me" : null} />
+            <UserMenu name={s.name} roleLabel={s.role === "HR_ADMIN" ? "HR Admin" : humanize(s.role)} avatarUrl={fileUrl(me?.avatarFileId) ?? (s.employeeId ? null : await userAvatarUrl(s.userId))} profileHref={s.employeeId ? "/me" : null} />
           </header>
           <main className="app-bg flex-1 overflow-y-auto">
             <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">{children}</div>
