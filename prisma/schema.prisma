@@ -1428,9 +1428,9 @@ model Offer {
   id             String    @id @default(cuid())
   /// Internal name, only seen in the console
   name           String
-  /// split | discount | minimal | deadline | spotlight
+  /// Layout key, see OFFER_TEMPLATES in lib/offers.ts (split, discount, minimal, deadline, spotlight, festive, ribbon, ...)
   template       String    @default("split")
-  /// section = after the third section of a page; visit = by itself, a few seconds after the visitor arrives
+  /// section = 1st pop-up (third section of a page); second = 2nd pop-up (sixth section)
   placement      String    @default("section")
   badge          String?
   title          String

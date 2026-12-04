@@ -1,24 +1,20 @@
 "use client";
 /**
  * Offer pop-ups on the public site. Content, layout and timing come from Platform -> Offers (GET /api/offer):
- *   placement "section": opens when the visitor reaches the 3rd section of a page;
- *   placement "visit":   opens by itself in the middle of the screen a few seconds after the visitor arrives.
+ *   placement "section" (1st pop-up): opens when the visitor reaches the 3rd section of a page;
+ *   placement "second"  (2nd pop-up): opens when the visitor reaches the 6th section.
  * Each offer is shown once per visit (again after it is edited). Two offers never show together or back to back.
  * Closes with the X, the Escape key, a click outside, or "Maybe later".
  */
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
-import type { PublicOffer } from "@/lib/offers";
+import { PLACEMENT_SECTION, type PublicOffer } from "@/lib/offers";
 import { OfferCard } from "./OfferCard";
 
 const KEY = "nexhr_offer_seen";
 /** Pages where a pop-up would only get in the way. */
 const QUIET = ["/register", "/contact", "/terms", "/privacy"];
-/** Which section (1-based) triggers the "section" offer when its top reaches the middle of the screen. */
-const TRIGGER_SECTION = 3;
-/** How long after arriving the "visit" offer opens. */
-const VISIT_DELAY_MS = 3500;
 /** Quiet time after one pop-up closes before another may open. */
 const GAP_MS = 8000;
 
@@ -48,22 +44,7 @@ export function OfferBanner() {
     setTimeout(() => { setCurrent(null); showing.current = false; }, 200);
   }, []);
 
-  // The "visit" offer: opens by itself shortly after the page is opened (once per visit).
-  useEffect(() => {
-    if (quiet) return;
-    const offer = offers.find((o) => o.placement === "visit");
-    if (!offer) return;
-    const t = setTimeout(() => {
-      const seen = seenList();
-      if (showing.current || seen.includes("1") || seen.includes(tag(offer)) || document.body.style.overflow === "hidden") return;
-      showing.current = true;
-      try { sessionStorage.setItem(KEY, [...seen, tag(offer)].join(",")); } catch { /* private mode */ }
-      setCurrent(offer);
-    }, VISIT_DELAY_MS);
-    return () => clearTimeout(t);
-  }, [quiet, pathname, offers]);
-
-  // The "section" offer: decide on every scroll whether it is due.
+  // Decide on every scroll whether a pop-up is due: the 1st at the third section, the 2nd at the sixth.
   useEffect(() => {
     if (quiet || offers.length === 0) return;
     const check = () => {
@@ -72,9 +53,13 @@ export function OfferBanner() {
       const seen = seenList();
       if (seen.includes("1")) return;
       const sections = document.querySelectorAll("main section");
-      const third = sections[Math.min(TRIGGER_SECTION, sections.length) - 1] as HTMLElement | undefined;
-      const atSection = third ? third.getBoundingClientRect().top <= window.innerHeight * 0.5 : window.scrollY > window.innerHeight * 2;
-      const due = offers.find((o) => o.placement === "section" && !seen.includes(tag(o)) && atSection);
+      // On a page with fewer sections the pop-up uses the last one it has.
+      const reached = (n: number) => {
+        const target = sections[Math.min(n, sections.length) - 1] as HTMLElement | undefined;
+        return target ? target.getBoundingClientRect().top <= window.innerHeight * 0.5 : window.scrollY > window.innerHeight * 2;
+      };
+      // The 1st pop-up goes first when both are due.
+      const due = [...offers].sort((x, y) => PLACEMENT_SECTION[x.placement] - PLACEMENT_SECTION[y.placement]).find((o) => !seen.includes(tag(o)) && reached(PLACEMENT_SECTION[o.placement]));
       if (!due) return;
       showing.current = true;
       try { sessionStorage.setItem(KEY, [...seen, tag(due)].join(",")); } catch { /* private mode */ }

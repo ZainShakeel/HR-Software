@@ -1,7 +1,7 @@
 "use server";
 import bcrypt from "bcryptjs";
 import type { Prisma } from "@prisma/client";
-import { placementOf, safeHref, templateOf, textToBullets } from "@/lib/offers";
+import { PLACEMENT_ALIASES, placementOf, safeHref, templateOf, textToBullets } from "@/lib/offers";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -439,7 +439,7 @@ export async function saveOffer(_: ActionResult | null, fd: FormData): Promise<A
       const before = await db.offer.findUnique({ where: { id }, select: { isActive: true } });
       await db.$transaction([
         // Moving a live offer to the other slot takes that slot over.
-        ...(before?.isActive ? [db.offer.updateMany({ where: { isActive: true, placement: data.placement, id: { not: id } }, data: { isActive: false } })] : []),
+        ...(before?.isActive ? [db.offer.updateMany({ where: { isActive: true, placement: { in: PLACEMENT_ALIASES[data.placement] }, id: { not: id } }, data: { isActive: false } })] : []),
         db.offer.update({ where: { id }, data }),
       ]);
     } else await db.offer.create({ data });
@@ -455,9 +455,8 @@ export async function addOfferFromTemplate(template: string): Promise<ActionResu
     const t = templateOf(template);
     const { bullets, ...rest } = t.starter;
     // A deadline offer needs a date to count down to: start with two weeks from now.
-    const endsAt = t.key === "deadline" ? new Date(Date.now() + 14 * 86_400_000) : null;
-    // A discount is the classic "appears by itself" pop-up, so it starts in the when-the-site-opens slot.
-    await db.offer.create({ data: { ...rest, template: t.key, placement: t.key === "discount" ? "visit" : "section", endsAt, bullets: bullets as unknown as Prisma.InputJsonValue } });
+    const endsAt = t.key === "deadline" || t.key === "glow" ? new Date(Date.now() + 14 * 86_400_000) : null;
+    await db.offer.create({ data: { ...rest, template: t.key, placement: "section", endsAt, bullets: bullets as unknown as Prisma.InputJsonValue } });
     await platformAudit(s, "CREATE", "Offer", null, `Added website offer from the "${t.label}" layout`);
     revalidatePath("/platform/offers");
     return "Added as a draft. Edit it, then activate it.";
@@ -471,7 +470,7 @@ export async function setOfferActive(id: string, active: boolean): Promise<Actio
     if (!offer) throw new UserError("This offer no longer exists.");
     if (active && offer.endsAt && offer.endsAt <= new Date()) throw new UserError("This offer's end date has passed. Change the date first.");
     await db.$transaction([
-      ...(active ? [db.offer.updateMany({ where: { isActive: true, placement: offer.placement, id: { not: id } }, data: { isActive: false } })] : []),
+      ...(active ? [db.offer.updateMany({ where: { isActive: true, placement: { in: PLACEMENT_ALIASES[placementOf(offer.placement)] }, id: { not: id } }, data: { isActive: false } })] : []),
       db.offer.update({ where: { id }, data: { isActive: active } }),
     ]);
     await platformAudit(s, "UPDATE", "Offer", id, `${active ? "Activated" : "Switched off"} website offer "${offer.name}"`);
@@ -486,5 +485,18 @@ export async function deleteOffer(id: string): Promise<ActionResult> {
     await platformAudit(s, "DELETE", "Offer", id, `Deleted website offer "${offer.name}"`);
     revalidatePath("/platform/offers");
     return "Offer deleted";
+  });
+}
+
+/** Swaps which live offer is the 1st pop-up and which is the 2nd. */
+export async function swapOfferOrder(): Promise<ActionResult> {
+  return act(async () => {
+    const s = await requirePlatform();
+    const live = await db.offer.findMany({ where: { isActive: true }, select: { id: true, placement: true } });
+    if (live.length === 0) throw new UserError("Activate an offer first.");
+    await db.$transaction(live.map((o) => db.offer.update({ where: { id: o.id }, data: { placement: placementOf(o.placement) === "section" ? "second" : "section" } })));
+    await platformAudit(s, "UPDATE", "Offer", null, "Swapped the 1st and 2nd website pop-ups");
+    revalidatePath("/platform/offers");
+    return "Order swapped";
   });
 }

@@ -15,15 +15,19 @@ export interface PublicOffer {
   primaryLabel: string; primaryHref: string; secondaryLabel: string | null; secondaryHref: string | null;
 }
 
-/** When the pop-up appears. One offer can be live in each slot. */
-export type OfferPlacement = "section" | "visit";
+/** Which pop-up an offer is: the 1st ("section", at the third section) or the 2nd ("second", at the sixth section). One offer can be live in each. */
+export type OfferPlacement = "section" | "second";
+/** Page section (1-based) at which each pop-up opens. */
+export const PLACEMENT_SECTION: Record<OfferPlacement, number> = { section: 3, second: 6 };
+/** Stored values that mean the same placement (older rows used other names for the 2nd pop-up). */
+export const PLACEMENT_ALIASES: Record<OfferPlacement, string[]> = { section: ["section"], second: ["second", "visit", "middle"] };
 export const OFFER_PLACEMENTS: { key: OfferPlacement; label: string; description: string }[] = [
-  { key: "section", label: "After the third section", description: "Opens when the visitor reaches the third section of a page." },
-  { key: "visit", label: "When the site opens", description: "Opens by itself in the middle of the screen a few seconds after a visitor arrives." },
+  { key: "section", label: "1st pop-up", description: "Opens in the middle of the screen when the visitor reaches the third section of a page." },
+  { key: "second", label: "2nd pop-up", description: "Opens in the middle of the screen when the visitor reaches the sixth section of a page." },
 ];
-export const placementOf = (key: string): OfferPlacement => (key === "visit" || key === "middle" ? "visit" : "section");
+export const placementOf = (key: string): OfferPlacement => (PLACEMENT_ALIASES.second.includes(key) ? "second" : "section");
 
-export type OfferTemplate = "split" | "discount" | "minimal" | "deadline" | "spotlight";
+export type OfferTemplate = "split" | "discount" | "minimal" | "deadline" | "spotlight" | "festive" | "ribbon" | "ticket" | "glow" | "bigside" | "checklist" | "bar";
 type Starter = Omit<PublicOffer, "id" | "version" | "template" | "placement" | "endsAt"> & { name: string };
 
 const demoLink = `https://wa.me/${SUPPORT_PHONE.replace(/\D/g, "")}?text=${encodeURIComponent("Hi NexHR, I would like to book a demo.")}`;
@@ -85,6 +89,75 @@ export const OFFER_TEMPLATES: { key: OfferTemplate; label: string; description: 
       primaryLabel: "Start free trial", primaryHref: "/register", secondaryLabel: "See all features", secondaryHref: "/features",
     },
   },
+  {
+    key: "festive", label: "Festive (season offer)", description: "Dark card with confetti and a glowing figure. Made for New Year, Eid, year-end and other seasonal offers.",
+    uses: "Badge, big figure, headline, text, end date, coupon code",
+    starter: {
+      name: "Seasonal offer", badge: "Season offer", title: "Celebrate with a better price", highlight: null,
+      text: "Buy any plan before the offer ends. Our team applies the discount when your plan is activated.", bigText: "30%", bigLabel: "off any plan", code: null,
+      bullets: [], primaryLabel: "Start free trial", primaryHref: "/register", secondaryLabel: "See plans", secondaryHref: "/pricing",
+    },
+  },
+  {
+    key: "ribbon", label: "Corner ribbon", description: "Clean white card with a diagonal ribbon across the corner carrying the discount.",
+    uses: "Ribbon text (big figure and label), badge, headline, text, coupon code",
+    starter: {
+      name: "Ribbon offer", badge: "This month", title: "A better deal on yearly billing", highlight: null,
+      text: "Switch to a yearly plan and pay less for the same workspace.", bigText: "15%", bigLabel: "off", code: null,
+      bullets: [], primaryLabel: "See plans", primaryHref: "/pricing", secondaryLabel: "Talk to us", secondaryHref: "/contact",
+    },
+  },
+  {
+    key: "ticket", label: "Voucher ticket", description: "Looks like a tear-off voucher: the offer on the left, the amount on a blue stub.",
+    uses: "Big figure and label on the stub, badge, headline, text, coupon code",
+    starter: {
+      name: "Voucher", badge: "Your voucher", title: "A voucher for your first plan", highlight: null,
+      text: "Mention this voucher when you choose a plan and our team will apply it.", bigText: "25%", bigLabel: "off", code: "NEXHR25",
+      bullets: [], primaryLabel: "Start free trial", primaryHref: "/register", secondaryLabel: null, secondaryHref: null,
+    },
+  },
+  {
+    key: "glow", label: "Glow (dark, with timer)", description: "Dark card with a glowing blue border. Shows a countdown when an end date is set.",
+    uses: "Badge, headline, text, big figure and label, end date (countdown), coupon code",
+    starter: {
+      name: "Flash offer", badge: "Flash offer", title: "A short offer for new workspaces", highlight: null,
+      text: "Start your trial now and keep this price when you choose a plan.", bigText: "20%", bigLabel: "off the first year", code: null,
+      bullets: [], primaryLabel: "Start free trial", primaryHref: "/register", secondaryLabel: "See plans", secondaryHref: "/pricing",
+    },
+  },
+  {
+    key: "bigside", label: "Big number panel", description: "Text and a short list on the left, a blue panel with one huge number on the right.",
+    uses: "Badge, headline, text, up to three points, big figure and label",
+    starter: {
+      name: "Free trial reminder", badge: "Free trial", title: "Two weeks to try all of it", highlight: null,
+      text: "No card needed. Your data stays when you move to a paid plan.", bigText: "14", bigLabel: "days free",  code: null,
+      bullets: [{ title: "Every module included.", text: "" }, { title: "Guided setup", text: "with our team." }, { title: "Cancel any time.", text: "" }],
+      primaryLabel: "Start free trial", primaryHref: "/register", secondaryLabel: "Book a demo", secondaryHref: demoLink,
+    },
+  },
+  {
+    key: "checklist", label: "Checklist", description: "Light header with the headline, then a ticked list. Good for explaining what a plan or bundle includes.",
+    uses: "Badge, headline, text, up to three points",
+    starter: {
+      name: "What is included", badge: "Included", title: "Everything in one subscription", highlight: null,
+      text: "One price per company, sized by headcount.", bigText: null, bigLabel: null, code: null,
+      bullets: [
+        { title: "Attendance, leave and payroll", text: "Working together from the same employee record." },
+        { title: "An app for every employee", text: "Check-in, leave requests and payslips on the phone." },
+        { title: "Help when you need it", text: "Guided setup and support from our team." },
+      ],
+      primaryLabel: "Start free trial", primaryHref: "/register", secondaryLabel: "See plans", secondaryHref: "/pricing",
+    },
+  },
+  {
+    key: "bar", label: "Wide strip", description: "A wide, short dark card: the figure, one line of text and the buttons side by side. The least intrusive layout.",
+    uses: "Big figure and label, badge, headline, text, end date",
+    starter: {
+      name: "Wide strip offer", badge: "Offer", title: "Two months free on yearly plans", highlight: null,
+      text: "Pay for ten months and use NexHR for twelve.", bigText: "2", bigLabel: "months free", code: null,
+      bullets: [], primaryLabel: "See plans", primaryHref: "/pricing", secondaryLabel: null, secondaryHref: null,
+    },
+  },
 ];
 
 export const templateOf = (key: string) => OFFER_TEMPLATES.find((t) => t.key === key) ?? OFFER_TEMPLATES[0]!;
@@ -110,3 +183,12 @@ export function readBullets(value: unknown): OfferBullet[] {
 
 /** Only site paths and http(s) links are allowed as button targets. */
 export const safeHref = (href: string | null | undefined, fallback: string) => (href && (/^\/(?!\/)/.test(href) || /^https?:\/\//i.test(href)) ? href : fallback);
+
+/** A layout's starter content as a drawable offer (for previews in the console). */
+export function starterOffer(key: string): PublicOffer {
+  const t = templateOf(key);
+  const { name: _name, ...rest } = t.starter;
+  // Layouts that count down need a date to show: two weeks from now.
+  const endsAt = t.key === "deadline" || t.key === "glow" ? new Date(Date.now() + 14 * 86_400_000).toISOString() : null;
+  return { id: `starter-${t.key}`, version: "1", template: t.key, placement: "section", endsAt, ...rest };
+}

@@ -1,12 +1,12 @@
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeftRight, Eye, Pencil, Plus, Trash2 } from "lucide-react";
 import { db } from "@/lib/db";
 import { requirePlatform } from "@/lib/session";
 import { fmtDate, ymd } from "@/lib/dates";
 import { Badge, Button, Field, FormGrid, Input, PageHeader, Section, Select, Textarea } from "@/components/ui";
 import { ActionButton, ActionForm, Modal } from "@/components/ui/client";
 import { OfferCard } from "@/components/marketing/OfferCard";
-import { BUILT_IN_OFFER, bulletsToText, OFFER_PLACEMENTS, OFFER_TEMPLATES, placementOf, readBullets, safeHref, templateOf, type PublicOffer } from "@/lib/offers";
-import { addOfferFromTemplate, deleteOffer, saveOffer, setOfferActive } from "../actions";
+import { BUILT_IN_OFFER, bulletsToText, OFFER_PLACEMENTS, OFFER_TEMPLATES, PLACEMENT_SECTION, placementOf, readBullets, safeHref, starterOffer, templateOf, type PublicOffer } from "@/lib/offers";
+import { addOfferFromTemplate, deleteOffer, saveOffer, setOfferActive, swapOfferOrder } from "../actions";
 
 export const metadata = { title: "Offers" };
 
@@ -28,7 +28,7 @@ function OfferForm({ o }: { o: Row }) {
           <Select name="template" defaultValue={templateOf(o.template).key}>{OFFER_TEMPLATES.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}</Select>
         </Field>
       </FormGrid>
-      <Field label="Where it appears" required hint="One offer can be live in each place. Activating this one replaces the offer already live there.">
+      <Field label="Order" required hint="The 1st pop-up opens at the third section of a page, the 2nd at the sixth. Activating this offer replaces the one already live in that position.">
         <Select name="placement" defaultValue={placementOf(o.placement)}>{OFFER_PLACEMENTS.map((p) => <option key={p.key} value={p.key}>{p.label}: {p.description}</option>)}</Select>
       </Field>
       <FormGrid>
@@ -55,11 +55,20 @@ function OfferForm({ o }: { o: Row }) {
   );
 }
 
-/** A scaled-down, non-clickable rendering of the real pop-up card. */
-function Preview({ offer }: { offer: PublicOffer }) {
+/** A scaled-down, non-clickable rendering of the real pop-up card. `large` is used in the View window. */
+function Preview({ offer, large }: { offer: PublicOffer; large?: boolean }) {
   return (
     <div className="grid place-items-center overflow-hidden rounded-2xl bg-[#3a3f63] p-5" aria-hidden>
-      <div className="pointer-events-none w-full max-w-[860px] select-none [zoom:0.62] sm:[zoom:0.72]"><div className="mx-auto w-fit max-w-full overflow-hidden rounded-3xl shadow-2xl"><OfferCard offer={offer} preview /></div></div>
+      <div className={`pointer-events-none w-full max-w-[940px] select-none ${large ? "[zoom:0.7] sm:[zoom:0.9]" : "[zoom:0.62] sm:[zoom:0.72]"}`}><div className="mx-auto w-fit max-w-full overflow-hidden rounded-3xl shadow-2xl"><OfferCard offer={offer} preview /></div></div>
+    </div>
+  );
+}
+
+/** Small fixed-height thumbnail of a design for the design picker. */
+function Thumb({ offer }: { offer: PublicOffer }) {
+  return (
+    <div className="grid h-44 place-items-center overflow-hidden bg-[#3a3f63] px-3" aria-hidden>
+      <div className="pointer-events-none w-full select-none [zoom:0.3]"><div className="mx-auto w-fit max-w-full overflow-hidden rounded-3xl shadow-2xl"><OfferCard offer={offer} preview /></div></div>
     </div>
   );
 }
@@ -72,29 +81,39 @@ export default async function OffersPage() {
 
   return (
     <>
-      <PageHeader title="Offers" description="Pop-ups on the website. There are two moments: when the site opens, and after the third section of a page. One offer can be live in each." />
+      <PageHeader title="Offers" description="Pop-ups on the website. A visitor can see two: the 1st at the third section of a page and the 2nd at the sixth. One offer can be live in each." />
 
       {rows.length === 0 ? (
-        <div className="mb-6 rounded-xl border border-line bg-white px-4 py-3 text-[13.5px] leading-relaxed text-muted">No offers created yet, so the website shows the built-in welcome offer after the third section (previewed below). Add an offer and activate it to replace it.</div>
+        <div className="mb-6 rounded-xl border border-line bg-white px-4 py-3 text-[13.5px] leading-relaxed text-muted">No offers created yet, so the website shows the built-in welcome offer as the 1st pop-up (previewed below). Add an offer and activate it to replace it.</div>
       ) : (
         <div className="mb-6 grid gap-3 sm:grid-cols-2">
           {OFFER_PLACEMENTS.map((p, i) => { const o = liveIn(p.key); return (
             <div key={p.key} className={`rounded-xl border px-4 py-3 ${o ? "border-emerald-200 bg-emerald-50" : "border-line bg-white"}`}>
-              <div className="text-[12px] font-semibold uppercase tracking-wide text-muted">{i + 1}. {p.label}</div>
+              <div className="text-[12px] font-semibold uppercase tracking-wide text-muted">{p.label} · section {PLACEMENT_SECTION[p.key]}</div>
               <div className={`mt-1 text-[14.5px] font-semibold ${o ? "text-emerald-900" : "text-ink"}`}>{o ? o.name : "Nothing live"}</div>
               <div className="mt-0.5 text-[12.5px] text-muted">{o ? <>Live now{o.endsAt && <> until {fmtDate(o.endsAt)}</>}. {p.description}</> : <>No pop-up in this place. {p.description}</>}</div>
             </div>
           ); })}
+          <div className="sm:col-span-2"><ActionButton action={swapOfferOrder} variant="outline"><ArrowLeftRight className="h-3.5 w-3.5" />Swap 1st and 2nd</ActionButton></div>
         </div>
       )}
 
-      <Section title="Add an offer" description="Pick a layout to start from. It is added as a draft with example wording that you then edit.">
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          {OFFER_TEMPLATES.map((t) => (
-            <div key={t.key} className="flex flex-col rounded-xl border border-line p-4">
-              <div className="text-[14px] font-semibold text-ink">{t.label}</div>
-              <p className="mt-1 flex-1 text-[12.5px] leading-relaxed text-muted">{t.description}</p>
-              <ActionButton action={addOfferFromTemplate.bind(null, t.key)} variant="outline" className="mt-3 w-full justify-center"><Plus className="h-3.5 w-3.5" />Add this layout</ActionButton>
+      <Section title="Add an offer" description={`${OFFER_TEMPLATES.length} designs. View one to see it full size with example wording, then add it as a draft and edit the wording.`}>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+          {OFFER_TEMPLATES.map((t, i) => (
+            <div key={t.key} className="flex flex-col overflow-hidden rounded-xl border border-line">
+              <Thumb offer={starterOffer(t.key)} />
+              <div className="flex flex-1 flex-col p-4">
+                <div className="text-[14px] font-semibold text-ink">{i + 1}. {t.label}</div>
+                <p className="mt-1 flex-1 text-[12.5px] leading-relaxed text-muted">{t.description}</p>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <Modal trigger={<Button variant="outline" size="sm" className="w-full justify-center"><Eye className="h-3.5 w-3.5" />View</Button>} title={t.label} description={`Example wording. You can change: ${t.uses.toLowerCase()}.`} size="xl">
+                    <Preview offer={starterOffer(t.key)} large />
+                    <div className="mt-4 flex justify-end"><ActionButton action={addOfferFromTemplate.bind(null, t.key)} variant="secondary"><Plus className="h-3.5 w-3.5" />Add this design</ActionButton></div>
+                  </Modal>
+                  <ActionButton action={addOfferFromTemplate.bind(null, t.key)} variant="secondary" className="w-full justify-center"><Plus className="h-3.5 w-3.5" />Add</ActionButton>
+                </div>
+              </div>
             </div>
           ))}
         </div>

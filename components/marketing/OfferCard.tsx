@@ -5,7 +5,7 @@
  */
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowRight, Check, Clock, Gift, Megaphone, Sparkles, Tag } from "lucide-react";
+import { ArrowRight, Check, Clock, Gift, Megaphone, PartyPopper, Scissors, Sparkles, Tag } from "lucide-react";
 import type { PublicOffer } from "@/lib/offers";
 
 const BULLET_ICONS = [Gift, Sparkles, Check];
@@ -70,6 +70,13 @@ const Headline = ({ offer, tone, className = "" }: { offer: PublicOffer; tone: "
   </p>
 );
 
+/** "Offer ends 9 January 2027" when an end date is set. */
+const Ends = ({ offer, tone, className = "" }: { offer: PublicOffer; tone: "light" | "dark"; className?: string }) => !offer.endsAt ? null : (
+  <p className={`flex items-center gap-2 text-[13.5px] font-medium ${tone === "dark" ? "text-white/85" : "text-muted"} ${className}`}>
+    <Clock className="h-4 w-4 shrink-0" aria-hidden />Offer ends {new Date(offer.endsAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}
+  </p>
+);
+
 const GRID = "pointer-events-none absolute inset-0 opacity-[0.08] [background-image:linear-gradient(rgba(255,255,255,0.8)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.8)_1px,transparent_1px)] [background-size:44px_44px]";
 
 /** The card itself (no overlay, no close button). Width is set by the layout it uses. */
@@ -87,7 +94,7 @@ export function OfferCard({ offer, onAction, preview }: { offer: PublicOffer; on
         <Headline offer={offer} tone="dark" className="mt-6 text-[24px] sm:text-[28px]" />
         {offer.text && <p className="mt-3 max-w-md text-[15px] leading-relaxed text-white/80">{offer.text}</p>}
         {offer.code && <div className="mt-5"><Code code={offer.code} tone="dark" /></div>}
-        {offer.endsAt && <p className="mt-4 flex items-center gap-2 text-[13.5px] font-medium text-white/85"><Clock className="h-4 w-4" aria-hidden />Offer ends {new Date(offer.endsAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}</p>}
+        <Ends offer={offer} tone="dark" className="mt-4" />
         <div className="mt-7 w-full"><Buttons {...p} tone="dark" center /></div>
       </div>
     </div>
@@ -142,6 +149,145 @@ export function OfferCard({ offer, onAction, preview }: { offer: PublicOffer; on
         )}
         <div className="mt-6"><Buttons {...p} tone="light" center /></div>
       </div>
+    </div>
+  );
+
+  if (offer.template === "festive") return (
+    <div className="relative w-full max-w-[600px] overflow-hidden rounded-3xl bg-noir-950 px-7 py-11 text-center text-white sm:px-12 sm:py-12">
+      <div aria-hidden className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand-500/60 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute -bottom-28 -right-20 h-72 w-72 rounded-full bg-brand-300/35 blur-3xl" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-25 [background-image:radial-gradient(circle,rgb(255_255_255/0.9)_1.2px,transparent_1.8px),radial-gradient(circle,rgb(150_165_255/0.9)_1.6px,transparent_2.2px)] [background-position:0_0,19px_23px] [background-size:38px_38px,46px_46px]" />
+      <div className="relative flex flex-col items-center">
+        <span className="grid h-14 w-14 place-items-center rounded-full bg-white/10 ring-1 ring-white/25"><PartyPopper className="h-7 w-7 text-brand-200" aria-hidden /></span>
+        <div className="mt-5"><Badge text={offer.badge} tone="dark" /></div>
+        {offer.bigText && <p className="mt-5 bg-gradient-to-b from-white to-brand-300 bg-clip-text font-display text-[clamp(4.5rem,18vw,7rem)] font-extrabold leading-[0.9] tracking-tighter text-transparent">{offer.bigText}</p>}
+        {offer.bigLabel && <p className="mt-3 text-[13px] font-semibold uppercase tracking-[0.22em] text-white/75">{offer.bigLabel}</p>}
+        <Headline offer={offer} tone="dark" className="mt-6 text-[24px] sm:text-[28px]" />
+        {offer.text && <p className="mt-3 max-w-md text-[15px] leading-relaxed text-white/75">{offer.text}</p>}
+        {offer.code && <div className="mt-5"><Code code={offer.code} tone="dark" /></div>}
+        <Ends offer={offer} tone="dark" className="mt-4" />
+        <div className="mt-7 w-full"><Buttons {...p} tone="dark" center /></div>
+      </div>
+    </div>
+  );
+
+  if (offer.template === "ribbon") return (
+    <div className="relative w-full max-w-[540px] overflow-hidden rounded-3xl bg-white px-7 pb-9 pt-16 sm:px-10 sm:pb-10">
+      {(offer.bigText || offer.bigLabel) && <div aria-hidden={false} className="absolute -left-[4.5rem] top-8 w-64 -rotate-45 bg-brand-600 py-2 text-center text-[13px] font-bold uppercase tracking-[0.12em] text-white shadow-md">{[offer.bigText, offer.bigLabel].filter(Boolean).join(" ")}</div>}
+      <div className="pl-0 sm:pl-6">
+        <Badge text={offer.badge} tone="light" />
+        <Headline offer={offer} tone="light" className="mt-4 text-[26px] sm:text-[30px]" />
+        {offer.text && <p className="mt-3 text-[15px] leading-relaxed text-muted">{offer.text}</p>}
+        {offer.code && <div className="mt-5"><Code code={offer.code} tone="light" /></div>}
+        <Ends offer={offer} tone="light" className="mt-4" />
+        <div className="mt-7"><Buttons {...p} tone="light" /></div>
+      </div>
+    </div>
+  );
+
+  if (offer.template === "ticket") return (
+    <div className="relative grid w-full max-w-[680px] overflow-hidden rounded-3xl bg-white md:grid-cols-[1fr_220px]">
+      <div className="px-7 py-9 sm:px-9 sm:py-10">
+        <Badge text={offer.badge} tone="light" />
+        <Headline offer={offer} tone="light" className="mt-4 text-[24px] sm:text-[28px]" />
+        {offer.text && <p className="mt-3 text-[15px] leading-relaxed text-muted">{offer.text}</p>}
+        {offer.code && <div className="mt-5"><Code code={offer.code} tone="light" /></div>}
+        <Ends offer={offer} tone="light" className="mt-4" />
+        <div className="mt-7"><Buttons {...p} tone="light" /></div>
+      </div>
+      <div className="relative order-first flex flex-col items-center justify-center bg-brand-600 px-6 py-8 text-center text-white md:order-none md:border-l-2 md:border-dashed md:border-white/60">
+        <Scissors className="absolute left-3 top-3 hidden h-4 w-4 -rotate-90 text-white/70 md:block" aria-hidden />
+        {offer.bigText && <p className="font-display text-[64px] font-extrabold leading-[0.9] tracking-tighter">{offer.bigText}</p>}
+        {offer.bigLabel && <p className="mt-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-white/85">{offer.bigLabel}</p>}
+        <p className="mt-4 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em]">Voucher</p>
+      </div>
+    </div>
+  );
+
+  if (offer.template === "glow") return (
+    <div className="relative w-full max-w-[600px] rounded-3xl bg-gradient-to-br from-brand-300 via-brand-600 to-noir-900 p-[2px]">
+      <div className="relative overflow-hidden rounded-[22px] bg-noir-900 px-7 py-10 text-center text-white sm:px-11 sm:py-11">
+        <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-56 w-[120%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-500/45 blur-3xl" />
+        <div className="relative flex flex-col items-center">
+          <Badge text={offer.badge} tone="dark" />
+          <Headline offer={offer} tone="dark" className="mt-5 text-[26px] sm:text-[32px]" />
+          {offer.text && <p className="mt-3 max-w-md text-[15px] leading-relaxed text-white/70">{offer.text}</p>}
+          {(offer.bigText || offer.bigLabel) && (
+            <p className="mt-6 inline-flex items-baseline gap-3 rounded-2xl bg-white/[0.07] px-6 py-3 ring-1 ring-white/15">
+              {offer.bigText && <span className="font-display text-[44px] font-extrabold leading-none tracking-tight text-brand-200">{offer.bigText}</span>}
+              {offer.bigLabel && <span className="text-[13px] font-semibold uppercase tracking-[0.16em] text-white/75">{offer.bigLabel}</span>}
+            </p>
+          )}
+          {offer.endsAt && <div className="mt-6"><Countdown endsAt={offer.endsAt} /></div>}
+          {offer.code && <div className="mt-5"><Code code={offer.code} tone="dark" /></div>}
+          <div className="mt-7 w-full"><Buttons {...p} tone="dark" center /></div>
+        </div>
+      </div>
+    </div>
+  );
+
+  if (offer.template === "bigside") return (
+    <div className="relative grid w-full max-w-[800px] overflow-hidden rounded-3xl bg-white md:grid-cols-[1.15fr_0.85fr]">
+      <div className="px-7 py-9 sm:px-9 sm:py-10">
+        <Badge text={offer.badge} tone="light" />
+        <Headline offer={offer} tone="light" className="mt-4 text-[26px] sm:text-[30px]" />
+        {offer.text && <p className="mt-3 text-[15px] leading-relaxed text-muted">{offer.text}</p>}
+        {offer.bullets.length > 0 && (
+          <ul className="mt-5 space-y-2.5">
+            {offer.bullets.map((b) => <li key={b.title} className="flex gap-2.5 text-[14.5px] leading-snug text-ink"><Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden /><span><span className="font-semibold">{b.title}</span>{b.text && <span className="text-muted"> {b.text}</span>}</span></li>)}
+          </ul>
+        )}
+        <Ends offer={offer} tone="light" className="mt-5" />
+        <div className="mt-7"><Buttons {...p} tone="light" /></div>
+      </div>
+      <div className="relative order-first flex min-h-[170px] flex-col items-center justify-center overflow-hidden bg-brand-600 px-6 py-8 text-center text-white md:order-none">
+        <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/15" />
+        <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[290px] w-[290px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20" />
+        <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[170px] w-[170px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/10" />
+        {offer.bigText && <p className="relative font-display text-[clamp(4rem,12vw,6.5rem)] font-extrabold leading-[0.85] tracking-tighter">{offer.bigText}</p>}
+        {offer.bigLabel && <p className="relative mt-3 text-[12.5px] font-semibold uppercase tracking-[0.2em] text-white/85">{offer.bigLabel}</p>}
+      </div>
+    </div>
+  );
+
+  if (offer.template === "checklist") return (
+    <div className="relative w-full max-w-[520px] overflow-hidden rounded-3xl bg-white">
+      <div className="bg-brand-50 px-7 pb-6 pt-9 sm:px-9">
+        <Badge text={offer.badge} tone="light" />
+        <Headline offer={offer} tone="light" className="mt-4 text-[24px] sm:text-[28px]" />
+        {offer.text && <p className="mt-2.5 text-[15px] leading-relaxed text-muted">{offer.text}</p>}
+      </div>
+      <div className="px-7 py-7 sm:px-9">
+        <ul className="space-y-3.5">
+          {offer.bullets.map((b) => (
+            <li key={b.title} className="flex gap-3">
+              <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-600 text-white"><Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden /></span>
+              <span><span className="block text-[15px] font-semibold leading-snug text-ink">{b.title}</span>{b.text && <span className="mt-0.5 block text-[13.5px] leading-snug text-muted">{b.text}</span>}</span>
+            </li>
+          ))}
+        </ul>
+        <Ends offer={offer} tone="light" className="mt-5" />
+        <div className="mt-6"><Buttons {...p} tone="light" /></div>
+      </div>
+    </div>
+  );
+
+  if (offer.template === "bar") return (
+    <div className="relative flex w-full max-w-[940px] flex-col items-center gap-6 overflow-hidden rounded-3xl bg-noir-900 px-7 py-8 text-center text-white md:flex-row md:py-7 md:pl-7 md:pr-16 md:text-left">
+      <div aria-hidden className="pointer-events-none absolute -left-16 -top-24 h-64 w-64 rounded-full bg-brand-500/45 blur-3xl" />
+      {offer.bigText && (
+        <div className="relative grid shrink-0 place-items-center rounded-2xl bg-brand-600 px-6 py-4">
+          <span className="font-display text-[44px] font-extrabold leading-none tracking-tight">{offer.bigText}</span>
+          {offer.bigLabel && <span className="mt-1 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-white/85">{offer.bigLabel}</span>}
+        </div>
+      )}
+      <div className="relative min-w-0 flex-1">
+        <Badge text={offer.badge} tone="dark" />
+        <Headline offer={offer} tone="dark" className="mt-3 text-[22px] sm:text-[24px]" />
+        {offer.text && <p className="mt-2 text-[14.5px] leading-relaxed text-white/70">{offer.text}</p>}
+        <Ends offer={offer} tone="dark" className="mt-3 justify-center md:justify-start" />
+      </div>
+      <div className="relative shrink-0 [&>div]:md:flex-col"><Buttons {...p} tone="dark" /></div>
     </div>
   );
 

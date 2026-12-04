@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * The offer pop-ups the public website should show right now: at most one per placement
- * ("section" = after the third section, "visit" = by itself shortly after the visitor arrives).
+ * ("section" = 1st pop-up at the third section, "second" = 2nd pop-up at the sixth section).
  * - No offers created yet: the built-in welcome offer.
  * - Otherwise: the active ones, except those whose end date has passed.
  */
