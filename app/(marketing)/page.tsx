@@ -11,7 +11,7 @@ import { PricingCards } from "@/components/marketing/PricingCards";
 import { ProductTour } from "@/components/marketing/ProductTour";
 import { Reviews } from "@/components/marketing/Reviews";
 import { TaxCalculator } from "@/components/marketing/TaxCalculator";
-import { getPublicPlans } from "@/lib/platform/public-plans";
+import { getPlanDiscount, getPublicPlans } from "@/lib/platform/public-plans";
 
 // Rendered per request: plans (and reviews) come from the database, which is not reachable while the site is being built.
 export const dynamic = "force-dynamic";
@@ -38,7 +38,7 @@ const pad = "py-20 sm:py-28 lg:py-36";
 const lead = "text-[17px] leading-relaxed text-muted";
 
 export default async function HomePage() {
-  const plans = await getPublicPlans();
+  const [plans, discount] = await Promise.all([getPublicPlans(), getPlanDiscount()]);
   return (
     <>
       {/* Hero: navy, with the product showcase rising out of it into the next section on wide screens */}
@@ -209,7 +209,7 @@ export default async function HomePage() {
           <div data-reveal className="mt-10 lg:mt-12">
             {plans.length === 0 ? <PlansPending /> : (
               <>
-                <PricingCards plans={plans} compact />
+                <PricingCards plans={plans} discount={discount} compact />
                 <Link href="/pricing" className={`${textLink} mt-8`}>Compare plans feature by feature<ArrowRight className="h-4 w-4" aria-hidden /></Link>
               </>
             )}

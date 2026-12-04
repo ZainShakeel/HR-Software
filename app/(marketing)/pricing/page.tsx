@@ -4,7 +4,7 @@ import { Container, CtaBand, Eyebrow, Faq, PrimaryCta, SecondaryCta, SectionHead
 import { CurrencyNote } from "@/components/marketing/currency";
 import { PlanComparison } from "@/components/marketing/PlanComparison";
 import { PricingCards } from "@/components/marketing/PricingCards";
-import { getPublicPlans } from "@/lib/platform/public-plans";
+import { getPlanDiscount, getPublicPlans } from "@/lib/platform/public-plans";
 
 // Rendered per request: plans (and reviews) come from the database, which is not reachable while the site is being built.
 export const dynamic = "force-dynamic";
@@ -30,7 +30,7 @@ const PRICING_FAQS = [
 ];
 
 export default async function PricingPage() {
-  const plans = await getPublicPlans();
+  const [plans, discount] = await Promise.all([getPublicPlans(), getPlanDiscount()]);
   return (
     <>
       <section className="bg-white">
@@ -47,7 +47,7 @@ export default async function PricingPage() {
                 <p className="mt-2 text-[15px] leading-relaxed text-muted">Published prices will appear here shortly. You can start a free trial now, or contact us for pricing that fits your headcount.</p>
                 <div className="mt-6 flex flex-col gap-3 sm:flex-row"><PrimaryCta /><SecondaryCta href="/contact">Contact us</SecondaryCta></div>
               </div>
-            ) : <PricingCards plans={plans} />}
+            ) : <PricingCards plans={plans} discount={discount} />}
           </div>
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[14px] text-muted">
             {["14-day free trial on every plan", "No card required to start", "Your data stays when you upgrade"].map((t) => (
@@ -61,7 +61,7 @@ export default async function PricingPage() {
         <section aria-labelledby="compare-title" className="border-t border-line bg-canvas">
           <Container className="py-16 sm:py-24">
             <SectionHeading eyebrow="Compare" id="compare-title" title="Plan by plan, line by line" text="What each published plan includes. On a small screen, swipe the table sideways." />
-            <div className="mt-10"><PlanComparison plans={plans} /><CurrencyNote className="mt-4" /></div>
+            <div className="mt-10"><PlanComparison plans={plans} discount={discount} /><CurrencyNote className="mt-4" /></div>
           </Container>
         </section>
       )}

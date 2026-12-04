@@ -2,7 +2,7 @@ import { ArrowLeftRight, Eye, Pencil, Plus, Trash2 } from "lucide-react";
 import { db } from "@/lib/db";
 import { requirePlatform } from "@/lib/session";
 import { fmtDate, ymd } from "@/lib/dates";
-import { Badge, Button, Field, FormGrid, Input, PageHeader, Section, Select, Textarea } from "@/components/ui";
+import { Badge, Button, Checkbox, Field, FormGrid, Input, PageHeader, Section, Select, Textarea } from "@/components/ui";
 import { ActionButton, ActionForm, Modal } from "@/components/ui/client";
 import { OfferCard } from "@/components/marketing/OfferCard";
 import { BUILT_IN_OFFER, bulletsToText, OFFER_PLACEMENTS, OFFER_TEMPLATES, PLACEMENT_SECTION, placementOf, readBullets, safeHref, starterOffer, templateOf, type PublicOffer } from "@/lib/offers";
@@ -50,6 +50,7 @@ function OfferForm({ o }: { o: Row }) {
         <Field label="Second button link"><Input name="secondaryHref" defaultValue={o.secondaryHref ?? ""} maxLength={300} /></Field>
       </FormGrid>
       <Field label="Ends on" hint="Optional. The offer stops showing after this day (and the Deadline layout counts down to it)."><Input type="date" name="endsOn" defaultValue={ymd(o.endsAt)} className="max-w-[12rem]" /></Field>
+      <Checkbox name="showOnPlans" defaultChecked={o.showOnPlans} label={'Also show this discount on the plan prices (uses the big figure, e.g. "40%"), while this offer is live'} />
       <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12.5px] leading-relaxed text-amber-900">Only promise what you will honour: a discount, code or deadline shown here is an offer to every visitor.</p>
     </ActionForm>
   );
@@ -129,7 +130,7 @@ export default async function OffersPage() {
             const expired = !!o.endsAt && o.endsAt <= now;
             return (
               <Section key={o.id} title={o.name} description={`${OFFER_PLACEMENTS.find((p) => p.key === placementOf(o.placement))!.label} · ${templateOf(o.template).label}${o.endsAt ? ` · ${expired ? "ended" : "ends"} ${fmtDate(o.endsAt)}` : ""}`}
-                actions={o.isActive && !expired ? <Badge tone="green">Live on website</Badge> : expired ? <Badge tone="red">Ended</Badge> : <Badge tone="gray">Draft</Badge>}>
+                actions={o.isActive && !expired ? <span className="flex items-center gap-1.5">{o.showOnPlans && <Badge tone="blue">On plan prices</Badge>}<Badge tone="green">Live on website</Badge></span> : expired ? <Badge tone="red">Ended</Badge> : <Badge tone="gray">Draft</Badge>}>
                 <Preview offer={toPublic(o)} />
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   {o.isActive

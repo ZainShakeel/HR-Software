@@ -3,7 +3,7 @@ import { Check, Minus } from "lucide-react";
 import { cn } from "@/lib/format";
 import { Money } from "./currency";
 import { btnPrimary, btnSecondary } from "./parts";
-import { recommendedIndex, type PricingPlan } from "./plans";
+import { discounted, recommendedIndex, type PlanDiscount, type PricingPlan } from "./plans";
 
 const fmt = (n: number) => new Intl.NumberFormat("en-US", { maximumFractionDigits: n % 1 ? 2 : 0 }).format(n);
 const INHERIT = /^everything in (.+)$/i;
@@ -35,7 +35,7 @@ function resolveFeatures(plans: PricingPlan[]): { rows: string[]; has: Map<strin
 }
 
 /** Plan-by-plan comparison built from the published plans. Scrolls sideways inside its own frame on small screens. */
-export function PlanComparison({ plans }: { plans: PricingPlan[] }) {
+export function PlanComparison({ plans, discount = null }: { plans: PricingPlan[]; discount?: PlanDiscount | null }) {
   const { rows, has } = resolveFeatures(plans);
   const rec = recommendedIndex(plans.length);
   const th = "px-4 py-4 text-left align-bottom font-normal sm:px-6";
@@ -64,12 +64,12 @@ export function PlanComparison({ plans }: { plans: PricingPlan[] }) {
             </tr>
             <tr>
               <th scope="row" className={first}>Monthly price</th>
-              {plans.map((p, i) => <td key={p.code} className={cn(cell, i === rec && "bg-brand-50")}>{p.priceMonthly > 0 ? <Money usd={p.priceMonthly} /> : "Free"}</td>)}
+              {plans.map((p, i) => <td key={p.code} className={cn(cell, i === rec && "bg-brand-50")}>{p.priceMonthly > 0 ? <>{discount && <span className="mr-1.5 text-muted line-through"><Money usd={p.priceMonthly} /></span>}<Money usd={discounted(p.priceMonthly, discount)} /></> : "Free"}</td>)}
             </tr>
             {plans.some((p) => p.priceYearly > 0) && (
               <tr>
                 <th scope="row" className={first}>Yearly price</th>
-                {plans.map((p, i) => <td key={p.code} className={cn(cell, i === rec && "bg-brand-50")}>{p.priceYearly > 0 ? <Money usd={p.priceYearly} /> : <span className="text-muted">Monthly only</span>}</td>)}
+                {plans.map((p, i) => <td key={p.code} className={cn(cell, i === rec && "bg-brand-50")}>{p.priceYearly > 0 ? <>{discount && <span className="mr-1.5 text-muted line-through"><Money usd={p.priceYearly} /></span>}<Money usd={discounted(p.priceYearly, discount)} /></> : <span className="text-muted">Monthly only</span>}</td>)}
               </tr>
             )}
             <tr>

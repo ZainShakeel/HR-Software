@@ -1451,6 +1451,8 @@ model Offer {
   secondaryLabel String?
   secondaryHref  String?
   isActive       Boolean   @default(false)
+  /// While this offer is live, show its percentage (the big figure, e.g. "40%") as a discount on the plan prices
+  showOnPlans    Boolean   @default(false)
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 }

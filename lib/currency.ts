@@ -30,7 +30,9 @@ export function fromUsd(usd: number, code: string): number {
 /** "$49", "Rs 13,700", "AED 180" — symbol + grouped number (no decimals unless needed). */
 export function formatCurrency(amount: number, code: string): string {
   const c = currencyInfo(code);
-  const n = new Intl.NumberFormat("en-US", { maximumFractionDigits: amount % 1 ? 2 : 0 }).format(amount);
+  // Whole amounts stay short ($19); anything with cents shows both digits ($11.40, not $11.4).
+  const cents = Math.round(amount * 100) % 100 !== 0;
+  const n = new Intl.NumberFormat("en-US", { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: cents ? 2 : 0 }).format(amount);
   return /^[A-Za-z]/.test(c.symbol) ? `${c.symbol}\u00A0${n}` : `${c.symbol}${n}`;
 }
 /** Price of a USD-priced plan in the visitor's currency, formatted. */

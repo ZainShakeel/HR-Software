@@ -7,6 +7,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { db } from "./db";
 import { SUPPORT_PHONE } from "./site";
+import { getPlanDiscount } from "./platform/public-plans";
 
 export interface ChatTurn { role: "user" | "assistant"; content: string }
 
@@ -51,7 +52,9 @@ Contact: phone and WhatsApp ${SUPPORT_PHONE}, or the contact form at /contact. A
 async function pricingFacts(): Promise<string> {
   const plans = await db.plan.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" }, select: { name: true, priceMonthly: true, priceYearly: true, currency: true, maxEmployees: true } });
   if (!plans.length) return "Pricing: see /pricing.";
-  return "Plans (per company, per month; see /pricing):\n" + plans.map((p) => `- ${p.name}: ${p.currency} ${p.priceMonthly}/month or ${p.currency} ${p.priceYearly}/year, up to ${p.maxEmployees} employees.`).join("\n");
+  const d = await getPlanDiscount();
+  const offer = d ? `\nCurrent offer (${d.label}): ${d.percent}% off any plan${d.endsAt ? ` when bought by ${new Date(d.endsAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}` : ""}. The prices listed here are before the discount.` : "";
+  return "Plans (per company, per month; see /pricing):\n" + plans.map((p) => `- ${p.name}: ${p.currency} ${p.priceMonthly}/month or ${p.currency} ${p.priceYearly}/year, up to ${p.maxEmployees} employees.`).join("\n") + offer;
 }
 
 const RULES = `

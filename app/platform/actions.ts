@@ -428,6 +428,7 @@ function offerFields(fd: FormData) {
     bullets: textToBullets(str(fd, "bullets")) as unknown as Prisma.InputJsonValue,
     primaryLabel: (str(fd, "primaryLabel") || "Start free trial").slice(0, 40), primaryHref,
     secondaryLabel: secondaryLabel?.slice(0, 40) ?? null, secondaryHref: secondaryLabel ? secondaryHref : null,
+    showOnPlans: bool(fd, "showOnPlans"),
   };
 }
 export async function saveOffer(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
@@ -435,6 +436,7 @@ export async function saveOffer(_: ActionResult | null, fd: FormData): Promise<A
     const s = await requirePlatform();
     const id = str(fd, "id");
     const data = offerFields(fd);
+    if (data.showOnPlans && !/^\s*\d{1,2}(\.\d+)?\s*%/.test(data.bigText ?? "")) throw new UserError('To show the discount on the plans, the big figure must be a percentage such as "40%".');
     if (id) {
       const before = await db.offer.findUnique({ where: { id }, select: { isActive: true } });
       await db.$transaction([
@@ -444,7 +446,7 @@ export async function saveOffer(_: ActionResult | null, fd: FormData): Promise<A
       ]);
     } else await db.offer.create({ data });
     await platformAudit(s, id ? "UPDATE" : "CREATE", "Offer", id || null, `${id ? "Updated" : "Created"} website offer "${data.name}"`);
-    revalidatePath("/platform/offers");
+    revalidatePath("/platform/offers"); revalidatePath("/", "layout");
     return id ? "Offer saved" : "Offer created as a draft";
   });
 }
@@ -458,7 +460,7 @@ export async function addOfferFromTemplate(template: string): Promise<ActionResu
     const endsAt = t.key === "deadline" || t.key === "glow" ? new Date(Date.now() + 14 * 86_400_000) : null;
     await db.offer.create({ data: { ...rest, template: t.key, placement: "section", endsAt, bullets: bullets as unknown as Prisma.InputJsonValue } });
     await platformAudit(s, "CREATE", "Offer", null, `Added website offer from the "${t.label}" layout`);
-    revalidatePath("/platform/offers");
+    revalidatePath("/platform/offers"); revalidatePath("/", "layout");
     return "Added as a draft. Edit it, then activate it.";
   });
 }
@@ -474,7 +476,7 @@ export async function setOfferActive(id: string, active: boolean): Promise<Actio
       db.offer.update({ where: { id }, data: { isActive: active } }),
     ]);
     await platformAudit(s, "UPDATE", "Offer", id, `${active ? "Activated" : "Switched off"} website offer "${offer.name}"`);
-    revalidatePath("/platform/offers");
+    revalidatePath("/platform/offers"); revalidatePath("/", "layout");
     return active ? "This offer is now live on the website" : "Offer switched off";
   });
 }
@@ -483,7 +485,7 @@ export async function deleteOffer(id: string): Promise<ActionResult> {
     const s = await requirePlatform();
     const offer = await db.offer.delete({ where: { id } });
     await platformAudit(s, "DELETE", "Offer", id, `Deleted website offer "${offer.name}"`);
-    revalidatePath("/platform/offers");
+    revalidatePath("/platform/offers"); revalidatePath("/", "layout");
     return "Offer deleted";
   });
 }
@@ -496,7 +498,7 @@ export async function swapOfferOrder(): Promise<ActionResult> {
     if (live.length === 0) throw new UserError("Activate an offer first.");
     await db.$transaction(live.map((o) => db.offer.update({ where: { id: o.id }, data: { placement: placementOf(o.placement) === "section" ? "second" : "section" } })));
     await platformAudit(s, "UPDATE", "Offer", null, "Swapped the 1st and 2nd website pop-ups");
-    revalidatePath("/platform/offers");
+    revalidatePath("/platform/offers"); revalidatePath("/", "layout");
     return "Order swapped";
   });
 }
