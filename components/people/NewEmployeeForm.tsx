@@ -19,8 +19,10 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-export function NewEmployeeForm({ action, options, today, currency, probationMonths }: {
+export function NewEmployeeForm({ action, options, today, currency, probationMonths, limits }: {
   action: (prev: ActionResult | null, fd: FormData) => Promise<ActionResult>; options: OrgOptions; today: string; currency: string; probationMonths: number;
+  /** Monthly request limits the company has; each box sets this person's own number */
+  limits: { key: string; label: string; company: number | null }[];
 }) {
   // Submitted by hand (not via the form `action`) so a validation error does not wipe this long form.
   const [state, setState] = useState<ActionResult | null>(null);
@@ -88,6 +90,16 @@ export function NewEmployeeForm({ action, options, today, currency, probationMon
             <Field label={`Monthly basic salary (${currency})`} hint="Leave empty to set it later in Payroll"><Input name="basicSalary" type="number" min={0} step="0.01" inputMode="decimal" /></Field>
           </FormGrid>
           <BankFields />
+        </FormSection>
+
+        <FormSection title="Request limits" description="How many of each request this person may make in a month. Leave a box empty to follow the company limit; enter 0 to block that request for this person. You can change these later from the profile.">
+          <FormGrid cols={3}>
+            {limits.map((l) => (
+              <Field key={l.key} label={l.label} hint={`Company: ${l.company == null ? "no limit" : `${l.company} a month`}`}>
+                <Input type="number" name={`limit|${l.key}`} min={0} max={99} step={1} placeholder="Company limit" />
+              </Field>
+            ))}
+          </FormGrid>
         </FormSection>
 
         <FormSection title="System access" description="What this person can do in NexHR.">

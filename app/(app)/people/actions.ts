@@ -11,6 +11,7 @@ import { deleteFile, saveUpload } from "@/lib/files";
 import { fmtDate, today } from "@/lib/dates";
 import { fullName, humanize, parseCsv } from "@/lib/format";
 import { DOC_CATEGORIES, EMPLOYMENT_TYPES, GENDERS, IMPORT_REQUIRED, WORK_MODES, WORKING_STATUSES } from "@/lib/people/constants";
+import { saveLimitFields } from "@/lib/limits";
 import { assertOrgRefs, checkEmail, checkPhone, normalizeCnic, optDate, readBank, readContact, readNewEmployee, readPersonal, reqDate, strictDate } from "@/lib/people/input";
 
 function refresh() {
@@ -41,6 +42,8 @@ export async function createEmployeeAction(_: ActionResult | null, fd: FormData)
     const input = await readNewEmployee(fd, s.companyId, s.company.timezone);
     if (input.biometricId && (await db.employee.findFirst({ where: { companyId: s.companyId, biometricId: input.biometricId }, select: { id: true } }))) throw new UserError("Another employee already uses this Biometric ID.");
     const { employee, tempPassword } = await createEmployee(s.companyId, input, s.name);
+    // This person's own monthly request limits, if HR filled any in. A problem here must not undo the new employee.
+    try { await saveLimitFields(s.companyId, employee.id, fd); } catch { /* can be set from the profile */ }
     // Optional photo from the form. A problem with the image must not undo the new employee.
     try {
       const photoId = await saveUpload(s, fd.get("photo"), { isPublic: false, ownerEmployeeId: employee.id, accept: /^image\/(png|jpe?g|webp)$/ });

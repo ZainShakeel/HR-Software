@@ -39,3 +39,36 @@ export async function assertTypeLimit(companyId: string, employeeId: string, typ
   const used = await db.staffRequest.count({ where: { companyId, employeeId, typeId: type.id, status: { in: ["PENDING", "APPROVED"] }, createdAt: { gte: zonedTime(start, "00:00", tz), lt: zonedTime(addDays(end, 1), "00:00", tz) } } });
   if (used >= allowed) throw new UserError(allowed === 0 ? `Your company's policy does not allow "${type.name}" requests for you. Talk to your HR team.` : `You have already made ${used} "${type.name}" request${used === 1 ? "" : "s"} this month; the limit is ${allowed}. Talk to your HR team if you need more.`);
 }
+
+export interface LimitRow { key: string; label: string; company: number | null }
+/** The limits a company has, for the "Request limits" boxes on the add-employee form and the profile. */
+export async function limitRows(companyId: string): Promise<LimitRow[]> {
+  const [settings, types] = await Promise.all([
+    db.companySettings.findUnique({ where: { companyId }, select: { wfhDaysPerMonth: true, punchRequestsPerMonth: true } }),
+    db.requestType.findMany({ where: { companyId, isActive: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true, perMonth: true } }),
+  ]);
+  return [
+    { key: LIMIT_WFH, label: "Work-from-home days", company: settings?.wfhDaysPerMonth ?? null },
+    { key: LIMIT_PUNCH, label: "Missed punch / correction requests", company: settings?.punchRequestsPerMonth ?? null },
+    ...types.map((t) => ({ key: typeLimitKey(t.id), label: `${t.name} requests`, company: t.perMonth })),
+  ];
+}
+/**
+ * Saves the "limit|<key>" boxes of a form for one employee: a number (0-99) becomes that person's own limit,
+ * an empty box removes it (the company's limit applies). Returns how many own limits were set and removed.
+ */
+export async function saveLimitFields(companyId: string, employeeId: string, fd: FormData): Promise<{ set: number; cleared: number }> {
+  const valid = new Set((await limitRows(companyId)).map((r) => r.key));
+  let set = 0, cleared = 0;
+  for (const [k, v] of fd.entries()) {
+    if (!k.startsWith("limit|") || typeof v !== "string") continue;
+    const key = k.slice(6);
+    if (!valid.has(key)) continue;
+    if (v.trim() === "") { cleared += (await db.employeeLimit.deleteMany({ where: { employeeId, key } })).count; continue; }
+    const n = Math.round(Number(v));
+    if (!Number.isFinite(n) || n < 0 || n > 99) throw new UserError("A limit must be a number from 0 to 99, or empty.");
+    await db.employeeLimit.upsert({ where: { employeeId_key: { employeeId, key } }, update: { perMonth: n }, create: { companyId, employeeId, key, perMonth: n } });
+    set++;
+  }
+  return { set, cleared };
+}
