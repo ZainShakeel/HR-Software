@@ -1,5 +1,6 @@
 /** Who is signed in. Wraps the whole app; screens read it with useAuth(). */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { unregisterPush } from "./push";
 import { api, loadToken, saveToken, setSignedOutHandler, type User } from "./api";
 
 interface Auth { user: User | null; ready: boolean; signIn: (email: string, password: string, code?: string) => Promise<void>; signOut: () => Promise<void>; refresh: () => Promise<void> }
@@ -24,7 +25,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await saveToken(r.token);
     setUser(r.user);
   }, []);
-  const signOut = useCallback(async () => { await saveToken(null); setUser(null); }, []);
+  const signOut = useCallback(async () => { await unregisterPush(); await saveToken(null); setUser(null); }, []);
   const refresh = useCallback(async () => { setUser(await api<User>("me")); }, []);
 
   const value = useMemo(() => ({ user, ready, signIn, signOut, refresh }), [user, ready, signIn, signOut, refresh]);

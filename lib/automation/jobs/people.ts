@@ -1,6 +1,7 @@
 import type { AutomationJob } from "..";
 import { db } from "../../db";
 import { addDays, diffDays, fmtDate, today } from "../../dates";
+import { pushToUsers } from "@/lib/push";
 import { fullName } from "../../format";
 
 type Note = { title: string; body?: string; link?: string; type?: "INFO" | "SUCCESS" | "WARNING" | "ACTION" };
@@ -44,6 +45,7 @@ const reminders: AutomationJob = {
       const fresh = ids.filter((id) => !skip.has(id));
       if (!fresh.length) return;
       await db.notification.createMany({ data: fresh.map((userId) => ({ userId, title: n.title, body: n.body, link: n.link, type: n.type ?? "INFO" })) });
+      void pushToUsers(fresh, n);
       sent += fresh.length;
     }
 

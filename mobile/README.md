@@ -47,3 +47,20 @@ npx expo export --platform web      # a browser build in dist/, used for the aut
 
 Push notifications, photo upload, attendance correction requests, expense and loan requests, and offline use.
 Dates on the leave form are typed (YYYY-MM-DD) with quick buttons; there is no calendar picker yet.
+
+## Push notifications
+
+The server pushes every in-app notification (leave decisions, payslips, roster changes, reminders) to the
+phones of that user through Expo's push service. The app registers its token after sign-in
+(`src/lib/push.ts`) and a tapped notification opens the matching screen.
+
+Android needs a free Firebase project, once:
+
+1. https://console.firebase.google.com -> Add project -> add an Android app with package name `co.nexhr.app`.
+2. Download `google-services.json` and put it in this `mobile/` folder (commit it).
+3. Firebase -> Project settings -> Service accounts -> Generate new private key. Keep that JSON file out of git.
+4. https://expo.dev -> project `nexhr` -> Credentials -> Android -> FCM V1 service account key -> upload the JSON from step 3.
+5. Build a new APK: `npx eas-cli build -p android --profile preview`.
+
+Without `google-services.json` the app builds and works as before; it just does not receive push notifications.
+Push does not work in Expo Go on Android; use an EAS build.

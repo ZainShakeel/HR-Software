@@ -9,6 +9,7 @@ import { UserError } from "../action";
 import { getDayMatrix, summarize } from "../calendar";
 import { daysInMonth, dow, fiscalYearOf, monthName, monthRange, today } from "../dates";
 import { fullName, round2 } from "../format";
+import { pushNotes } from "@/lib/push";
 import { LINE, computePayslip, fiscalMonthIndex, fiscalMonthsUpTo, taxableOfLines, type PayslipResult, type TaxSlabLike } from "./calc";
 
 export { calcAnnualTax, computePayslip } from "./calc";
@@ -282,7 +283,7 @@ export async function markPayrollPaid(runId: string, actorName: string): Promise
       const userId = userOf.get(c.employeeId);
       if (userId) notes.push({ userId, title: `Your ${c.type === "ADVANCE" ? "salary advance" : "loan"} is fully repaid`, body: `The final instalment was deducted in the ${label} payroll.`, link: "/loans", type: "SUCCESS" });
     }
-    if (notes.length) await db.notification.createMany({ data: notes });
+    if (notes.length) { await db.notification.createMany({ data: notes }); void pushNotes(notes); }
   } catch (e) {
     console.error("[payroll] notify", e);
   }

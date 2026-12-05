@@ -14,6 +14,7 @@
  *   GET  payslips                                                   -> list
  *   GET  payslips/:id                                               -> one payslip with lines
  *   GET  notifications              POST notifications/read
+ *   POST push/register              { token, platform }            POST push/unregister { token }
  *   GET  announcements
  *   GET  approvals                  (managers and admins)           -> pending leave requests
  *   POST approvals/leave/:id        { approve, note? }
@@ -28,6 +29,7 @@ import { UserError } from "@/lib/action";
 import type { Session } from "@/lib/session";
 import { createMobileToken, mobileSession } from "@/lib/mobile/auth";
 import { checkSecondStep } from "@/lib/two-step";
+import { registerPushToken } from "@/lib/push";
 import { getTeamIds, isAdmin, isManager } from "@/lib/permissions";
 import { checkIn, checkOut, getPunchState } from "@/lib/attendance/engine";
 import { getDayMatrix, summarize, DAY_LABEL } from "@/lib/calendar";
@@ -232,6 +234,17 @@ async function handle(req: Request, path: string[]): Promise<Response> {
       const items = await db.notification.findMany({ where: { userId: s.userId }, orderBy: { createdAt: "desc" }, take: 60 });
       return json({ notifications: items.map((n) => ({ id: n.id, title: n.title, body: n.body, type: n.type, read: !!n.readAt, createdAt: n.createdAt.toISOString() })) });
     }
+    case "POST push/register": {
+      // The phone hands over its Expo push token after sign-in.
+      const ok = await registerPushToken(s.userId, text(body, "token"), text(body, "platform"));
+      if (!ok) throw new UserError("That is not a valid push token.");
+      return json({ message: "Push notifications are on for this phone" });
+    }
+    case "POST push/unregister": {
+      await db.pushToken.deleteMany({ where: { userId: s.userId, token: text(body, "token") } });
+      return json({ message: "Push notifications are off for this phone" });
+    }
+
     case "POST notifications/read": await db.notification.updateMany({ where: { userId: s.userId, readAt: null }, data: { readAt: new Date() } }); return json({ message: "Marked as read" });
 
     case "GET announcements": {

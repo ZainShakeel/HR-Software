@@ -1,6 +1,7 @@
 import { db } from "./db";
 import type { Session } from "./session";
 import { SUBDOMAINS_ENABLED, tenantUrl } from "./tenant-host";
+import { pushToUsers } from "./push";
 
 type Note = { title: string; body?: string; link?: string; type?: "INFO" | "SUCCESS" | "WARNING" | "ACTION" };
 
@@ -9,6 +10,7 @@ export async function notifyUsers(userIds: (string | null | undefined)[], n: Not
   const ids = [...new Set(userIds.filter(Boolean) as string[])];
   if (!ids.length) return;
   await db.notification.createMany({ data: ids.map((userId) => ({ userId, title: n.title, body: n.body, link: n.link, type: n.type ?? "INFO" })) });
+  void pushToUsers(ids, n); // also to their phones; never blocks or fails the caller
 }
 /** In-app notification for employees (by employee id). */
 export async function notifyEmployees(employeeIds: (string | null | undefined)[], n: Note) {

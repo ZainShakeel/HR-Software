@@ -217,6 +217,7 @@ model User {
   platformRole       String         @default("OWNER")
   platformSections   String[]       @default([])
   avatar             UserAvatar?
+  pushTokens PushToken[]
   /// Two-step verification (authenticator app). The secret is stored encrypted; recovery codes as hashes.
   totpSecret         String?
   totpEnabled        Boolean        @default(false)
@@ -1559,4 +1560,17 @@ model RosterEntry {
 
   @@unique([employeeId, date])
   @@index([companyId, date])
+}
+
+/// A phone that should receive push notifications for a user (Expo push token from the mobile app).
+model PushToken {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token      String   @unique
+  platform   String   @default("android")
+  createdAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+
+  @@index([userId])
 }
