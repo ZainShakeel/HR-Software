@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { Bento } from "@/components/marketing/Bento";
 import { AUTOMATIONS, FAQS } from "@/components/marketing/content";
-import { HeroComposition } from "@/components/marketing/HeroComposition";
 import { HeroVideo } from "@/components/marketing/HeroVideo";
 import { Counter } from "@/components/marketing/motion";
 import { Container, CtaBand, Faq, PrimaryCta, SecondaryCta, SectionHeading, textLink, textLinkOnDark } from "@/components/marketing/parts";
@@ -38,7 +37,7 @@ export default async function HomePage() {
   const [plans, discount] = await Promise.all([getPublicPlans(), getPlanDiscount()]);
   return (
     <>
-      {/* Hero: navy, with the product showcase rising out of it into the next section on wide screens */}
+      {/* Hero: navy, with the real dashboards rising out of it into the next section on wide screens */}
       <section className="mk-dark relative">
         <div aria-hidden className="absolute inset-0 overflow-hidden">
           <div className="mk-hero-bg absolute inset-0" />
@@ -76,21 +75,15 @@ export default async function HomePage() {
               ))}
             </ul>
           </div>
-          <div className="relative z-10 mt-14 sm:mt-16 lg:-mb-40 lg:mt-14"><HeroComposition /></div>
+          {/* Real dashboards, one per role, rising out of the hero into the next section on wide screens */}
+          <div id="dashboards" className="relative z-10 mt-14 scroll-mt-24 sm:mt-16 lg:-mb-40 lg:mt-16"><RoleShowcase roles={ROLE_SCREENS} /></div>
         </Container>
       </section>
 
-      {/* Dashboards by role, and facts */}
-      <section aria-labelledby="how-title" className="mk-wash">
-        <Container className={`${pad} lg:pt-64`}>
-          <div data-reveal className="mx-auto max-w-2xl text-center">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-brand-600">Inside the product</p>
-            <h2 id="how-title" className="mt-4 font-display text-[34px] font-bold leading-[1.1] tracking-tight text-ink sm:text-[46px]">A dashboard <span className="text-brand-600">for every role</span></h2>
-            <p className={`mt-5 ${lead}`}>Owners, HR, managers and employees each sign in to their own view of the same company.</p>
-          </div>
-          <div data-reveal className="mt-12 lg:mt-16"><RoleShowcase roles={ROLE_SCREENS} /></div>
-
-          <dl data-reveal className="mk-dark mt-10 grid grid-cols-2 overflow-hidden rounded-3xl bg-noir-900 lg:mt-14 lg:grid-cols-4">
+      {/* Facts */}
+      <section aria-label="NexHR in numbers" className="mk-wash">
+        <Container className="py-14 sm:py-20 lg:pb-24 lg:pt-56">
+          <dl data-reveal className="mk-dark grid grid-cols-2 overflow-hidden rounded-3xl bg-noir-900 lg:grid-cols-4">
             {FACTS.map((f, i) => (
               <div key={f.label} className={`flex flex-col-reverse justify-end px-6 py-8 sm:px-8 sm:py-10 ${i % 2 ? "border-l border-white/10" : ""} ${i > 1 ? "border-t border-white/10 lg:border-t-0" : ""} ${i === 2 ? "lg:border-l lg:border-white/10" : ""}`}>
                 <dt className="mt-2 text-[13.5px] leading-snug text-white/60">{f.label}</dt>

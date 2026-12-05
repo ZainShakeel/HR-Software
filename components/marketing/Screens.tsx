@@ -86,7 +86,7 @@ export function RoleShowcase({ roles }: { roles: RoleScreen[] }) {
   const tone = ROLE_TONE[r.key] ?? ROLE_TONE.hr;
 
   return (
-    <div className="rs-stage mk-dark relative overflow-hidden rounded-[28px] bg-[#0B0F2B] px-4 pb-8 pt-7 sm:rounded-[36px] sm:px-8 sm:pb-12 sm:pt-10 lg:px-12 lg:pb-14"
+    <div className="rs-stage mk-dark relative overflow-hidden rounded-[28px] border border-white/10 bg-[#0B0F2B] px-4 pb-8 pt-7 sm:rounded-[36px] sm:px-8 sm:pb-12 sm:pt-10 lg:px-12 lg:pb-14"
       onPointerEnter={() => setHover(true)} onPointerLeave={() => setHover(false)}>
       {/* glow and grid */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
