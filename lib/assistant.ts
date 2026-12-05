@@ -31,6 +31,11 @@ Modules:
 - Performance: goals and review cycles.
 - Assets, documents and letters, policy acknowledgements, helpdesk tickets, announcements.
 - Reports with CSV export, automation jobs and an audit log.
+- Biometric attendance: upload the log file from a fingerprint or face machine, or connect a ZKTeco-style machine that sends punches by itself. The direct machine connection is new and each machine model is confirmed during setup.
+- Shift roster: a weekly schedule with a different shift or day off per date. Flexible-hours shifts, late grace and early-leave grace are set by the company.
+- Company-defined requests: the company creates its own request types (ID card, salary certificate, equipment and so on), chooses who approves each, and can set monthly limits per employee, including work-from-home days.
+- Payroll extras: bulk salary increment, bulk bonus, a yearly salary and tax certificate for each employee, and payslips by e-mail.
+- Security: two-step verification with an authenticator app, and an API with keys for integrations.
 
 Roles: company owner and HR admin (everything in the company), manager (their own team: approvals, team attendance), employee (self-service: attendance, leave, payslips, requests).
 
@@ -38,13 +43,13 @@ Each company gets its own workspace address and its own data, separate from othe
 
 Currencies: the company chooses its currency (USD, EUR, GBP, AED, SAR, PKR, INR, CAD, AUD). Tax slabs and deductions are set by each company in settings, so payroll can follow local rules.
 
-Mobile: NexHR installs on Android and iPhone from the browser as an app (Add to Home Screen). There is no App Store or Play Store listing yet.
+Mobile: NexHR installs on Android and iPhone from the browser as an app (Add to Home Screen). There is also an Android app with push notifications, provided by our team; it is not yet listed on the Play Store or App Store.
 
 Free trial: 14 days, every module included, no card needed. Start at /register. Yearly plans cost ten months for twelve.
 
 Setup: sign up, add employees (one by one or by CSV import), set shifts and leave policies, then run payroll. The team offers guided setup.
 
-Not available today (say so plainly if asked): biometric device integration, built-in online payment collection, accounting-software integrations, native store apps.
+Not available today (say so plainly if asked): built-in online payment collection, ready-made accounting-software integrations (an API is available instead), Play Store and App Store listings.
 
 Contact: phone and WhatsApp ${SUPPORT_PHONE}, or the contact form at /contact. A demo can be booked on WhatsApp.
 `.trim();
@@ -129,8 +134,10 @@ const TOPICS: { match: RegExp; answer: string | ((pricing: string) => string) }[
     answer: "NexHR works for companies in any country. You choose your currency (USD, EUR, GBP, AED, SAR, PKR, INR, CAD or AUD) and set your own tax slabs and deductions, so payroll follows your local rules." },
   { match: /\b(secure|security|safe|privacy|data|backup|hosted|cloud)\b/i,
     answer: "Each company has its own workspace address and its data is kept separate from every other company. Access depends on role: employees see only their own records, managers their team, and HR admins the company. The privacy policy is at /privacy." },
-  { match: /\b(biometric|device|machine|fingerprint|integration|integrations|quickbooks|accounting|api)\b/i,
-    answer: `Biometric device and accounting-software integrations are not available today. Attendance is recorded from the web or the installed app, optionally limited to your office location. If an integration is important for you, tell our team on ${SUPPORT_PHONE} and they can confirm what is planned.` },
+  { match: /\b(biometric|device|machine|fingerprint|zkteco)\b/i,
+    answer: `Yes. You can upload the attendance log from any fingerprint or face machine, and ZKTeco-style machines can send punches to NexHR by themselves. The direct connection is new, so our team confirms your machine model during setup: ${SUPPORT_PHONE}.` },
+  { match: /\b(integration|integrations|quickbooks|accounting|api)\b/i,
+    answer: `NexHR has an API with keys, so your own systems can read employees, attendance, leave and payroll and send attendance punches. Ready-made connections to accounting software are not available today. If one is important for you, tell our team on ${SUPPORT_PHONE}.` },
   { match: /\b(setup|set up|start|started|begin|implement\w*|import|migrat\w*|how long|training)\b/i,
     answer: "Sign up, add your employees one by one or by CSV import, set shifts and leave policies, and you are ready to run payroll. Our team offers guided setup if you would like help with the first month." },
   { match: /\b(manager|employee|admin|role|roles|permission|permissions|portal|self.?service)\b/i,
