@@ -10,7 +10,7 @@ import { PricingCards } from "@/components/marketing/PricingCards";
 import { ProductTour } from "@/components/marketing/ProductTour";
 import { Reviews } from "@/components/marketing/Reviews";
 import { TaxCalculator } from "@/components/marketing/TaxCalculator";
-import { RoleShowcase } from "@/components/marketing/Screens";
+import { HeroScreens } from "@/components/marketing/Screens";
 import { ROLE_SCREENS } from "@/components/marketing/content";
 import { getPlanDiscount, getPublicPlans } from "@/lib/platform/public-plans";
 
@@ -53,7 +53,7 @@ export default async function HomePage() {
           <div className="mk-grid-dark absolute inset-0 opacity-60" />
           <div className="mk-arcs absolute inset-x-0 bottom-0 top-[30%]" />
         </div>
-        <Container className="relative pb-16 pt-28 sm:pb-24 sm:pt-36 lg:pb-0 lg:pt-44">
+        <Container className="relative flow-root pb-0 pt-28 sm:pt-36 lg:pt-44">
           <div className="mx-auto max-w-5xl text-center">
             <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 text-[12px] font-medium uppercase tracking-[0.16em] text-white/80">
               <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-brand-300" />HR and payroll for growing teams
@@ -75,14 +75,23 @@ export default async function HomePage() {
               ))}
             </ul>
           </div>
-          {/* Real dashboards, one per role, rising out of the hero into the next section on wide screens */}
-          <div id="dashboards" className="relative z-10 mt-14 scroll-mt-24 sm:mt-16 lg:-mb-40 lg:mt-16"><RoleShowcase roles={ROLE_SCREENS} /></div>
+          {/* Real dashboards, one per role: the frame is half inside the hero and half over the next section.
+              --hs-w is the frame width; half of the picture height is about 0.31 of it. */}
+          <style>{`
+            :root { --hs-w: min(1040px, calc(100vw - 2.5rem)); }
+            @media (min-width: 640px) { :root { --hs-w: min(1040px, calc(100vw - 4rem)); } }
+            .hs-frame { width: var(--hs-w); max-width: 100%; }
+            .hs-overlap { margin-bottom: calc(var(--hs-w) * -0.31 - 4.5rem); }
+            .hs-after { padding-top: calc(var(--hs-w) * 0.31 + 8rem); }
+            @media (max-width: 639px) { .hs-overlap { margin-bottom: calc(var(--hs-w) * -0.31 - 6.5rem); } .hs-after { padding-top: calc(var(--hs-w) * 0.31 + 9.5rem); } }
+          `}</style>
+          <div id="dashboards" className="hs-overlap relative z-10 mt-12 scroll-mt-24 sm:mt-14"><HeroScreens roles={ROLE_SCREENS} /></div>
         </Container>
       </section>
 
       {/* Facts */}
       <section aria-label="NexHR in numbers" className="mk-wash">
-        <Container className="py-14 sm:py-20 lg:pb-24 lg:pt-56">
+        <Container className="hs-after pb-14 sm:pb-20 lg:pb-24">
           <dl data-reveal className="mk-dark grid grid-cols-2 overflow-hidden rounded-3xl bg-noir-900 lg:grid-cols-4">
             {FACTS.map((f, i) => (
               <div key={f.label} className={`flex flex-col-reverse justify-end px-6 py-8 sm:px-8 sm:py-10 ${i % 2 ? "border-l border-white/10" : ""} ${i > 1 ? "border-t border-white/10 lg:border-t-0" : ""} ${i === 2 ? "lg:border-l lg:border-white/10" : ""}`}>
