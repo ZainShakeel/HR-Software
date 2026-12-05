@@ -15,6 +15,7 @@ import { appUrl, notifyAdmins, sendMail } from "@/lib/notify";
 import { runJob } from "@/lib/automation";
 import { JOBS } from "@/lib/automation/jobs";
 import { PLATFORM_TZ, platformAudit, tempPassword } from "@/lib/platform";
+import { clearPublicCache } from "@/lib/platform/public-plans";
 import { periodEnd } from "@/lib/platform/billing";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -283,7 +284,7 @@ export async function savePlan(_: ActionResult | null, fd: FormData): Promise<Ac
     await platformAudit(s, id ? "UPDATE" : "CREATE", "Plan", id || null, `Plan ${name} (${code}) ${id ? "updated" : "created"}`);
     refresh();
     // Plans appear on the public site (home, pricing, sign-up) and in every tenant billing page: refresh them all now.
-    revalidatePath("/", "layout");
+    revalidatePath("/", "layout"); clearPublicCache();
     return id ? "Plan updated" : "Plan created";
   });
 }
@@ -299,7 +300,7 @@ export async function deletePlan(id: string): Promise<ActionResult> {
     await platformAudit(s, "DELETE", "Plan", id, `Plan ${plan.name} (${plan.code}) deleted`);
     refresh();
     // Plans appear on the public site (home, pricing, sign-up) and in every tenant billing page: refresh them all now.
-    revalidatePath("/", "layout");
+    revalidatePath("/", "layout"); clearPublicCache();
     return "Plan deleted";
   });
 }
@@ -417,7 +418,7 @@ export async function saveTestimonial(_: ActionResult | null, fd: FormData): Pro
     const data = { name, quote, rating, role: optStr(fd, "role"), company: optStr(fd, "company"), headline: optStr(fd, "headline"), sortOrder: Math.round(numOf(fd, "sortOrder", 0)), isPublished: bool(fd, "isPublished") };
     if (id) await db.testimonial.update({ where: { id }, data }); else await db.testimonial.create({ data });
     await platformAudit(s, id ? "UPDATE" : "CREATE", "Testimonial", id || null, `${id ? "Updated" : "Added"} review by ${name}${data.isPublished ? " (published)" : ""}`);
-    revalidatePath("/", "layout");
+    revalidatePath("/", "layout"); clearPublicCache();
     return data.isPublished ? "Saved and published on the website" : "Saved as a draft";
   });
 }
@@ -426,7 +427,7 @@ export async function setTestimonialPublished(id: string, published: boolean): P
     const s = await requirePlatform("reviews");
     const t = await db.testimonial.update({ where: { id }, data: { isPublished: published } });
     await platformAudit(s, "UPDATE", "Testimonial", id, `${published ? "Published" : "Unpublished"} review by ${t.name}`);
-    revalidatePath("/", "layout");
+    revalidatePath("/", "layout"); clearPublicCache();
     return published ? "Published on the website" : "Removed from the website";
   });
 }
@@ -435,7 +436,7 @@ export async function deleteTestimonial(id: string): Promise<ActionResult> {
     const s = await requirePlatform("reviews");
     const t = await db.testimonial.delete({ where: { id } });
     await platformAudit(s, "DELETE", "Testimonial", id, `Deleted review by ${t.name}`);
-    revalidatePath("/", "layout");
+    revalidatePath("/", "layout"); clearPublicCache();
     return "Review deleted";
   });
 }
@@ -499,7 +500,7 @@ export async function saveOffer(_: ActionResult | null, fd: FormData): Promise<A
       ]);
     } else await db.offer.create({ data });
     await platformAudit(s, id ? "UPDATE" : "CREATE", "Offer", id || null, `${id ? "Updated" : "Created"} website offer "${data.name}"`);
-    revalidatePath("/platform/offers"); revalidatePath("/", "layout");
+    revalidatePath("/platform/offers"); revalidatePath("/", "layout"); clearPublicCache();
     return id ? "Offer saved" : "Offer created as a draft";
   });
 }
@@ -513,7 +514,7 @@ export async function addOfferFromTemplate(template: string): Promise<ActionResu
     const endsAt = t.key === "deadline" || t.key === "glow" ? new Date(Date.now() + 14 * 86_400_000) : null;
     await db.offer.create({ data: { ...rest, template: t.key, placement: "section", endsAt, bullets: bullets as unknown as Prisma.InputJsonValue } });
     await platformAudit(s, "CREATE", "Offer", null, `Added website offer from the "${t.label}" layout`);
-    revalidatePath("/platform/offers"); revalidatePath("/", "layout");
+    revalidatePath("/platform/offers"); revalidatePath("/", "layout"); clearPublicCache();
     return "Added as a draft. Edit it, then activate it.";
   });
 }
@@ -529,7 +530,7 @@ export async function setOfferActive(id: string, active: boolean): Promise<Actio
       db.offer.update({ where: { id }, data: { isActive: active } }),
     ]);
     await platformAudit(s, "UPDATE", "Offer", id, `${active ? "Activated" : "Switched off"} website offer "${offer.name}"`);
-    revalidatePath("/platform/offers"); revalidatePath("/", "layout");
+    revalidatePath("/platform/offers"); revalidatePath("/", "layout"); clearPublicCache();
     return active ? "This offer is now live on the website" : "Offer switched off";
   });
 }
@@ -538,7 +539,7 @@ export async function deleteOffer(id: string): Promise<ActionResult> {
     const s = await requirePlatform("offers");
     const offer = await db.offer.delete({ where: { id } });
     await platformAudit(s, "DELETE", "Offer", id, `Deleted website offer "${offer.name}"`);
-    revalidatePath("/platform/offers"); revalidatePath("/", "layout");
+    revalidatePath("/platform/offers"); revalidatePath("/", "layout"); clearPublicCache();
     return "Offer deleted";
   });
 }
@@ -551,7 +552,7 @@ export async function swapOfferOrder(): Promise<ActionResult> {
     if (live.length === 0) throw new UserError("Activate an offer first.");
     await db.$transaction(live.map((o) => db.offer.update({ where: { id: o.id }, data: { placement: placementOf(o.placement) === "section" ? "second" : "section" } })));
     await platformAudit(s, "UPDATE", "Offer", null, "Swapped the 1st and 2nd website pop-ups");
-    revalidatePath("/platform/offers"); revalidatePath("/", "layout");
+    revalidatePath("/platform/offers"); revalidatePath("/", "layout"); clearPublicCache();
     return "Order swapped";
   });
 }

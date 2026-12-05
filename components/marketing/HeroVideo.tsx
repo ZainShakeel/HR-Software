@@ -1,7 +1,8 @@
 "use client";
 /**
  * Background footage for the home hero: a short playlist of muted clips that cross-fade into each other.
- * Decorative only. It plays on phones and desktops alike. It is skipped for visitors who asked for reduced motion
+ * Decorative only. It plays on phones and desktops alike; the page shows /hero/poster.webp (the first frame) underneath
+ * from the first paint, and on phones the footage starts a few seconds after the page has loaded. It is skipped for visitors who asked for reduced motion
  * or data saving (and when the phone refuses autoplay, e.g. in Low Power Mode), and it pauses while the hero is off
  * screen; in those cases the navy hero background underneath is what shows.
  *
@@ -27,10 +28,17 @@ export function HeroVideo() {
   useEffect(() => {
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     const saver = (navigator as unknown as { connection?: { saveData?: boolean } }).connection?.saveData === true;
+    const phone = window.matchMedia("(max-width: 767px)").matches;
     const decide = () => setEnabled(!calm.matches && !saver);
-    decide();
+    // Desktop starts at once. On phones the poster (first frame) is already on screen, so the footage waits
+    // for the page to finish loading plus a moment, and never competes with the first paint.
+    let timer = 0;
+    const later = () => { timer = window.setTimeout(decide, 3000); };
+    if (!phone) decide();
+    else if (document.readyState === "complete") later();
+    else window.addEventListener("load", later, { once: true });
     calm.addEventListener("change", decide);
-    return () => calm.removeEventListener("change", decide);
+    return () => { calm.removeEventListener("change", decide); window.removeEventListener("load", later); window.clearTimeout(timer); };
   }, []);
 
   // Play the active clip from its start and queue the following one.

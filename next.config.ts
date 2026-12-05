@@ -5,7 +5,8 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   // Company subdomains in local development (acme.localhost:3000)
   allowedDevOrigins: ["*.localhost"],
-  experimental: { serverActions: { bodySizeLimit: "6mb" } },
+  // inlineCss: the stylesheets are small, so they ship inside the HTML instead of as render-blocking requests
+  experimental: { serverActions: { bodySizeLimit: "6mb" }, inlineCss: true },
   serverExternalPackages: ["@prisma/client", "bcryptjs"],
 };
 

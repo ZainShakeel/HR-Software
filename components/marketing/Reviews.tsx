@@ -4,6 +4,7 @@
  */
 import { Star } from "lucide-react";
 import { db } from "@/lib/db";
+import { cachedPublic } from "@/lib/platform/public-plans";
 
 export interface ReviewItem { id: string; name: string; role: string | null; company: string | null; headline: string | null; quote: string; rating: number; /** "highlight" cards describe the product: no stars, no person */ kind?: "review" | "highlight" }
 
@@ -93,7 +94,7 @@ const HIGHLIGHTS: ReviewItem[] = ([
 
 /** Public section: genuine reviews once any are published, otherwise the product highlights. */
 export async function Reviews() {
-  const reviews: ReviewItem[] = await db.testimonial.findMany({ where: { isPublished: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }], take: 60 }).catch(() => []);
+  const reviews: ReviewItem[] = await cachedPublic("reviews", () => db.testimonial.findMany({ where: { isPublished: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }], take: 60 })).catch(() => []);
   const real = reviews.length > 0;
   const avg = real ? reviews.reduce((x, r) => x + r.rating, 0) / reviews.length : 0;
   return (

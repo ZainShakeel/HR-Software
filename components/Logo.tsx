@@ -11,7 +11,7 @@ const MARK_RATIO = 407 / 256;
 
 /** The icon alone. `size` is its height in px. */
 export function LogoMark({ size = 32, className }: { size?: number; className?: string }) {
-  return <img src="/nexhr-mark.png" alt="NexHR" width={Math.round(size * MARK_RATIO)} height={size} className={cn("shrink-0", className)} style={{ height: size, width: "auto" }} />;
+  return <img src="/nexhr-mark.webp" alt="NexHR" width={Math.round(size * MARK_RATIO)} height={size} className={cn("shrink-0", className)} style={{ height: size, width: "auto" }} />;
 }
 
 /**
@@ -22,8 +22,8 @@ export function Logo({ size = 32, onDark, className }: { size?: number; onDark?:
   const h = Math.round(size * 1.2), w = Math.round(h * BRAND_RATIO);
   return (
     <span className={cn("relative inline-block shrink-0 align-middle", className)} style={{ width: w, height: h }}>
-      <img src="/nexhr-brand-light.png" alt="NexHR" width={w} height={h} className={cn("absolute inset-0 h-full w-full transition-opacity duration-200", onDark ? "opacity-0" : "opacity-100")} />
-      <img src="/nexhr-brand-dark.png" alt="" aria-hidden width={w} height={h} className={cn("absolute inset-0 h-full w-full transition-opacity duration-200", onDark ? "opacity-100" : "opacity-0")} />
+      <img src="/nexhr-brand-light.webp" alt="NexHR" width={w} height={h} className={cn("absolute inset-0 h-full w-full transition-opacity duration-200", onDark ? "opacity-0" : "opacity-100")} />
+      <img src="/nexhr-brand-dark.webp" alt="" aria-hidden width={w} height={h} decoding="async" className={cn("absolute inset-0 h-full w-full transition-opacity duration-200", onDark ? "opacity-100" : "opacity-0")} />
     </span>
   );
 }

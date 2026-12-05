@@ -45,32 +45,37 @@ export default async function HomePage() {
       <section className="mk-dark relative">
         <div aria-hidden className="absolute inset-0 overflow-hidden">
           <div className="mk-hero-bg absolute inset-0" />
+          {/* First frame of the footage, so the hero looks right before (and without) the video */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/hero/poster.webp" alt="" width={960} height={540} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-noir-950/70" />
+          <div className="absolute inset-0 bg-gradient-to-b from-noir-950/50 via-transparent to-noir-900" />
           <HeroVideo />
           <div className="mk-grid-dark absolute inset-0 opacity-60" />
           <div className="mk-arcs absolute inset-x-0 bottom-0 h-[70%]" />
         </div>
         <Container className="relative pb-16 pt-28 sm:pb-24 sm:pt-36 lg:pb-0 lg:pt-44">
           <div className="mx-auto max-w-5xl text-center">
-            <p data-reveal className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 text-[12px] font-medium uppercase tracking-[0.16em] text-white/80">
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-1.5 text-[12px] font-medium uppercase tracking-[0.16em] text-white/80">
               <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-brand-300" />HR and payroll for growing teams
             </p>
-            <h1 data-reveal style={d(80)} className="mt-7 font-display text-[clamp(2.75rem,7.6vw,6rem)] font-light leading-[1] tracking-[-0.045em] text-white">
+            <h1 className="mt-7 font-display text-[clamp(2.75rem,7.6vw,6rem)] font-light leading-[1] tracking-[-0.045em] text-white">
               People, time and pay, <span className="font-semibold text-brand-200">in perfect order.</span>
             </h1>
-            <p data-reveal style={d(160)} className="mx-auto mt-7 max-w-2xl text-[17px] leading-relaxed text-white/70 sm:text-lg">
+            <p className="mx-auto mt-7 max-w-2xl text-[17px] leading-relaxed text-white/70 sm:text-lg">
               NexHR keeps employee records, geofenced attendance, leave and payroll in one workspace, so the month closes from real data instead of spreadsheets.
             </p>
-            <div data-reveal style={d(240)} className="mt-9 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+            <div className="mt-9 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
               <Link href="/register" className="mk-cta-glow inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-brand-600 px-7 text-[15px] font-semibold text-white transition-colors hover:bg-brand-500">Start free trial<ArrowRight className="h-4 w-4" aria-hidden /></Link>
               <Link href="#tour" className="inline-flex h-12 items-center justify-center rounded-lg border border-white/20 px-7 text-[15px] font-semibold text-white transition-colors hover:border-white/40 hover:bg-white/[0.06]">Take the product tour</Link>
             </div>
-            <ul data-reveal style={d(320)} className="mx-auto mt-10 grid max-w-3xl gap-y-2 text-[13px] text-white/70 sm:grid-cols-[auto_auto_auto] sm:justify-center sm:divide-x sm:divide-white/15">
+            <ul className="mx-auto mt-10 grid max-w-3xl gap-y-2 text-[13px] text-white/70 sm:grid-cols-[auto_auto_auto] sm:justify-center sm:divide-x sm:divide-white/15">
               {["14-day free trial", "No card required", "Configurable tax and deductions"].map((t) => (
                 <li key={t} className="flex items-center justify-center gap-2 sm:whitespace-nowrap sm:px-6 lg:px-9"><Check className="h-4 w-4 shrink-0 text-brand-300" aria-hidden />{t}</li>
               ))}
             </ul>
           </div>
-          <div data-reveal style={d(200)} className="relative z-10 mt-14 sm:mt-16 lg:-mb-40 lg:mt-14"><HeroComposition /></div>
+          <div className="relative z-10 mt-14 sm:mt-16 lg:-mb-40 lg:mt-14"><HeroComposition /></div>
         </Container>
       </section>
 

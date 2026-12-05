@@ -16,7 +16,7 @@ export function UpdatesForm() {
         <button type="submit" disabled={pending} aria-label="Subscribe" className="grid w-11 shrink-0 place-items-center bg-brand-600 text-white hover:bg-brand-500 disabled:opacity-60">{pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}</button>
       </div>
       {state && !state.ok && <p role="alert" className="mt-2 text-[12.5px] text-red-300">{state.error}</p>}
-      <p className="mt-2 text-[12px] text-white/45">Occasional news about new features. No spam.</p>
+      <p className="mt-2 text-[12px] text-white/70">Occasional news about new features. No spam.</p>
     </form>
   );
 }
