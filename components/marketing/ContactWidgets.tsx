@@ -158,7 +158,8 @@ export function ContactWidgets({ email = "sales@nexhr.app" }: { email?: string }
 /**
  * Small pop-up above the WhatsApp button that takes visitors to the Get the app page.
  * It pops in shortly after the page loads; closing it hides it for the rest of the visit.
- * Not shown on the app page itself or when the site is already running as the installed app.
+ * Not shown on phones (it covered the hero buttons; the footer has an install button), on the app page itself,
+ * or when the site is already running as the installed app.
  */
 function GetAppChip() {
   const pathname = usePathname();
@@ -174,7 +175,7 @@ function GetAppChip() {
   const close = () => { setShow(false); try { sessionStorage.setItem("nexhr_app_chip", "0"); } catch { /* ignore */ } };
   if (!show || pathname.startsWith("/get-app")) return null;
   return (
-    <div className="app-chip relative flex items-center">
+    <div className="app-chip relative hidden items-center sm:flex">
       <Link href="/get-app" aria-label="Get the NexHR app" className="group flex items-center gap-2 rounded-full bg-white py-1 pl-1 pr-3.5 shadow-[0_12px_32px_-14px_rgb(14_18_48/0.5)] ring-1 ring-black/5 transition-transform hover:scale-[1.03]">
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-noir-900 text-white"><Smartphone className="h-[18px] w-[18px]" aria-hidden /></span>
         <span className="leading-tight">
