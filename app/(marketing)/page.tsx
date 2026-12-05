@@ -86,10 +86,9 @@ export default async function HomePage() {
           <div data-reveal className="mx-auto max-w-2xl text-center">
             <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-brand-600">Inside the product</p>
             <h2 id="how-title" className="mt-4 font-display text-[34px] font-bold leading-[1.1] tracking-tight text-ink sm:text-[46px]">A dashboard <span className="text-brand-600">for every role</span></h2>
-            <p className={`mt-5 ${lead}`}>Owners, HR, managers and employees each sign in to their own view of the same company. Pick a role to see its real screen.</p>
+            <p className={`mt-5 ${lead}`}>Owners, HR, managers and employees each sign in to their own view of the same company.</p>
           </div>
           <div data-reveal className="mt-12 lg:mt-16"><RoleShowcase roles={ROLE_SCREENS} /></div>
-          <div data-reveal className="mt-8 flex justify-center"><Link href="/features#screens" className={textLink}>See more screens<ArrowRight className="h-4 w-4" aria-hidden /></Link></div>
 
           <dl data-reveal className="mk-dark mt-10 grid grid-cols-2 overflow-hidden rounded-3xl bg-noir-900 lg:mt-14 lg:grid-cols-4">
             {FACTS.map((f, i) => (
