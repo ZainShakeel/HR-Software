@@ -12,6 +12,7 @@ import { Avatar, Badge, PageHeader, Progress, Section, StatCard, StatusBadge } f
 import { PunchCard } from "@/components/attendance/PunchCard";
 import { LatestAnnouncements } from "@/components/announcements/LatestAnnouncements";
 import { Chart } from "@/components/charts/Charts";
+import { decidableWhere } from "@/lib/requests";
 import { ActionTile, List, MiniEmpty, More, Row, SetupChecklist, type SetupStep } from "@/components/dashboard/parts";
 
 export const metadata = { title: "Dashboard" };
@@ -131,7 +132,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const todayRow = series.at(-1);
   const inToday = todayRow ? todayRow.present + todayRow.late : 0;
   const leaveToday = todayRow?.leave ?? 0;
-  const pendingTotal = pLeave + pAttendance + pExpenses + pLoans + pSeparations;
+  // Company-defined requests (ID card, certificates ...) waiting for this person's decision.
+  const pRequests = lead ? await db.staffRequest.count({ where: await decidableWhere(s) }) : 0;
+  const pendingTotal = pLeave + pAttendance + pExpenses + pLoans + pSeparations + pRequests;
   const lastRun = runs[0];
   const trend = admin ? Array.from({ length: 12 }, (_, i) => {
     const first = addMonths(dateOnly(now.getUTCFullYear(), now.getUTCMonth() + 1, 1), i - 11);
@@ -218,6 +221,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               <ActionTile label="Team leave requests" count={pLeave} href="/leave?tab=team" />
               <ActionTile label="Attendance requests" count={pAttendance} href="/attendance?tab=requests" />
               <ActionTile label="Expense claims" count={pExpenses} href="/expenses?tab=approvals" />
+              <ActionTile label="Requests" count={pRequests} href="/requests?tab=approve" />
               <ActionTile label="Reviews to give" count={reviewsToGive} href="/performance" />
             </div>
           </Section>
@@ -257,6 +261,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 <ActionTile label="Leave requests" count={pLeave} href="/leave?tab=team" />
                 <ActionTile label="Attendance requests" count={pAttendance} href="/attendance?tab=requests" />
                 <ActionTile label="Expense claims" count={pExpenses} href="/expenses?tab=approvals" />
+                <ActionTile label="Requests (ID card, certificates ...)" count={pRequests} href="/requests?tab=approve" />
                 <ActionTile label="Loan & advance requests" count={pLoans} href="/loans?tab=requests" />
                 <ActionTile label="Separations" count={pSeparations} href="/offboarding?tab=separations" />
                 <ActionTile label="Open helpdesk tickets" count={openTickets} href="/helpdesk" />

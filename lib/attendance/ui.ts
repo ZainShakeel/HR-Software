@@ -32,6 +32,7 @@ export const REQUEST_TYPES = [
   { value: "MISSED_PUNCH", label: "Missed punch" },
   { value: "CORRECTION", label: "Time correction" },
   { value: "WORK_FROM_HOME", label: "Work from home" },
+  { value: "COMP_OFF", label: "Comp-off (I worked on a day off)" },
 ] as const;
 export const requestTypeLabel = (t: string) => REQUEST_TYPES.find((x) => x.value === t)?.label ?? t;
 

@@ -131,6 +131,8 @@ model CompanySettings {
   wfhDaysPerMonth        Int?
   /// Missed punch / time correction requests one employee may make per month (null = no limit)
   punchRequestsPerMonth  Int?
+  /// Employees may ask for a day of leave in return for working on a day off
+  compOffEnabled         Boolean @default(true)
   /// Worked minutes below this => HALF_DAY
   halfDayBelowMinutes    Int     @default(240)
   geofenceRequired       Boolean @default(false)
@@ -1600,7 +1602,8 @@ model RequestType {
   company     Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
   name        String
   description String?
-  /// MANAGER = the reporting manager decides (HR when there is none); HR = an admin decides
+  /// MANAGER = the reporting manager decides (HR when there is none); HR = an admin decides;
+  /// BOTH = the manager approves first, then HR gives the final approval
   approver    String         @default("MANAGER")
   askDates    Boolean        @default(false)
   askAmount   Boolean        @default(false)
@@ -1617,24 +1620,29 @@ model RequestType {
 }
 
 model StaffRequest {
-  id            String      @id @default(cuid())
-  companyId     String
-  company       Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  typeId        String
-  type          RequestType @relation(fields: [typeId], references: [id], onDelete: Cascade)
-  employeeId    String
-  employee      Employee    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  startDate     DateTime?   @db.Date
-  endDate       DateTime?   @db.Date
-  amount        Float?
-  extra         String?
-  details       String
+  id                String      @id @default(cuid())
+  companyId         String
+  company           Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  typeId            String
+  type              RequestType @relation(fields: [typeId], references: [id], onDelete: Cascade)
+  employeeId        String
+  employee          Employee    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  startDate         DateTime?   @db.Date
+  endDate           DateTime?   @db.Date
+  amount            Float?
+  extra             String?
+  details           String
   /// PENDING, APPROVED, REJECTED, CANCELLED
-  status        String      @default("PENDING")
-  decidedByName String?
-  decisionNote  String?
-  decidedAt     DateTime?
-  createdAt     DateTime    @default(now())
+  status            String      @default("PENDING")
+  decidedByName     String?
+  decisionNote      String?
+  decidedAt         DateTime?
+  /// Two-step approval (type approver BOTH): set when the manager has approved and HR still has to
+  managerApprovedBy String?
+  managerApprovedAt DateTime?
+  /// Optional attachment (StoredFile id)
+  fileId            String?
+  createdAt         DateTime    @default(now())
 
   @@index([companyId, status])
   @@index([employeeId])

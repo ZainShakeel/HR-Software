@@ -11,6 +11,8 @@ import { fullName } from "@/lib/format";
 import { buildPunchTimes, describeTimes, getDefaultShift, resolveShift, shiftWindow, upsertManualAttendance } from "@/lib/attendance/engine";
 import { loadRoster, rosterKey } from "@/lib/attendance/roster";
 import { assertAttendanceLimit } from "@/lib/limits";
+import { submitAttendanceRequest } from "@/lib/attendance/requests";
+import { grantCompOff } from "@/lib/attendance/requests";
 import { parseMonth, requestTypeLabel, REQUEST_TYPES } from "@/lib/attendance/ui";
 
 const time = (fd: FormData, k: string) => { const v = str(fd, k); return /^\d{2}:\d{2}$/.test(v) ? v : null; };
@@ -20,41 +22,10 @@ const time = (fd: FormData, k: string) => { const v = str(fd, k); return /^\d{2}
 export async function requestCorrection(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   return act(async () => {
     const s = await requireSession();
-    const employeeId = myEmployeeId(s);
-    const tz = s.company.timezone;
-    const type = str(fd, "type");
-    if (!REQUEST_TYPES.some((t) => t.value === type)) throw new UserError("Choose a request type.");
-    const date = parseDate(fd.get("date"));
-    if (!date) throw new UserError("Date is required.");
-    if (date > today(tz)) throw new UserError("You can only request a correction for today or a past date.");
-    const reason = reqStr(fd, "reason", "Reason");
-    if (reason.length < 5) throw new UserError("Please give a short reason for the request.");
-    const inTime = time(fd, "inTime"), outTime = time(fd, "outTime");
-    if (type !== "WORK_FROM_HOME" && !inTime && !outTime) throw new UserError("Enter the check-in and/or check-out time you are requesting.");
-
-    const emp = await db.employee.findFirst({ where: { id: employeeId, companyId: s.companyId }, select: { joinDate: true, firstName: true, lastName: true } });
-    if (!emp) throw new UserError("Employee profile not found.");
-    if (date < emp.joinDate) throw new UserError(`You joined on ${fmtDate(emp.joinDate)}; choose a date on or after that.`);
-    // Company policy: how many of these one person may request in a month.
-    await assertAttendanceLimit(s.companyId, employeeId, type === "WORK_FROM_HOME" ? "WFH" : "PUNCH", date);
-    const dup = await db.attendanceRequest.count({ where: { companyId: s.companyId, employeeId, date, status: "PENDING" } });
-    if (dup) throw new UserError(`You already have a pending request for ${fmtDate(date)}. Cancel it first to submit a new one.`);
-
-    const { checkIn, checkOut } = buildPunchTimes(date, inTime, outTime, tz);
-    // Only a check-out given: it may be past midnight relative to the existing check-in.
-    let requestedOut = checkOut;
-    if (!checkIn && requestedOut) {
-      const existing = await db.attendance.findUnique({ where: { employeeId_date: { employeeId, date } }, select: { checkIn: true } });
-      if (existing?.checkIn && requestedOut <= existing.checkIn) requestedOut = new Date(requestedOut.getTime() + 86_400_000);
-    }
-    await db.attendanceRequest.create({ data: { companyId: s.companyId, employeeId, date, type, requestedIn: checkIn, requestedOut, reason } });
-    await notifyApprovers(s.companyId, employeeId, {
-      title: `${fullName(emp)} requested an attendance correction`,
-      body: `${requestTypeLabel(type)} for ${fmtDate(date)} — ${reason.slice(0, 140)}`,
-      link: "/attendance?tab=team", type: "ACTION",
-    });
+    // The rules live in lib/attendance/requests.ts, shared with the mobile app.
+    const message = await submitAttendanceRequest(s, { type: str(fd, "type"), date: str(fd, "date"), inTime: time(fd, "inTime"), outTime: time(fd, "outTime"), reason: reqStr(fd, "reason", "Reason") });
     revalidatePath("/attendance");
-    return "Request sent for approval";
+    return message;
   });
 }
 
@@ -86,6 +57,15 @@ export async function approveRequest(id: string): Promise<ActionResult> {
     const s = await requireSession();
     const req = await loadDecidable(s, id);
     const tz = s.company.timezone;
+    if (req.type === "COMP_OFF") {
+      // A day off that was worked: add the earned leave instead of changing the punches.
+      const days = await grantCompOff(s.companyId, req.employeeId, req.date, tz);
+      await db.attendanceRequest.update({ where: { id: req.id }, data: { status: "APPROVED", decidedByName: s.name, decidedAt: new Date() } });
+      await notifyEmployees([req.employeeId], { title: "Comp-off approved", body: `${days === 1 ? "One day" : "Half a day"} of Compensatory off leave was added to your balance for working on ${fmtDate(req.date)}. Apply for it from Leave when you want to take it.`, link: "/leave", type: "SUCCESS" });
+      await audit(s, "APPROVE", "AttendanceRequest", req.id, `Approved comp-off of ${fullName(req.employee)} for ${fmtDate(req.date)} (${days} day)`);
+      revalidatePath("/attendance"); revalidatePath("/leave"); revalidatePath("/dashboard");
+      return `Comp-off approved: ${days === 1 ? "1 day" : "half a day"} of leave added to the balance`;
+    }
     const existing = await db.attendance.findUnique({ where: { employeeId_date: { employeeId: req.employeeId, date: req.date } } });
     let checkIn = req.requestedIn ?? existing?.checkIn ?? null;
     let checkOut = req.requestedOut ?? existing?.checkOut ?? null;

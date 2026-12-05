@@ -94,14 +94,15 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
           <ul className="divide-y divide-line">
             {rows.map((r) => {
               const mine = r.employeeId === s.employeeId;
-              const canDecide = r.status === "PENDING" && !mine && (admin || (r.type.approver === "MANAGER" && teamIds.includes(r.employeeId)));
+              const canDecide = r.status === "PENDING" && !mine && (admin || (teamIds.includes(r.employeeId) && (r.type.approver === "MANAGER" || (r.type.approver === "BOTH" && !r.managerApprovedBy))));
               return (
                 <li key={r.id} className="flex flex-wrap items-start justify-between gap-4 px-5 py-4">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-[15px] font-semibold text-ink">{r.type.name}</span>
                       <StatusBadge status={r.status} label={STATUS_LABEL[r.status] ?? r.status} />
-                      {tab !== "mine" && <Badge tone="gray">{r.type.approver === "HR" ? "HR decides" : "Manager decides"}</Badge>}
+                      {tab !== "mine" && <Badge tone="gray">{r.type.approver === "HR" ? "HR decides" : r.type.approver === "BOTH" ? "Manager, then HR" : "Manager decides"}</Badge>}
+                      {r.status === "PENDING" && r.type.approver === "BOTH" && <Badge tone={r.managerApprovedBy ? "blue" : "amber"}>{r.managerApprovedBy ? `Manager approved (${r.managerApprovedBy}), waiting for HR` : "Waiting for the manager"}</Badge>}
                     </div>
                     {tab !== "mine" && <div className="mt-2"><Person name={fullName(r.employee)} sub={[r.employee.code, r.employee.designation?.title].filter(Boolean).join(" · ")} href={`/people/${r.employee.id}`} size={28} /></div>}
                     <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink/85">{r.details}</p>
@@ -109,6 +110,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                       {r.startDate && <span>Dates: <span className="text-ink">{fmtDate(r.startDate)}{r.endDate && r.endDate.getTime() !== r.startDate.getTime() ? ` to ${fmtDate(r.endDate)}` : ""}</span></span>}
                       {r.amount != null && <span>Amount: <span className="text-ink">{money(r.amount, cur)}</span></span>}
                       {r.extra && <span>{r.type.extraLabel ?? "Note"}: <span className="text-ink">{r.extra}</span></span>}
+                      {r.fileId && <a href={`/api/files/${r.fileId}`} target="_blank" rel="noreferrer" className="font-medium text-brand-700 hover:underline">View attachment</a>}
                       <span>Sent {fmtDateTime(r.createdAt, tz)}</span>
                     </div>
                     {r.status !== "PENDING" && r.status !== "CANCELLED" && <p className="mt-2 text-[13px] text-muted">{STATUS_LABEL[r.status]} by {r.decidedByName ?? "an admin"}{r.decidedAt ? ` on ${fmtDateTime(r.decidedAt, tz)}` : ""}{r.decisionNote ? <>: <span className="text-ink">{r.decisionNote}</span></> : "."}</p>}

@@ -16,7 +16,7 @@ function TypeForm({ t }: { t?: T }) {
       <Field label="Name" required hint="What employees see, e.g. Parking sticker"><Input name="name" required maxLength={60} defaultValue={t?.name} /></Field>
       <Field label="Short description" hint="One line that explains when to use it"><Input name="description" maxLength={200} defaultValue={t?.description ?? ""} /></Field>
       <Field label="Who decides" required>
-        <Select name="approver" defaultValue={t?.approver ?? "MANAGER"}><option value="MANAGER">The employee's manager (HR if there is no manager)</option><option value="HR">HR / company admins</option></Select>
+        <Select name="approver" defaultValue={t?.approver ?? "MANAGER"}><option value="MANAGER">The employee's manager (HR if there is no manager)</option><option value="HR">HR / company admins</option><option value="BOTH">Manager first, then HR gives the final approval</option></Select>
       </Field>
       <FormGrid>
         <Checkbox name="askDates" label="Ask for dates (from / to)" defaultChecked={t?.askDates} />
@@ -48,7 +48,7 @@ export default async function RequestTypesPage() {
               {types.map((t) => (
                 <TR key={t.id}>
                   <TD><div className="font-medium text-ink">{t.name}</div>{t.description && <div className="max-w-md text-xs text-muted">{t.description}</div>}</TD>
-                  <TD className="whitespace-nowrap">{t.approver === "HR" ? "HR" : "Manager"}</TD>
+                  <TD className="whitespace-nowrap">{t.approver === "HR" ? "HR" : t.approver === "BOTH" ? "Manager, then HR" : "Manager"}</TD>
                   <TD className="text-muted">{["Details", t.askDates ? "dates" : null, t.askAmount ? "amount" : null, t.extraLabel].filter(Boolean).join(", ")}</TD>
                   <TD className="whitespace-nowrap">{t.perMonth == null ? <span className="text-muted">No limit</span> : `${t.perMonth} per person`}</TD>
                   <TD className="text-right tabular-nums">{t._count.requests}</TD>

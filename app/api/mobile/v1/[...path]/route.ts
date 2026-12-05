@@ -14,6 +14,9 @@
  *   GET  payslips                                                   -> list
  *   GET  payslips/:id                                               -> one payslip with lines
  *   GET  notifications              POST notifications/read
+ *   GET  attendance/requests                                        -> my missed punch / WFH requests + monthly limits
+ *   POST attendance/requests        { type, date, inTime?, outTime?, reason }     POST attendance/requests/:id/cancel
+ *   GET  roster                                                     -> my shifts for the next 14 days
  *   GET  requests                                                   -> { types, mine, toApprove }
  *   POST requests                   { typeId, details, startDate?, endDate?, amount?, extra? }
  *   POST requests/:id/cancel        POST requests/:id/decide { approve, note? }
@@ -33,9 +36,12 @@ import type { Session } from "@/lib/session";
 import { createMobileToken, mobileSession } from "@/lib/mobile/auth";
 import { checkSecondStep } from "@/lib/two-step";
 import { registerPushToken } from "@/lib/push";
+import { cancelAttendanceRequest, submitAttendanceRequest } from "@/lib/attendance/requests";
+import { loadRoster, rosterKey } from "@/lib/attendance/roster";
+import { allowedPerMonth, LIMIT_PUNCH, LIMIT_WFH } from "@/lib/limits";
 import { cancelOwnRequest, createRequest, decidableWhere, decideStaffRequest } from "@/lib/requests";
 import { getTeamIds, isAdmin, isManager } from "@/lib/permissions";
-import { checkIn, checkOut, getPunchState } from "@/lib/attendance/engine";
+import { checkIn, checkOut, getDefaultShift, getPunchState } from "@/lib/attendance/engine";
 import { getDayMatrix, summarize, DAY_LABEL } from "@/lib/calendar";
 import { applyLeave, cancelLeave, decideLeave } from "@/lib/leave/service";
 import { ensureBalancesWithCarry, getLeaveContext, pendingByType } from "@/lib/leave/balances";
@@ -238,17 +244,63 @@ async function handle(req: Request, path: string[]): Promise<Response> {
       const items = await db.notification.findMany({ where: { userId: s.userId }, orderBy: { createdAt: "desc" }, take: 60 });
       return json({ notifications: items.map((n) => ({ id: n.id, title: n.title, body: n.body, type: n.type, read: !!n.readAt, createdAt: n.createdAt.toISOString() })) });
     }
+    case "GET attendance/requests": {
+      // My missed punch / correction / work-from-home requests, and how many are left this month under the company policy.
+      if (!s.employeeId) return json({ requests: [], limits: { wfh: null, punch: null } });
+      const day = today(tz);
+      const { start, end } = monthRange(day.getUTCFullYear(), day.getUTCMonth() + 1);
+      const [rows, settings, used] = await Promise.all([
+        db.attendanceRequest.findMany({ where: { companyId: s.companyId, employeeId: s.employeeId }, orderBy: { createdAt: "desc" }, take: 30 }),
+        db.companySettings.findUnique({ where: { companyId: s.companyId }, select: { wfhDaysPerMonth: true, punchRequestsPerMonth: true } }),
+        db.attendanceRequest.groupBy({ by: ["type"], where: { companyId: s.companyId, employeeId: s.employeeId, date: { gte: start, lte: end }, status: { in: ["PENDING", "APPROVED"] } }, _count: { _all: true } }),
+      ]);
+      const usedOf = (types: string[]) => used.filter((u) => types.includes(u.type)).reduce((a, u) => a + u._count._all, 0);
+      const [wfh, punch] = await Promise.all([allowedPerMonth(s.employeeId, LIMIT_WFH, settings?.wfhDaysPerMonth), allowedPerMonth(s.employeeId, LIMIT_PUNCH, settings?.punchRequestsPerMonth)]);
+      return json({
+        today: ymd(day),
+        limits: { wfh: wfh == null ? null : { allowed: wfh, used: usedOf(["WORK_FROM_HOME"]) }, punch: punch == null ? null : { allowed: punch, used: usedOf(["MISSED_PUNCH", "CORRECTION"]) } },
+        requests: rows.map((r) => ({ id: r.id, type: r.type, date: ymd(r.date), inTime: r.requestedIn ? timeInTz(r.requestedIn, tz) : null, outTime: r.requestedOut ? timeInTz(r.requestedOut, tz) : null, reason: r.reason, status: r.status, decidedBy: r.decidedByName, decisionNote: r.decisionNote, createdAt: r.createdAt.toISOString() })),
+      });
+    }
+    case "POST attendance/requests":
+      return json({ message: await submitAttendanceRequest(s, { type: text(body, "type"), date: text(body, "date"), inTime: text(body, "inTime") || null, outTime: text(body, "outTime") || null, reason: text(body, "reason") }) });
+
+    case "GET roster": {
+      // My shifts for the next 14 days: rostered shift or day off, else the usual shift and the company weekend.
+      if (!s.employeeId) return json({ days: [] });
+      const from = today(tz), to = new Date(from.getTime() + 13 * 86_400_000);
+      const [emp, fallback, settings, holidays, roster] = await Promise.all([
+        db.employee.findFirst({ where: { id: s.employeeId, companyId: s.companyId }, select: { branchId: true, shift: true } }),
+        getDefaultShift(s.companyId),
+        db.companySettings.findUnique({ where: { companyId: s.companyId }, select: { weekendDays: true } }),
+        db.holiday.findMany({ where: { companyId: s.companyId, date: { gte: from, lte: to } }, select: { date: true, name: true, branchId: true } }),
+        loadRoster(s.companyId, from, to, [s.employeeId]),
+      ]);
+      const usual = emp?.shift ?? fallback;
+      const weekend = new Set(settings?.weekendDays ?? [0, 6]);
+      const days = [];
+      for (let d = from; d <= to; d = new Date(d.getTime() + 86_400_000)) {
+        const entry = roster.get(rosterKey(s.employeeId, d));
+        const holiday = holidays.find((h) => ymd(h.date) === ymd(d) && (!h.branchId || h.branchId === emp?.branchId));
+        const off = entry ? !entry.shift : weekend.has(d.getUTCDay());
+        const shift = entry?.shift ?? usual;
+        days.push({ date: ymd(d), rostered: !!entry, holiday: holiday?.name ?? null, off: off || (!!holiday && !entry?.shift), shift: off ? null : { name: shift.name, start: shift.startTime, end: shift.endTime, flexible: !!shift.isFlexible } });
+      }
+      return json({ days });
+    }
+
     case "GET requests": {
       // Company-defined requests: the types to choose from, my own requests, and those waiting for my decision.
       const decidable = await decidableWhere(s);
-      const shape = (r: { id: string; status: string; details: string; startDate: Date | null; endDate: Date | null; amount: number | null; extra: string | null; decidedByName: string | null; decisionNote: string | null; createdAt: Date; type: { name: string; extraLabel: string | null }; employee?: { firstName: string; lastName: string; designation: { title: string } | null } }) => ({
+      const shape = (r: { id: string; status: string; details: string; startDate: Date | null; endDate: Date | null; amount: number | null; extra: string | null; decidedByName: string | null; decisionNote: string | null; createdAt: Date; managerApprovedBy: string | null; type: { name: string; extraLabel: string | null; approver: string }; employee?: { firstName: string; lastName: string; designation: { title: string } | null } }) => ({
         id: r.id, type: r.type.name, status: r.status, details: r.details, startDate: r.startDate ? ymd(r.startDate) : null, endDate: r.endDate ? ymd(r.endDate) : null, amount: r.amount, extraLabel: r.type.extraLabel, extra: r.extra,
-        decidedBy: r.decidedByName, decisionNote: r.decisionNote, createdAt: r.createdAt.toISOString(), employee: r.employee ? fullName(r.employee) : null, designation: r.employee?.designation?.title ?? null,
+        decidedBy: r.decidedByName, decisionNote: r.decisionNote, createdAt: r.createdAt.toISOString(),
+        stage: r.status === "PENDING" && r.type.approver === "BOTH" ? (r.managerApprovedBy ? `Manager approved (${r.managerApprovedBy}), waiting for HR` : "Waiting for the manager") : null, employee: r.employee ? fullName(r.employee) : null, designation: r.employee?.designation?.title ?? null,
       });
       const [types, mine, toApprove] = await Promise.all([
         db.requestType.findMany({ where: { companyId: s.companyId, isActive: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true, description: true, approver: true, askDates: true, askAmount: true, extraLabel: true } }),
-        s.employeeId ? db.staffRequest.findMany({ where: { companyId: s.companyId, employeeId: s.employeeId }, orderBy: { createdAt: "desc" }, take: 50, include: { type: { select: { name: true, extraLabel: true } } } }) : [],
-        db.staffRequest.findMany({ where: decidable, orderBy: { createdAt: "asc" }, take: 100, include: { type: { select: { name: true, extraLabel: true } }, employee: { select: { firstName: true, lastName: true, designation: { select: { title: true } } } } } }),
+        s.employeeId ? db.staffRequest.findMany({ where: { companyId: s.companyId, employeeId: s.employeeId }, orderBy: { createdAt: "desc" }, take: 50, include: { type: { select: { name: true, extraLabel: true, approver: true } } } }) : [],
+        db.staffRequest.findMany({ where: decidable, orderBy: { createdAt: "asc" }, take: 100, include: { type: { select: { name: true, extraLabel: true, approver: true } }, employee: { select: { firstName: true, lastName: true, designation: { select: { title: true } } } } } }),
       ]);
       return json({ currency: s.company.currency, types, mine: mine.map(shape), toApprove: toApprove.map(shape) });
     }
@@ -319,6 +371,7 @@ async function handle(req: Request, path: string[]): Promise<Response> {
       deductions: p.lines.filter((l) => l.type === "DEDUCTION").map((l) => ({ name: l.name, amount: l.amount })),
     });
   }
+  if (req.method === "POST" && a === "attendance" && b === "requests" && c && path[3] === "cancel") return json({ message: await cancelAttendanceRequest(s, c) });
   if (req.method === "POST" && a === "requests" && b && c === "cancel") return json({ message: await cancelOwnRequest(s, b) });
   if (req.method === "POST" && a === "requests" && b && c === "decide") return json({ message: await decideStaffRequest(s, b, body.approve === true, text(body, "note") || null) });
   if (req.method === "POST" && a === "leave" && b && c === "cancel") return json({ message: await cancelLeave(b, s) });

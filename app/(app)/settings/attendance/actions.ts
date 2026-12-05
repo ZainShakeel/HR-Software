@@ -193,6 +193,7 @@ export async function savePolicy(_: ActionResult | null, fd: FormData): Promise<
       allowRemoteCheckIn: bool(fd, "allowRemoteCheckIn"),
       autoCheckoutEnabled: bool(fd, "autoCheckoutEnabled"),
       overtimeEnabled: bool(fd, "overtimeEnabled"),
+      compOffEnabled: bool(fd, "compOffEnabled"),
     };
     await db.companySettings.upsert({ where: { companyId: s.companyId }, update: data, create: { companyId: s.companyId, ...data } });
     await audit(s, "UPDATE", "CompanySettings", null, "Updated attendance policy");

@@ -17,7 +17,7 @@ export function NewRequest({ types, currency, today, preselect }: { types: TypeO
         <Field label="What do you need?" required>
           <Select name="typeId" value={typeId} onChange={(e) => setTypeId(e.target.value)} required>{types.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</Select>
         </Field>
-        {t?.description && <p className="-mt-1 text-[13px] text-muted">{t.description} Decided by {t.approver === "HR" ? "HR" : "your manager"}.</p>}
+        {t?.description && <p className="-mt-1 text-[13px] text-muted">{t.description} Decided by {t.approver === "HR" ? "HR" : t.approver === "BOTH" ? "your manager, then HR" : "your manager"}.</p>}
         {t?.askDates && (
           <FormGrid>
             <Field label="From date" required><Input type="date" name="startDate" required defaultValue={today} /></Field>
@@ -27,6 +27,7 @@ export function NewRequest({ types, currency, today, preselect }: { types: TypeO
         {t?.askAmount && <Field label={`Amount (${currency})`} required><Input type="number" name="amount" min={0.01} step="0.01" required /></Field>}
         {t?.extraLabel && <Field label={t.extraLabel}><Input name="extra" maxLength={300} /></Field>}
         <Field label="Details" required hint="Explain what you need and why"><Textarea name="details" rows={3} required maxLength={2000} /></Field>
+        <Field label="Attachment" hint="Optional. A photo or PDF, up to 5 MB"><Input type="file" name="file" accept="image/png,image/jpeg,image/webp,application/pdf" /></Field>
       </ActionForm>
     </Modal>
   );

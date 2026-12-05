@@ -5,6 +5,7 @@ import { act, bool, numOf, optStr, reqStr, str, UserError, type ActionResult } f
 import { requireSession } from "@/lib/session";
 import { assertAdmin } from "@/lib/permissions";
 import { audit } from "@/lib/notify";
+import { saveUpload } from "@/lib/files";
 import { cancelOwnRequest, createRequest, decideStaffRequest } from "@/lib/requests";
 
 const done = () => { revalidatePath("/requests"); revalidatePath("/settings/requests"); revalidatePath("/dashboard"); };
@@ -29,7 +30,7 @@ export async function saveRequestType(_: ActionResult | null, fd: FormData): Pro
     const id = str(fd, "id");
     const name = reqStr(fd, "name", "Name").slice(0, 60);
     const data = {
-      name, description: optStr(fd, "description")?.slice(0, 200) ?? null, approver: str(fd, "approver") === "HR" ? "HR" : "MANAGER",
+      name, description: optStr(fd, "description")?.slice(0, 200) ?? null, approver: ["HR", "BOTH"].includes(str(fd, "approver")) ? str(fd, "approver") : "MANAGER",
       askDates: bool(fd, "askDates"), askAmount: bool(fd, "askAmount"), extraLabel: optStr(fd, "extraLabel")?.slice(0, 60) ?? null,
       isActive: id ? bool(fd, "isActive") : true,
       perMonth: str(fd, "perMonth") === "" ? null : Math.min(99, Math.max(0, Math.round(numOf(fd, "perMonth")))),
@@ -86,7 +87,9 @@ export async function addStarterTypes(): Promise<ActionResult> {
 export async function submitRequest(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   return act(async () => {
     const s = await requireSession();
-    const message = await createRequest(s, { typeId: reqStr(fd, "typeId", "Request type"), details: reqStr(fd, "details", "Details"), startDate: optStr(fd, "startDate"), endDate: optStr(fd, "endDate"), amount: str(fd, "amount") ? numOf(fd, "amount") : null, extra: optStr(fd, "extra") });
+    // Optional attachment (a ticket, a quotation, a photo ...), visible to the employee and to admins.
+    const fileId = s.employeeId ? await saveUpload(s, fd.get("file"), { ownerEmployeeId: s.employeeId, accept: /^(image\/(png|jpe?g|webp)|application\/pdf)$/ }) : null;
+    const message = await createRequest(s, { fileId, typeId: reqStr(fd, "typeId", "Request type"), details: reqStr(fd, "details", "Details"), startDate: optStr(fd, "startDate"), endDate: optStr(fd, "endDate"), amount: str(fd, "amount") ? numOf(fd, "amount") : null, extra: optStr(fd, "extra") });
     done();
     return message;
   });

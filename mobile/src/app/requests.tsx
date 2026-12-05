@@ -7,7 +7,7 @@ import { Badge, Button, Card, Empty, Field, LoadState, Notice, Screen, toneOf } 
 import { C } from "@/lib/theme";
 
 interface RType { id: string; name: string; description: string | null; approver: string; askDates: boolean; askAmount: boolean; extraLabel: string | null }
-interface Req { id: string; type: string; status: string; details: string; startDate: string | null; endDate: string | null; amount: number | null; extraLabel: string | null; extra: string | null; decidedBy: string | null; decisionNote: string | null; createdAt: string; employee: string | null; designation: string | null }
+interface Req { id: string; type: string; status: string; details: string; startDate: string | null; endDate: string | null; amount: number | null; extraLabel: string | null; extra: string | null; decidedBy: string | null; decisionNote: string | null; createdAt: string; employee: string | null; designation: string | null; stage?: string | null }
 interface Data { currency: string; types: RType[]; mine: Req[]; toApprove: Req[] }
 
 const STATUS: Record<string, string> = { PENDING: "Pending", APPROVED: "Approved", REJECTED: "Rejected", CANCELLED: "Cancelled" };
@@ -73,7 +73,7 @@ export default function Requests() {
               return <Pressable key={t.id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => setTypeId(t.id)} style={[st.chip, on && st.chipOn]}><Text style={[st.chipText, on && { color: C.white }]}>{t.name}</Text></Pressable>;
             })}
           </View>
-          <Text style={st.hint}>{chosen.description ? `${chosen.description} ` : ""}Decided by {chosen.approver === "HR" ? "HR" : "your manager"}.</Text>
+          <Text style={st.hint}>{chosen.description ? `${chosen.description} ` : ""}Decided by {chosen.approver === "HR" ? "HR" : chosen.approver === "BOTH" ? "your manager, then HR" : "your manager"}.</Text>
           <View style={{ height: 14 }} />
           {chosen.askDates && (
             <>
@@ -107,6 +107,7 @@ export default function Requests() {
           {!!r.startDate && <Text style={st.meta}>Dates: {r.endDate && r.endDate !== r.startDate ? `${day(r.startDate, false)} to ${day(r.endDate)}` : day(r.startDate)}</Text>}
           {r.amount != null && <Text style={st.meta}>Amount: {money(r.amount, data.currency)}</Text>}
           {!!r.extra && <Text style={st.meta}>{r.extraLabel ?? "Note"}: {r.extra}</Text>}
+          {!!r.stage && <Text style={[st.meta, { color: C.ink, fontWeight: "600" }]}>{r.stage}</Text>}
           <Text style={st.meta}>Sent {ago(r.createdAt)}</Text>
           {(r.status === "APPROVED" || r.status === "REJECTED") && <Text style={st.decided}>{STATUS[r.status]} by {r.decidedBy ?? "an admin"}{r.decisionNote ? `: ${r.decisionNote}` : "."}</Text>}
 

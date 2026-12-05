@@ -276,6 +276,7 @@ async function PolicyTab({ s }: { s: Session }) {
           <Toggle name="allowRemoteCheckIn" checked={p.allowRemoteCheckIn} label="Allow remote check-in" hint="Remote and hybrid employees can check in from anywhere even when the office location is required." />
           <Toggle name="autoCheckoutEnabled" checked={p.autoCheckoutEnabled} label="Automatic check-out" hint="A forgotten check-out is closed overnight at the shift end time." />
           <Toggle name="overtimeEnabled" checked={p.overtimeEnabled} label="Record overtime" hint="Overtime still has to be approved under Attendance → Overtime before payroll pays it." />
+          <Toggle name="compOffEnabled" checked={p.compOffEnabled} label="Allow comp-off" hint="Someone who works on a weekend, holiday or rostered day off can ask for a day of leave in return. Approving it clears that day's overtime so it is not paid twice." />
         </div>
       </ActionForm>
     </Section>

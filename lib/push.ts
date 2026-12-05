@@ -13,6 +13,7 @@ export function appRoute(link?: string | null): string {
   const payslip = /^\/payroll\/payslips\/([\w-]+)/.exec(link);
   if (payslip) return `/payslip/${payslip[1]}`;
   if (link.startsWith("/payroll")) return "/payslips";
+  if (link.startsWith("/attendance") && link.includes("roster")) return "/roster";
   if (link.startsWith("/attendance")) return "/attendance";
   if (link.startsWith("/leave")) return "/leave";
   if (link.startsWith("/announcements")) return "/announcements";
