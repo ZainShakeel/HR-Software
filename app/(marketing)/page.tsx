@@ -47,7 +47,10 @@ export default async function HomePage() {
           <div className="mk-hero-bg absolute inset-0" />
           {/* First frame of the footage, so the hero looks right before (and without) the video */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/hero/poster.webp" alt="" width={960} height={540} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+          <picture>
+            <source media="(max-width: 767px)" srcSet="/hero/poster-sm.webp" />
+            <img src="/hero/poster.webp" alt="" width={960} height={540} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+          </picture>
           <div className="absolute inset-0 bg-noir-950/70" />
           <div className="absolute inset-0 bg-gradient-to-b from-noir-950/50 via-transparent to-noir-900" />
           <HeroVideo />
