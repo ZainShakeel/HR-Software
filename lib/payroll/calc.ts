@@ -66,6 +66,8 @@ export function lineLabel(l: { code: string; name: string }): string {
 export interface PayPolicy {
   perDayBasis: string;
   lateDeductionEnabled: boolean; latesPerDeductionDay: number; absentDeductionEnabled: boolean;
+  /** First N lates of the month that are forgiven */
+  freeLatesPerMonth?: number;
   overtimeEnabled: boolean; overtimeMultiplier: number; workingHoursPerDay: number;
   taxEnabled: boolean;
   eobiEnabled: boolean; eobiEmployeeAmount: number; eobiEmployerAmount: number;
@@ -164,7 +166,7 @@ export function computePayslip(input: PayslipInput): PayslipResult {
   // ── Attendance & proration (unpaid days × per-day rate) ──
   const notEmployed = p.perDayBasis === "WORKING" ? a.notEmployedWorkingDays : a.notEmployedDays;
   const absent = p.absentDeductionEnabled ? a.absent : 0;
-  const lateDays = p.lateDeductionEnabled && p.latesPerDeductionDay > 0 ? Math.floor(a.lateCount / p.latesPerDeductionDay) : 0;
+  const lateDays = p.lateDeductionEnabled && p.latesPerDeductionDay > 0 ? Math.floor(Math.max(0, a.lateCount - (p.freeLatesPerMonth ?? 0)) / p.latesPerDeductionDay) : 0;
   const unpaidDays = notEmployed + a.unpaidLeave + absent + lateDays;
   if (notEmployed > 0) add("DEDUCTION", LINE.PRORATA, `Not employed (${dayText(notEmployed)})`, notEmployed * perDay, 200, 10);
   if (absent > 0) add("DEDUCTION", LINE.ABSENT, `Absent days (${round2(absent)})`, absent * perDay, 201, 9);

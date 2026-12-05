@@ -43,9 +43,11 @@ function ShiftForm({ shift, graceDefault }: { shift?: Shift; graceDefault: numbe
         <Field label="End time" required hint="Earlier than the start time means the shift ends the next day."><Input type="time" name="endTime" required defaultValue={shift?.endTime ?? "18:00"} /></Field>
         <Field label="Break (minutes)" hint="Deducted from worked time on days longer than 5 hours."><Input type="number" name="breakMinutes" min={0} max={240} defaultValue={shift?.breakMinutes ?? 60} /></Field>
         <Field label="Late grace (minutes)" hint={`Leave empty to use the company grace (${graceDefault} min).`}><Input type="number" name="graceMinutes" min={0} max={180} defaultValue={shift?.graceMinutes ?? ""} /></Field>
+        <Field label="Early-leave grace (minutes)" hint="Leaving this many minutes before the end is not early. Empty = company setting."><Input type="number" name="earlyGraceMinutes" min={0} max={180} defaultValue={shift?.earlyGraceMinutes ?? ""} /></Field>
       </FormGrid>
       <div className="flex flex-wrap gap-x-6 gap-y-2">
         <Checkbox name="isNight" label="Night shift" defaultChecked={shift?.isNight} />
+        <Checkbox name="isFlexible" label="Flexible hours (nobody is late or early; only worked hours count)" defaultChecked={shift?.isFlexible} />
         <Checkbox name="isDefault" label="Default shift for the company" defaultChecked={shift?.isDefault} />
         {shift && <Checkbox name="isActive" label="Active" defaultChecked={shift.isActive} />}
       </div>
@@ -124,10 +126,11 @@ async function ShiftsTab({ s }: { s: Session }) {
                   <span className="font-medium text-ink">{x.name}</span>
                   {x.isDefault && <Badge tone="brand" className="ml-2">Default</Badge>}
                   {x.isNight && <Badge tone="purple" className="ml-2">Night</Badge>}
+                  {x.isFlexible && <Badge tone="green" className="ml-2">Flexible</Badge>}
                 </TD>
                 <TD className="whitespace-nowrap tabular-nums">{x.startTime} – {x.endTime}{x.endTime <= x.startTime && <span className="ml-1 text-xs text-muted">(+1 day)</span>}</TD>
                 <TD className="whitespace-nowrap">{x.breakMinutes} min</TD>
-                <TD className="whitespace-nowrap">{x.graceMinutes != null ? `${x.graceMinutes} min` : <span className="text-muted">Company ({grace} min)</span>}</TD>
+                <TD className="whitespace-nowrap">{x.graceMinutes != null ? `${x.graceMinutes} min` : <span className="text-muted">Company ({grace} min)</span>}{x.earlyGraceMinutes != null && <div className="text-xs text-muted">Early leave: {x.earlyGraceMinutes} min</div>}</TD>
                 <TD className="tabular-nums">{x._count.employees}{x.isDefault && unassigned > 0 && <span className="ml-1 text-xs text-muted">+ {unassigned} by default</span>}</TD>
                 <TD>{x.isActive ? <Badge tone="green">Active</Badge> : <Badge>Inactive</Badge>}</TD>
                 <TD className="text-right">
@@ -251,6 +254,9 @@ async function PolicyTab({ s }: { s: Session }) {
           </Field>
           <Field label="Late grace (minutes)" hint="Arriving within this many minutes of the shift start is not late. A shift can set its own grace.">
             <Input type="number" name="lateGraceMinutes" min={0} max={180} defaultValue={p.lateGraceMinutes} />
+          </Field>
+          <Field label="Early-leave grace (minutes)" hint="Leaving within this many minutes before the shift end is not an early leave. A shift can set its own.">
+            <Input type="number" name="earlyLeaveGraceMinutes" min={0} max={180} defaultValue={p.earlyLeaveGraceMinutes} />
           </Field>
           <Field label="Half day below (minutes worked)" hint="A day with less worked time than this is recorded as a half day.">
             <Input type="number" name="halfDayBelowMinutes" min={0} max={720} defaultValue={p.halfDayBelowMinutes} />

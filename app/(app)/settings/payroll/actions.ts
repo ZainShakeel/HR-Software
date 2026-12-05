@@ -144,6 +144,7 @@ export async function savePayrollPolicy(_: ActionResult | null, fd: FormData): P
       perDayBasis,
       lateDeductionEnabled: bool(fd, "lateDeductionEnabled"),
       latesPerDeductionDay: int("latesPerDeductionDay", "Lates per deducted day", 1, 31),
+      freeLatesPerMonth: Math.min(31, Math.max(0, Math.round(numOf(fd, "freeLatesPerMonth", 0)))),
       absentDeductionEnabled: bool(fd, "absentDeductionEnabled"),
       overtimeEnabled: bool(fd, "overtimeEnabled"),
       overtimeMultiplier,

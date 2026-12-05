@@ -33,7 +33,7 @@ export async function MyTab({ s, sp }: { s: Session; sp: SP }) {
   const blanks = days.length ? dow(days[0].date) : 0;
 
   const requestModal = (
-    <Modal trigger={<Button variant="outline">Request correction</Button>} title="Request an attendance correction" description="Your manager or HR will review it. Approved requests update your attendance.">
+    <Modal trigger={<Button variant="outline">Missed punch / WFH request</Button>} title="Request an attendance correction" description="Your manager or HR will review it. Approved requests update your attendance.">
       <ActionForm action={requestCorrection} submitLabel="Send request">
         <FormGrid cols={2}>
           <Field label="Type" required>

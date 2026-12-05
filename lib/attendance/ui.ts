@@ -35,7 +35,7 @@ export const REQUEST_TYPES = [
 ] as const;
 export const requestTypeLabel = (t: string) => REQUEST_TYPES.find((x) => x.value === t)?.label ?? t;
 
-export const SOURCE_LABEL: Record<string, string> = { WEB: "Web", MANUAL: "Manual", AUTO: "Auto check-out", IMPORT: "Import", REGULARIZED: "Regularised" };
+export const SOURCE_LABEL: Record<string, string> = { WEB: "Web", MANUAL: "Manual", AUTO: "Auto check-out", IMPORT: "Import", REGULARIZED: "Regularised", BIOMETRIC: "Biometric machine" };
 
 /** Parses a "YYYY-MM" query value; falls back to the current month in the company timezone. */
 export function parseMonth(v: string | undefined, tz: string): { year: number; month: number; value: string } {

@@ -14,13 +14,13 @@ import { addDays, dow, fmtDate, fmtMinutes, fmtTime, today, ymd, zonedTime } fro
 
 // ── Shift & policy ──
 
-export type ShiftLike = Pick<Shift, "name" | "startTime" | "endTime" | "breakMinutes" | "graceMinutes" | "isNight"> & { id: string | null };
+export type ShiftLike = Pick<Shift, "name" | "startTime" | "endTime" | "breakMinutes" | "graceMinutes" | "isNight"> & { id: string | null; earlyGraceMinutes?: number | null; isFlexible?: boolean };
 export const FALLBACK_SHIFT: ShiftLike = { id: null, name: "General", startTime: "09:00", endTime: "18:00", breakMinutes: 60, graceMinutes: null, isNight: false };
 
 export type Policy = Pick<CompanySettings,
-  "weekendDays" | "workingHoursPerDay" | "lateGraceMinutes" | "halfDayBelowMinutes" | "geofenceRequired" | "geofenceCheckOut" | "allowRemoteCheckIn" | "autoCheckoutEnabled" | "overtimeEnabled" | "overtimeMinMinutes">;
+  "weekendDays" | "workingHoursPerDay" | "lateGraceMinutes" | "earlyLeaveGraceMinutes" | "halfDayBelowMinutes" | "geofenceRequired" | "geofenceCheckOut" | "allowRemoteCheckIn" | "autoCheckoutEnabled" | "overtimeEnabled" | "overtimeMinMinutes">;
 export const DEFAULT_POLICY: Policy = {
-  weekendDays: [0, 6], workingHoursPerDay: 8, lateGraceMinutes: 15, halfDayBelowMinutes: 240, geofenceRequired: false, geofenceCheckOut: false,
+  weekendDays: [0, 6], workingHoursPerDay: 8, lateGraceMinutes: 15, earlyLeaveGraceMinutes: 0, halfDayBelowMinutes: 240, geofenceRequired: false, geofenceCheckOut: false,
   allowRemoteCheckIn: true, autoCheckoutEnabled: true, overtimeEnabled: true, overtimeMinMinutes: 30,
 };
 
@@ -118,14 +118,18 @@ export function recomputeAttendance(input: { day: Date; checkIn: Date; checkOut:
   const grace = shift.graceMinutes ?? policy.lateGraceMinutes;
 
   let lateMinutes = 0;
-  if (!isOffDay && checkIn.getTime() > start.getTime() + grace * 60_000) lateMinutes = minutesBetween(start, checkIn);
+  // Flexible shifts have no fixed start or end: never late, never early; the worked hours decide the day.
+  const fixed = !isOffDay && !shift.isFlexible;
+  if (fixed && checkIn.getTime() > start.getTime() + grace * 60_000) lateMinutes = minutesBetween(start, checkIn);
   const late = lateMinutes > 0;
 
   if (!checkOut) return { status: late ? "LATE" : "PRESENT", lateMinutes, earlyLeaveMinutes: 0, workedMinutes: 0, overtimeMinutes: 0 };
 
   const elapsed = minutesBetween(checkIn, checkOut);
   const workedMinutes = elapsed > 300 ? Math.max(0, elapsed - shift.breakMinutes) : elapsed;
-  const earlyLeaveMinutes = !isOffDay && checkOut < end ? minutesBetween(checkOut, end) : 0;
+  // Leaving within the early-leave grace before the shift end is not an early leave.
+  const earlyGrace = shift.earlyGraceMinutes ?? policy.earlyLeaveGraceMinutes ?? 0;
+  const earlyLeaveMinutes = fixed && checkOut.getTime() < end.getTime() - earlyGrace * 60_000 ? minutesBetween(checkOut, end) : 0;
 
   let overtimeMinutes = 0;
   if (policy.overtimeEnabled) {

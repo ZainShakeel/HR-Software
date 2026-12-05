@@ -66,6 +66,8 @@ model Company {
   apiKeys            ApiKey[]
   biometricDevices   BiometricDevice[]
   rosterEntries      RosterEntry[]
+  requestTypes       RequestType[]
+  staffRequests      StaffRequest[]
   users              User[]
   branches           Branch[]
   departments        Department[]
@@ -120,15 +122,17 @@ model CompanySettings {
   leaveYearStartMonth  Int    @default(1)
 
   // Attendance policy
-  workingHoursPerDay  Float   @default(8)
-  lateGraceMinutes    Int     @default(15)
+  workingHoursPerDay     Float   @default(8)
+  lateGraceMinutes       Int     @default(15)
+  /// Leaving within this many minutes before the shift end is not an early leave
+  earlyLeaveGraceMinutes Int     @default(0)
   /// Worked minutes below this => HALF_DAY
-  halfDayBelowMinutes Int     @default(240)
-  geofenceRequired    Boolean @default(false)
+  halfDayBelowMinutes    Int     @default(240)
+  geofenceRequired       Boolean @default(false)
   /// Also require the employee to be inside the office radius when checking out
-  geofenceCheckOut    Boolean @default(false)
-  autoCheckoutEnabled Boolean @default(true)
-  allowRemoteCheckIn  Boolean @default(true)
+  geofenceCheckOut       Boolean @default(false)
+  autoCheckoutEnabled    Boolean @default(true)
+  allowRemoteCheckIn     Boolean @default(true)
 
   // Payroll policy
   payDay                 Int     @default(1)
@@ -137,6 +141,8 @@ model CompanySettings {
   lateDeductionEnabled   Boolean @default(true)
   /// N lates in a month = 1 day salary deducted
   latesPerDeductionDay   Int     @default(3)
+  /// The first N lates of a month are forgiven before lates start counting towards a deduction
+  freeLatesPerMonth      Int     @default(0)
   absentDeductionEnabled Boolean @default(true)
   overtimeEnabled        Boolean @default(true)
   overtimeMultiplier     Float   @default(1.5)
@@ -217,7 +223,7 @@ model User {
   platformRole       String         @default("OWNER")
   platformSections   String[]       @default([])
   avatar             UserAvatar?
-  pushTokens PushToken[]
+  pushTokens         PushToken[]
   /// Two-step verification (authenticator app). The secret is stored encrypted; recovery codes as hashes.
   totpSecret         String?
   totpEnabled        Boolean        @default(false)
@@ -334,12 +340,13 @@ model Employee {
   /// The ID this person is enrolled with on the fingerprint / face machine (matches device logs to the employee)
   biometricId   String?
   rosterEntries RosterEntry[]
-  dateOfBirth   DateTime?     @db.Date
+  staffRequests StaffRequest[]
+  dateOfBirth   DateTime?      @db.Date
   gender        String?
   maritalStatus String?
   bloodGroup    String?
   cnic          String?
-  nationality   String?       @default("Pakistani")
+  nationality   String?        @default("Pakistani")
   fatherName    String?
   address       String?
   city          String?
@@ -490,22 +497,26 @@ model JobHistory {
 // ───────────────────────────── Time & attendance ─────────────────────────────
 
 model Shift {
-  id            String        @id @default(cuid())
-  companyId     String
-  company       Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  name          String
+  id                String        @id @default(cuid())
+  companyId         String
+  company           Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name              String
   /// "HH:mm" in company timezone
-  startTime     String
-  endTime       String
-  breakMinutes  Int           @default(60)
+  startTime         String
+  endTime           String
+  breakMinutes      Int           @default(60)
   /// null => use company lateGraceMinutes
-  graceMinutes  Int?
-  isNight       Boolean       @default(false)
-  isDefault     Boolean       @default(false)
-  isActive      Boolean       @default(true)
-  createdAt     DateTime      @default(now())
-  employees     Employee[]
-  rosterEntries RosterEntry[]
+  graceMinutes      Int?
+  /// null => use company earlyLeaveGraceMinutes
+  earlyGraceMinutes Int?
+  /// Flexible hours: no fixed start or end, so nobody on this shift is late or leaves early; only worked hours count
+  isFlexible        Boolean       @default(false)
+  isNight           Boolean       @default(false)
+  isDefault         Boolean       @default(false)
+  isActive          Boolean       @default(true)
+  createdAt         DateTime      @default(now())
+  employees         Employee[]
+  rosterEntries     RosterEntry[]
 
   @@index([companyId])
 }
@@ -1573,4 +1584,50 @@ model PushToken {
   lastSeenAt DateTime @default(now())
 
   @@index([userId])
+}
+
+/// A kind of request the company lets its people make (work from home, ID card, salary certificate ...).
+/// Created and edited by the company's own admins in Settings -> Request types.
+model RequestType {
+  id          String         @id @default(cuid())
+  companyId   String
+  company     Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  /// MANAGER = the reporting manager decides (HR when there is none); HR = an admin decides
+  approver    String         @default("MANAGER")
+  askDates    Boolean        @default(false)
+  askAmount   Boolean        @default(false)
+  /// Label of an extra question shown on the form (e.g. "Delivery address"); null = none
+  extraLabel  String?
+  isActive    Boolean        @default(true)
+  sortOrder   Int            @default(0)
+  createdAt   DateTime       @default(now())
+  requests    StaffRequest[]
+
+  @@index([companyId])
+}
+
+model StaffRequest {
+  id            String      @id @default(cuid())
+  companyId     String
+  company       Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  typeId        String
+  type          RequestType @relation(fields: [typeId], references: [id], onDelete: Cascade)
+  employeeId    String
+  employee      Employee    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  startDate     DateTime?   @db.Date
+  endDate       DateTime?   @db.Date
+  amount        Float?
+  extra         String?
+  details       String
+  /// PENDING, APPROVED, REJECTED, CANCELLED
+  status        String      @default("PENDING")
+  decidedByName String?
+  decisionNote  String?
+  decidedAt     DateTime?
+  createdAt     DateTime    @default(now())
+
+  @@index([companyId, status])
+  @@index([employeeId])
 }

@@ -29,6 +29,7 @@ export const NAV: NavGroup[] = [
   { title: "Workplace", items: [
     { href: "/assets", label: "Assets", icon: "Laptop", for: "all" },
     { href: "/documents", label: "Documents & Letters", icon: "FileText", for: "all" },
+    { href: "/requests", label: "Requests", icon: "Inbox", for: "all" },
     { href: "/helpdesk", label: "Helpdesk", icon: "LifeBuoy", for: "all" },
   ] },
   { title: "Company", items: [
@@ -43,6 +44,7 @@ export const SETTINGS_NAV = [
   { href: "/settings/users", label: "Users & roles" },
   { href: "/settings/attendance", label: "Attendance & shifts" },
   { href: "/settings/leave", label: "Leave policies" },
+  { href: "/settings/requests", label: "Request types" },
   { href: "/settings/payroll", label: "Payroll & tax" },
   { href: "/settings/checklists", label: "Checklists" },
   { href: "/settings/automation", label: "Automation" },

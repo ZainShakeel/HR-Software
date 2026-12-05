@@ -178,7 +178,8 @@ async function PolicyTab({ companyId, currency }: { companyId: string; currency:
             <>
               <Checkbox name="absentDeductionEnabled" defaultChecked={st.absentDeductionEnabled} label="Deduct one day of salary for each absent day" />
               <Checkbox name="lateDeductionEnabled" defaultChecked={st.lateDeductionEnabled} label="Deduct salary for repeated late arrivals" />
-              <FormGrid><Field label="Late arrivals per deducted day" hint="e.g. 3 means every 3 lates in a month cost one day of salary"><Input name="latesPerDeductionDay" type="number" min={1} max={31} step={1} required defaultValue={st.latesPerDeductionDay} /></Field></FormGrid>
+              <FormGrid><Field label="Late arrivals per deducted day" hint="e.g. 3 means every 3 lates in a month cost one day of salary"><Input name="latesPerDeductionDay" type="number" min={1} max={31} step={1} required defaultValue={st.latesPerDeductionDay} /></Field>
+                <Field label="Forgiven lates per month" hint="e.g. 2 means the first 2 lates of each month are not counted"><Input name="freeLatesPerMonth" type="number" min={0} max={31} step={1} defaultValue={st.freeLatesPerMonth} /></Field></FormGrid>
             </>
           ))}
           {group("Overtime", "Only overtime approved in Attendance is paid.", (

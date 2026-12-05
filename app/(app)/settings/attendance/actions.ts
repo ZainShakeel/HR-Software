@@ -28,12 +28,15 @@ export async function saveShift(_: ActionResult | null, fd: FormData): Promise<A
     const graceRaw = optNum(fd, "graceMinutes");
     const graceMinutes = graceRaw == null ? null : Math.round(graceRaw);
     if (graceMinutes != null && (graceMinutes < 0 || graceMinutes > 180)) throw new UserError("Grace must be between 0 and 180 minutes.");
+    const earlyRaw = optNum(fd, "earlyGraceMinutes");
+    const earlyGraceMinutes = earlyRaw == null ? null : Math.round(earlyRaw);
+    if (earlyGraceMinutes != null && (earlyGraceMinutes < 0 || earlyGraceMinutes > 180)) throw new UserError("Early-leave grace must be between 0 and 180 minutes.");
     const isDefault = bool(fd, "isDefault");
     const isActive = id ? bool(fd, "isActive") : true;
     if (isDefault && !isActive) throw new UserError("The default shift must be active.");
     // A shift that ends at or before its start time runs past midnight.
     const isNight = bool(fd, "isNight") || endTime < startTime;
-    const data = { name, startTime, endTime, breakMinutes, graceMinutes, isNight, isDefault, isActive };
+    const data = { name, startTime, endTime, breakMinutes, graceMinutes, earlyGraceMinutes, isFlexible: bool(fd, "isFlexible"), isNight, isDefault, isActive };
 
     const clash = await db.shift.findFirst({ where: { companyId: s.companyId, name: { equals: name, mode: "insensitive" }, ...(id ? { id: { not: id } } : {}) }, select: { id: true } });
     if (clash) throw new UserError(`A shift named "${name}" already exists.`);
@@ -181,6 +184,7 @@ export async function savePolicy(_: ActionResult | null, fd: FormData): Promise<
       weekendDays,
       workingHoursPerDay,
       lateGraceMinutes: intIn(fd, "lateGraceMinutes", "Late grace", 0, 180, 15),
+      earlyLeaveGraceMinutes: intIn(fd, "earlyLeaveGraceMinutes", "Early-leave grace", 0, 180, 0),
       halfDayBelowMinutes: intIn(fd, "halfDayBelowMinutes", "Half-day threshold", 0, 720, 240),
       overtimeMinMinutes: intIn(fd, "overtimeMinMinutes", "Minimum overtime", 0, 480, 30),
       geofenceRequired: bool(fd, "geofenceRequired"),
