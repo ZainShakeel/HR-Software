@@ -9,6 +9,7 @@ import { DailyTab } from "./_tabs/DailyTab";
 import { SheetTab } from "./_tabs/SheetTab";
 import { RequestsTab } from "./_tabs/RequestsTab";
 import { OvertimeTab } from "./_tabs/OvertimeTab";
+import { RosterTab } from "./_tabs/RosterTab";
 
 export const metadata = { title: "Attendance" };
 
@@ -29,6 +30,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
   if (admin || manager) tabs.push({ key: "team", label: "Team", count: manager ? pending : undefined });
   if (admin) tabs.push({ key: "daily", label: "Daily log" });
   if (admin || manager) tabs.push({ key: "sheet", label: "Monthly sheet" });
+  if (admin || manager || s.employeeId) tabs.push({ key: "roster", label: "Roster" });
   if (admin) tabs.push({ key: "requests", label: "Requests", count: pending }, { key: "overtime", label: "Overtime" });
 
   if (tabs.length === 0) {
@@ -47,6 +49,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
     {tab === "team" && <TeamTab s={s} sp={sp} teamIds={scope} />}
     {tab === "daily" && <DailyTab s={s} sp={sp} />}
     {tab === "sheet" && <SheetTab s={s} sp={sp} teamIds={scope} />}
+    {tab === "roster" && <RosterTab s={s} sp={sp} scope={admin ? null : manager ? [...new Set([...(teamIds ?? []), ...(s.employeeId ? [s.employeeId] : [])])] : s.employeeId ? [s.employeeId] : []} />}
     {tab === "requests" && <RequestsTab s={s} sp={sp} />}
     {tab === "overtime" && <OvertimeTab s={s} sp={sp} />}
   </>);

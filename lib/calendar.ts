@@ -63,13 +63,16 @@ export async function getDayMatrix(companyId: string, opts: { from: Date; to: Da
     db.holiday.findMany({ where: { companyId, date: { gte: from, lte: to } } }),
   ]);
   const ids = employees.map((e) => e.id);
-  const [rows, leaves] = await Promise.all([
+  const [rows, leaves, roster] = await Promise.all([
     db.attendance.findMany({ where: { companyId, employeeId: { in: ids }, date: { gte: from, lte: to } } }),
     db.leaveRequest.findMany({
       where: { companyId, employeeId: { in: ids }, status: "APPROVED", startDate: { lte: to }, endDate: { gte: from } },
       include: { leaveType: { select: { name: true, color: true, isPaid: true } } },
     }),
+    // Shift roster: a rostered shift makes the date a working day, a rostered off makes it a day off.
+    db.rosterEntry.findMany({ where: { companyId, employeeId: { in: ids }, date: { gte: from, lte: to } }, select: { employeeId: true, date: true, shiftId: true } }),
   ]);
+  const rosterByKey = new Map(roster.map((r) => [`${r.employeeId}|${ymd(r.date)}`, r.shiftId]));
   const weekend = new Set(settings?.weekendDays ?? [0, 6]);
   const now = today(company?.timezone);
   const attByKey = new Map(rows.map((r) => [`${r.employeeId}|${ymd(r.date)}`, r]));
@@ -83,7 +86,8 @@ export async function getDayMatrix(companyId: string, opts: { from: Date; to: Da
       const key = ymd(d);
       const employed = d >= e.joinDate && (!e.exitDate || d <= e.exitDate);
       const hol = holidays.find((h) => ymd(h.date) === key && (!h.branchId || h.branchId === e.branchId));
-      const isWeekend = weekend.has(dow(d));
+      const rostered = rosterByKey.get(`${e.id}|${key}`);
+      const isWeekend = rostered === undefined ? weekend.has(dow(d)) : rostered === null;
       const att = attByKey.get(`${e.id}|${key}`) ?? null;
       const lv = myLeaves.find((l) => l.startDate <= d && l.endDate >= d);
       const isWorkingDay = employed && !hol && !isWeekend;
@@ -141,15 +145,18 @@ export function summarize(days: DayInfo[]): DaySummary {
 }
 
 /** Working days between two dates for one employee (excludes weekends & holidays). Used for leave day counting. */
-export async function countWorkingDays(companyId: string, from: Date, to: Date, branchId?: string | null): Promise<number> {
-  const [settings, holidays] = await Promise.all([
+export async function countWorkingDays(companyId: string, from: Date, to: Date, branchId?: string | null, employeeId?: string): Promise<number> {
+  const [settings, holidays, roster] = await Promise.all([
     db.companySettings.findUnique({ where: { companyId }, select: { weekendDays: true } }),
     db.holiday.findMany({ where: { companyId, date: { gte: from, lte: to } } }),
+    employeeId ? db.rosterEntry.findMany({ where: { companyId, employeeId, date: { gte: from, lte: to } }, select: { date: true, shiftId: true } }) : Promise.resolve([]),
   ]);
+  const rosterByDay = new Map(roster.map((r) => [ymd(r.date), r.shiftId]));
   const weekend = new Set(settings?.weekendDays ?? [0, 6]);
   let n = 0;
   for (let d = from; d <= to; d = addDays(d, 1)) {
-    if (weekend.has(dow(d))) continue;
+    const rostered = rosterByDay.get(ymd(d));
+    if (rostered === undefined ? weekend.has(dow(d)) : rostered === null) continue;
     if (holidays.some((h) => ymd(h.date) === ymd(d) && (!h.branchId || h.branchId === branchId))) continue;
     n++;
   }

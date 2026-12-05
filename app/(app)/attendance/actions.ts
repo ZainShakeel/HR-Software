@@ -9,6 +9,7 @@ import { audit, notifyApprovers, notifyEmployees } from "@/lib/notify";
 import { fmtDate, monthRange, parseDate, today } from "@/lib/dates";
 import { fullName } from "@/lib/format";
 import { buildPunchTimes, describeTimes, getDefaultShift, resolveShift, shiftWindow, upsertManualAttendance } from "@/lib/attendance/engine";
+import { loadRoster, rosterKey } from "@/lib/attendance/roster";
 import { parseMonth, requestTypeLabel, REQUEST_TYPES } from "@/lib/attendance/ui";
 
 const time = (fd: FormData, k: string) => { const v = str(fd, k); return /^\d{2}:\d{2}$/.test(v) ? v : null; };
@@ -92,7 +93,8 @@ export async function approveRequest(id: string): Promise<ActionResult> {
         db.employee.findFirst({ where: { id: req.employeeId, companyId: s.companyId }, include: { shift: true } }),
         getDefaultShift(s.companyId),
       ]);
-      const w = shiftWindow(req.date, resolveShift(emp?.shift, fallback), tz);
+      const rostered = (await loadRoster(s.companyId, req.date, req.date, [req.employeeId])).get(rosterKey(req.employeeId, req.date));
+      const w = shiftWindow(req.date, rostered?.shift ?? resolveShift(emp?.shift, fallback), tz);
       checkIn ??= w.start;
       checkOut ??= w.end;
       if (checkOut <= checkIn) checkOut = null;

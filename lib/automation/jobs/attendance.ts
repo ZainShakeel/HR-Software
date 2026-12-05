@@ -3,6 +3,7 @@ import { db } from "../../db";
 import { getDayMatrix } from "../../calendar";
 import { addDays, fmtDate, today, zonedTime } from "../../dates";
 import { notifyUsers } from "../../notify";
+import { loadRoster, rosteredOf, rosterKey } from "@/lib/attendance/roster";
 import { getDefaultShift, getPolicy, offDayResolver, recomputeAttendance, resolveShift, shiftWindow } from "../../attendance/engine";
 
 const EMPLOYED = ["PROBATION", "ACTIVE", "NOTICE_PERIOD"] as const;
@@ -35,14 +36,16 @@ const finalize: AutomationJob = {
       });
       if (open.length) {
         const isOff = await offDayResolver(company.id, from, yesterday, policy);
+        const roster = await loadRoster(company.id, from, yesterday, [...new Set(open.map((r) => r.employeeId))]);
         let closed = 0;
         for (const row of open) {
-          const shift = resolveShift(row.employee.shift, fallback);
+          const entry = roster.get(rosterKey(row.employeeId, row.date));
+          const shift = entry?.shift ?? resolveShift(row.employee.shift, fallback);
           const { end } = shiftWindow(row.date, shift, tz);
           if (end > now) continue; // night shift still running
           // Checked in after the shift had already ended: close with no worked time.
           const checkOut = end > row.checkIn! ? end : row.checkIn!;
-          const c = recomputeAttendance({ day: row.date, checkIn: row.checkIn!, checkOut, shift, policy, tz, isOffDay: isOff(row.date, row.employee.branchId) });
+          const c = recomputeAttendance({ day: row.date, checkIn: row.checkIn!, checkOut, shift, policy, tz, isOffDay: isOff(row.date, row.employee.branchId, rosteredOf(entry)) });
           await db.attendance.update({
             where: { id: row.id },
             data: { checkOut, ...c, overtimeApproved: false, source: "AUTO", note: row.note ? (row.note.includes(AUTO_NOTE) ? row.note : `${row.note} · ${AUTO_NOTE}`) : AUTO_NOTE },
@@ -95,11 +98,12 @@ const missedCheckIn: AutomationJob = {
     if (!expected.length) return;
 
     const [emps, fallback] = await Promise.all([
-      db.employee.findMany({ where: { companyId: company.id, id: { in: expected }, status: { in: [...EMPLOYED] }, userId: { not: null } }, select: { userId: true, shift: true } }),
+      db.employee.findMany({ where: { companyId: company.id, id: { in: expected }, status: { in: [...EMPLOYED] }, userId: { not: null } }, select: { id: true, userId: true, shift: true } }),
       getDefaultShift(company.id),
     ]);
+    const rosterToday = await loadRoster(company.id, t, t, expected);
     const due = emps.filter((e) => {
-      const { start, end } = shiftWindow(t, resolveShift(e.shift, fallback), tz);
+      const { start, end } = shiftWindow(t, rosterToday.get(rosterKey(e.id, t))?.shift ?? resolveShift(e.shift, fallback), tz);
       return now.getTime() >= start.getTime() + 60 * 60_000 && now < end;
     }).map((e) => e.userId!);
     if (!due.length) return;

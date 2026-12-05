@@ -9,6 +9,7 @@ import type { Attendance, AttendanceStatus, CompanySettings, Shift } from "@pris
 import { db } from "@/lib/db";
 import type { Session } from "@/lib/session";
 import { UserError } from "@/lib/action";
+import { loadRoster, rosteredOf, rosterKey, type Rostered } from "./roster";
 import { addDays, dow, fmtDate, fmtMinutes, fmtTime, today, ymd, zonedTime } from "@/lib/dates";
 
 // ── Shift & policy ──
@@ -61,13 +62,14 @@ export function buildPunchTimes(day: Date, inTime: string | null, outTime: strin
 // ── Off days (weekend / holiday) ──
 
 /** Returns a resolver telling whether `day` is a weekend or holiday for an employee of the given branch. */
-export async function offDayResolver(companyId: string, from: Date, to: Date, policy?: Policy): Promise<(day: Date, branchId: string | null) => boolean> {
+export async function offDayResolver(companyId: string, from: Date, to: Date, policy?: Policy): Promise<(day: Date, branchId: string | null, rostered?: Rostered) => boolean> {
   const [p, holidays] = await Promise.all([
     policy ? Promise.resolve(policy) : getPolicy(companyId),
     db.holiday.findMany({ where: { companyId, date: { gte: from, lte: to } }, select: { date: true, branchId: true } }),
   ]);
   const weekend = new Set(p.weekendDays);
-  return (day, branchId) => weekend.has(dow(day)) || holidays.some((h) => ymd(h.date) === ymd(day) && (!h.branchId || h.branchId === branchId));
+  // A roster entry replaces the weekend rule for that date (WORK = working day, OFF = day off); holidays always stay off.
+  return (day, branchId, rostered) => (rostered ? rostered === "OFF" : weekend.has(dow(day))) || holidays.some((h) => ymd(h.date) === ymd(day) && (!h.branchId || h.branchId === branchId));
 }
 
 // ── Geofence ──
@@ -148,22 +150,28 @@ async function loadPunchContext(companyId: string, employeeId: string, tz: strin
     getDefaultShift(companyId),
   ]);
   if (!employee) return null;
-  const shift = resolveShift(employee.shift, fallback);
+  const base = resolveShift(employee.shift, fallback);
   const now = new Date();
   const t = today(tz), y = addDays(t, -1);
+  // Roster: the shift may differ per date.
+  const roster = await loadRoster(companyId, y, t, [employeeId]);
+  const shiftOn = (d: Date) => roster.get(rosterKey(employeeId, d))?.shift ?? base;
+  const shiftY = shiftOn(y);
   const rows = await db.attendance.findMany({ where: { employeeId, date: { in: [y, t] } } });
   const rowToday = rows.find((r) => ymd(r.date) === ymd(t)) ?? null;
   const rowYesterday = rows.find((r) => ymd(r.date) === ymd(y)) ?? null;
 
   // Night shifts: after midnight the "current" shift day is still yesterday until that shift is over.
   let day = t, row = rowToday;
-  if (crossesMidnight(shift) && !rowToday?.checkIn) {
-    const yEnd = shiftWindow(y, shift, tz).end;
+  if (crossesMidnight(shiftY) && !rowToday?.checkIn) {
+    const yEnd = shiftWindow(y, shiftY, tz).end;
     const open = rowYesterday?.checkIn && !rowYesterday.checkOut;
     if (open && now.getTime() <= yEnd.getTime() + 6 * 3_600_000) { day = y; row = rowYesterday; }
     else if (!rowYesterday && now < yEnd) { day = y; row = null; }
   }
-  return { employee, policy, shift, now, day, row };
+  const shift = shiftOn(day);
+  const rostered = rosteredOf(roster.get(rosterKey(employeeId, day)));
+  return { employee, policy, shift, now, day, row, rostered };
 }
 
 export interface PunchState {
@@ -183,13 +191,13 @@ export async function getPunchState(s: Session): Promise<PunchState | null> {
   const tz = s.company.timezone;
   const ctx = await loadPunchContext(s.companyId, s.employeeId, tz);
   if (!ctx) return null;
-  const { employee, shift, policy, day, row } = ctx;
+  const { employee, shift, policy, day, row, rostered } = ctx;
   const off = await offDayResolver(s.companyId, day, day, policy);
   return {
     employee: { id: employee.id, workMode: employee.workMode, geofenceMode: employee.geofenceMode, branchName: employee.branch?.name ?? null, hasGeofence: employee.branch?.latitude != null && employee.branch?.longitude != null },
     shift, policy, day, row,
     phase: !row?.checkIn ? "IN" : !row.checkOut ? "OUT" : "DONE",
-    isOffDay: off(day, employee.branchId),
+    isOffDay: off(day, employee.branchId, rostered),
   };
 }
 
@@ -224,7 +232,7 @@ export async function checkIn(s: Session, input: { lat?: number | null; lng?: nu
   }
 
   const off = await offDayResolver(s.companyId, day, day, policy);
-  const isOffDay = off(day, employee.branchId);
+  const isOffDay = off(day, employee.branchId, ctx.rostered);
   const c = recomputeAttendance({ day, checkIn: now, checkOut: null, shift, policy, tz, isOffDay });
   const data = {
     checkIn: now, checkOut: null, ...c, overtimeApproved: false, source: "WEB", workMode,
@@ -253,7 +261,7 @@ export async function checkOut(s: Session, input: { lat?: number | null; lng?: n
   if (row.checkOut) throw new UserError(`You already checked out at ${fmtTime(row.checkOut, tz)}.`);
 
   const off = await offDayResolver(s.companyId, day, day, policy);
-  const c = recomputeAttendance({ day, checkIn: row.checkIn, checkOut: now, shift, policy, tz, isOffDay: off(day, employee.branchId) });
+  const c = recomputeAttendance({ day, checkIn: row.checkIn, checkOut: now, shift, policy, tz, isOffDay: off(day, employee.branchId, ctx.rostered) });
   const hasLocation = validCoord(input.lat, input.lng);
   // Optional policy: the employee must also be inside the office radius to check out.
   const branch = employee.branch;
@@ -310,9 +318,10 @@ export async function upsertManualAttendance(companyId: string, employeeId: stri
     if (!input.checkIn) throw new UserError("Enter a check-in time, or set the status to Absent.");
     if (input.checkOut && input.checkOut <= input.checkIn) throw new UserError("Check-out must be after check-in.");
     if (input.checkOut && input.checkOut.getTime() - input.checkIn.getTime() > 24 * 3_600_000) throw new UserError("A single attendance entry cannot be longer than 24 hours.");
-    const shift = resolveShift(employee.shift, fallback);
+    const entry = (await loadRoster(companyId, date, date, [employeeId])).get(rosterKey(employeeId, date));
+    const shift = entry?.shift ?? resolveShift(employee.shift, fallback);
     const off = await offDayResolver(companyId, date, date, policy);
-    const c = recomputeAttendance({ day: date, checkIn: input.checkIn, checkOut: input.checkOut, shift, policy, tz, isOffDay: off(date, employee.branchId) });
+    const c = recomputeAttendance({ day: date, checkIn: input.checkIn, checkOut: input.checkOut, shift, policy, tz, isOffDay: off(date, employee.branchId, rosteredOf(entry)) });
     if (input.status) {
       c.status = input.status;
       if (input.status === "PRESENT") c.lateMinutes = 0;

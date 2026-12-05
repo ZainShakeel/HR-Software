@@ -100,7 +100,7 @@ async function evaluate(
     if (ymd(startDate) !== ymd(endDate)) throw new UserError("A half day must start and end on the same date.");
   }
 
-  const working = await countWorkingDays(companyId, startDate, endDate, employee.branchId);
+  const working = await countWorkingDays(companyId, startDate, endDate, employee.branchId, employee.id);
   if (working === 0) throw new UserError("There are no working days in this period - it only covers weekends or holidays.");
   const days = input.isHalfDay ? 0.5 : working;
   out.days = days;
