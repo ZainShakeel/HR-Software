@@ -9,14 +9,22 @@ export default function Login() {
   const { signIn } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
+  /** The account has two-step verification: the server asked for a code from the authenticator app. */
+  const [needCode, setNeedCode] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   const submit = async () => {
     if (!email.trim() || !password) { setError("Enter your work e-mail and password."); return; }
     setBusy(true); setError("");
-    try { await signIn(email.trim(), password); }
-    catch (e) { setError(e instanceof Error ? e.message : "Could not sign in."); }
+    if (needCode && !code.trim()) { setError("Enter the 6-digit code from your authenticator app."); return; }
+    try { await signIn(email.trim(), password, needCode ? code.trim() : undefined); }
+    catch (e) {
+      const message = e instanceof Error ? e.message : "Could not sign in.";
+      if (/authenticator/i.test(message)) setNeedCode(true);
+      setError(message);
+    }
     finally { setBusy(false); }
   };
 
@@ -37,7 +45,8 @@ export default function Login() {
             {!!error && <View style={{ height: 12 }} />}
             <Field label="Work e-mail" value={email} onChangeText={setEmail} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="username" autoComplete="email" placeholder="you@company.com" returnKeyType="next" />
             <Field label="Password" value={password} onChangeText={setPassword} secureTextEntry textContentType="password" autoComplete="current-password" placeholder="Your password" returnKeyType="go" onSubmitEditing={submit} />
-            <Button label="Sign in" onPress={submit} loading={busy} icon="log-in-outline" />
+            {needCode && <Field label="Code from your authenticator app" value={code} onChangeText={setCode} autoCapitalize="none" autoCorrect={false} keyboardType="number-pad" textContentType="oneTimeCode" autoComplete="one-time-code" placeholder="6-digit code" returnKeyType="go" onSubmitEditing={submit} />}
+            <Button label={needCode ? "Verify and sign in" : "Sign in"} onPress={submit} loading={busy} icon="log-in-outline" />
             <Text style={st.help}>Forgot your password? Ask your HR team to reset it, or use "Forgot password" on the NexHR website.</Text>
           </View>
         </ScrollView>

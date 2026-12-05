@@ -63,8 +63,9 @@ model Company {
 
   settings           CompanySettings?
   subscriptions      Subscription[]
-  apiKeys ApiKey[]
-  biometricDevices BiometricDevice[]
+  apiKeys            ApiKey[]
+  biometricDevices   BiometricDevice[]
+  rosterEntries      RosterEntry[]
   users              User[]
   branches           Branch[]
   departments        Department[]
@@ -109,48 +110,50 @@ model CompanySettings {
   company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
 
   // Organisation
-  employeeCodePrefix String @default("EMP-")
-  employeeCodeNext   Int    @default(1)
-  probationMonths    Int    @default(3)
-  noticePeriodDays   Int    @default(30)
+  employeeCodePrefix   String @default("EMP-")
+  employeeCodeNext     Int    @default(1)
+  probationMonths      Int    @default(3)
+  noticePeriodDays     Int    @default(30)
   /// 0 = Sunday … 6 = Saturday
-  weekendDays        Int[]  @default([0, 6])
-  fiscalYearStartMonth Int  @default(7)
-  leaveYearStartMonth  Int  @default(1)
+  weekendDays          Int[]  @default([0, 6])
+  fiscalYearStartMonth Int    @default(7)
+  leaveYearStartMonth  Int    @default(1)
 
   // Attendance policy
-  workingHoursPerDay   Float   @default(8)
-  lateGraceMinutes     Int     @default(15)
+  workingHoursPerDay  Float   @default(8)
+  lateGraceMinutes    Int     @default(15)
   /// Worked minutes below this => HALF_DAY
-  halfDayBelowMinutes  Int     @default(240)
-  geofenceRequired     Boolean @default(false)
+  halfDayBelowMinutes Int     @default(240)
+  geofenceRequired    Boolean @default(false)
   /// Also require the employee to be inside the office radius when checking out
-  geofenceCheckOut     Boolean @default(false)
-  autoCheckoutEnabled  Boolean @default(true)
-  allowRemoteCheckIn   Boolean @default(true)
+  geofenceCheckOut    Boolean @default(false)
+  autoCheckoutEnabled Boolean @default(true)
+  allowRemoteCheckIn  Boolean @default(true)
 
   // Payroll policy
-  payDay                Int     @default(1)
+  payDay                 Int     @default(1)
   /// CALENDAR = days in month, WORKING = working days in month, FIXED_30 = always 30
-  perDayBasis           String  @default("CALENDAR")
-  lateDeductionEnabled  Boolean @default(true)
+  perDayBasis            String  @default("CALENDAR")
+  lateDeductionEnabled   Boolean @default(true)
   /// N lates in a month = 1 day salary deducted
-  latesPerDeductionDay  Int     @default(3)
+  latesPerDeductionDay   Int     @default(3)
   absentDeductionEnabled Boolean @default(true)
-  overtimeEnabled       Boolean @default(true)
-  overtimeMultiplier    Float   @default(1.5)
+  overtimeEnabled        Boolean @default(true)
+  overtimeMultiplier     Float   @default(1.5)
   /// Overtime counts only beyond this many minutes after shift
-  overtimeMinMinutes    Int     @default(30)
-  taxEnabled            Boolean @default(true)
-  eobiEnabled           Boolean @default(true)
-  eobiEmployeeAmount    Float   @default(370)
-  eobiEmployerAmount    Float   @default(1850)
-  pfEnabled             Boolean @default(false)
-  pfEmployeePercent     Float   @default(0)
-  pfEmployerPercent     Float   @default(0)
-  autoPayrollDraft      Boolean @default(true)
+  overtimeMinMinutes     Int     @default(30)
+  taxEnabled             Boolean @default(true)
+  eobiEnabled            Boolean @default(true)
+  eobiEmployeeAmount     Float   @default(370)
+  eobiEmployerAmount     Float   @default(1850)
+  pfEnabled              Boolean @default(false)
+  pfEmployeePercent      Float   @default(0)
+  pfEmployerPercent      Float   @default(0)
+  autoPayrollDraft       Boolean @default(true)
+  /// E-mail each employee their payslip when a payroll is marked as paid
+  emailPayslips          Boolean @default(true)
   /// Day of month when the draft payroll for that month is generated automatically
-  autoPayrollDay        Int     @default(28)
+  autoPayrollDay         Int     @default(28)
 
   updatedAt DateTime @updatedAt
 }
@@ -163,20 +166,20 @@ enum SubscriptionStatus {
 }
 
 model Subscription {
-  id         String             @id @default(cuid())
-  companyId  String
-  company    Company            @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  planId     String
-  plan       Plan               @relation(fields: [planId], references: [id])
-  amount     Float
-  currency   String             @default("PKR")
-  cycle      String             @default("MONTHLY")
-  startDate  DateTime
-  endDate    DateTime
-  status     SubscriptionStatus @default(ACTIVE)
-  reference  String?
-  notes      String?
-  createdAt  DateTime           @default(now())
+  id        String             @id @default(cuid())
+  companyId String
+  company   Company            @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  planId    String
+  plan      Plan               @relation(fields: [planId], references: [id])
+  amount    Float
+  currency  String             @default("PKR")
+  cycle     String             @default("MONTHLY")
+  startDate DateTime
+  endDate   DateTime
+  status    SubscriptionStatus @default(ACTIVE)
+  reference String?
+  notes     String?
+  createdAt DateTime           @default(now())
 
   @@index([companyId])
 }
@@ -192,28 +195,33 @@ enum Role {
 }
 
 model User {
-  id                 String    @id @default(cuid())
-  email              String    @unique
+  id                 String         @id @default(cuid())
+  email              String         @unique
   passwordHash       String
   name               String
-  role               Role      @default(EMPLOYEE)
-  isActive           Boolean   @default(true)
-  mustChangePassword Boolean   @default(false)
-  resetToken         String?   @unique
+  role               Role           @default(EMPLOYEE)
+  isActive           Boolean        @default(true)
+  mustChangePassword Boolean        @default(false)
+  resetToken         String?        @unique
   resetExpiresAt     DateTime?
   lastLoginAt        DateTime?
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
   /// null only for SUPER_ADMIN
   companyId          String?
-  company            Company?  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  company            Company?       @relation(fields: [companyId], references: [id], onDelete: Cascade)
   employee           Employee?
   notifications      Notification[]
   auditLogs          AuditLog[]
   /// Platform console only (role SUPER_ADMIN): OWNER sees everything; ADMIN sees only the sections in platformSections
-  platformRole       String    @default("OWNER")
-  platformSections   String[]  @default([])
+  platformRole       String         @default("OWNER")
+  platformSections   String[]       @default([])
   avatar             UserAvatar?
+  /// Two-step verification (authenticator app). The secret is stored encrypted; recovery codes as hashes.
+  totpSecret         String?
+  totpEnabled        Boolean        @default(false)
+  totpRecovery       String[]       @default([])
+  totpLastStep       Int?
 
   @@index([companyId])
 }
@@ -231,54 +239,55 @@ model UserAvatar {
 // ───────────────────────────── Organisation ─────────────────────────────
 
 model Branch {
-  id           String   @id @default(cuid())
+  id           String     @id @default(cuid())
   companyId    String
-  company      Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  company      Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
   name         String
   address      String?
   city         String?
   latitude     Float?
   longitude    Float?
   /// Geofence radius in metres
-  radius       Int      @default(200)
-  isHeadOffice Boolean  @default(false)
-  isActive     Boolean  @default(true)
-  createdAt    DateTime @default(now())
+  radius       Int        @default(200)
+  isHeadOffice Boolean    @default(false)
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
   employees    Employee[]
-  holidays     Holiday[]
-  jobOpenings  JobOpening[]
+
+  holidays    Holiday[]
+  jobOpenings JobOpening[]
 
   @@index([companyId])
 }
 
 model Department {
-  id          String       @id @default(cuid())
-  companyId   String
-  company     Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  name        String
-  code        String?
-  description String?
-  parentId    String?
-  parent      Department?  @relation("DeptTree", fields: [parentId], references: [id])
-  children    Department[] @relation("DeptTree")
-  headId      String?
-  head        Employee?    @relation("DeptHead", fields: [headId], references: [id])
-  createdAt   DateTime     @default(now())
-  employees   Employee[]
-  jobOpenings JobOpening[]
+  id            String         @id @default(cuid())
+  companyId     String
+  company       Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name          String
+  code          String?
+  description   String?
+  parentId      String?
+  parent        Department?    @relation("DeptTree", fields: [parentId], references: [id])
+  children      Department[]   @relation("DeptTree")
+  headId        String?
+  head          Employee?      @relation("DeptHead", fields: [headId], references: [id])
+  createdAt     DateTime       @default(now())
+  employees     Employee[]
+  jobOpenings   JobOpening[]
   announcements Announcement[]
 
   @@unique([companyId, name])
 }
 
 model Designation {
-  id          String   @id @default(cuid())
+  id          String       @id @default(cuid())
   companyId   String
-  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  company     Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
   title       String
   grade       String?
   description String?
-  createdAt   DateTime @default(now())
+  createdAt   DateTime     @default(now())
   employees   Employee[]
   jobOpenings JobOpening[]
 
@@ -323,26 +332,27 @@ model Employee {
   avatarFileId  String?
   /// The ID this person is enrolled with on the fingerprint / face machine (matches device logs to the employee)
   biometricId   String?
-  dateOfBirth   DateTime? @db.Date
+  rosterEntries RosterEntry[]
+  dateOfBirth   DateTime?     @db.Date
   gender        String?
   maritalStatus String?
   bloodGroup    String?
   cnic          String?
-  nationality   String?   @default("Pakistani")
+  nationality   String?       @default("Pakistani")
   fatherName    String?
   address       String?
   city          String?
 
-  joinDate          DateTime       @db.Date
-  probationEndDate  DateTime?      @db.Date
-  confirmationDate  DateTime?      @db.Date
-  contractEndDate   DateTime?      @db.Date
-  exitDate          DateTime?      @db.Date
-  employmentType    EmploymentType @default(FULL_TIME)
-  status            EmployeeStatus @default(PROBATION)
-  workMode          String         @default("ONSITE")
+  joinDate         DateTime       @db.Date
+  probationEndDate DateTime?      @db.Date
+  confirmationDate DateTime?      @db.Date
+  contractEndDate  DateTime?      @db.Date
+  exitDate         DateTime?      @db.Date
+  employmentType   EmploymentType @default(FULL_TIME)
+  status           EmployeeStatus @default(PROBATION)
+  workMode         String         @default("ONSITE")
   /// Geofence rule for this person: DEFAULT = follow the company policy, REQUIRED = always inside the office radius, EXEMPT = may check in anywhere
-  geofenceMode      String         @default("DEFAULT")
+  geofenceMode     String         @default("DEFAULT")
 
   departmentId  String?
   department    Department?  @relation(fields: [departmentId], references: [id])
@@ -357,17 +367,17 @@ model Employee {
   reports       Employee[]   @relation("Reports")
 
   // Payment & statutory
-  paymentMode   PaymentMode @default(BANK)
-  bankName      String?
-  accountTitle  String?
-  accountNumber String?
-  iban          String?
-  ntn           String?
-  eobiNumber    String?
+  paymentMode    PaymentMode @default(BANK)
+  bankName       String?
+  accountTitle   String?
+  accountNumber  String?
+  iban           String?
+  ntn            String?
+  eobiNumber     String?
   /// Excluded from tax / EOBI / PF computation when false
-  taxApplicable  Boolean @default(true)
-  eobiApplicable Boolean @default(true)
-  pfApplicable   Boolean @default(true)
+  taxApplicable  Boolean     @default(true)
+  eobiApplicable Boolean     @default(true)
+  pfApplicable   Boolean     @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -479,21 +489,22 @@ model JobHistory {
 // ───────────────────────────── Time & attendance ─────────────────────────────
 
 model Shift {
-  id           String   @id @default(cuid())
-  companyId    String
-  company      Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  name         String
+  id            String        @id @default(cuid())
+  companyId     String
+  company       Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name          String
   /// "HH:mm" in company timezone
-  startTime    String
-  endTime      String
-  breakMinutes Int      @default(60)
+  startTime     String
+  endTime       String
+  breakMinutes  Int           @default(60)
   /// null => use company lateGraceMinutes
-  graceMinutes Int?
-  isNight      Boolean  @default(false)
-  isDefault    Boolean  @default(false)
-  isActive     Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  employees    Employee[]
+  graceMinutes  Int?
+  isNight       Boolean       @default(false)
+  isDefault     Boolean       @default(false)
+  isActive      Boolean       @default(true)
+  createdAt     DateTime      @default(now())
+  employees     Employee[]
+  rosterEntries RosterEntry[]
 
   @@index([companyId])
 }
@@ -523,32 +534,32 @@ enum AttendanceStatus {
 }
 
 model Attendance {
-  id         String   @id @default(cuid())
-  companyId  String
-  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  employeeId String
-  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  date       DateTime @db.Date
-  checkIn    DateTime?
-  checkOut   DateTime?
-  status     AttendanceStatus @default(PRESENT)
-  lateMinutes       Int @default(0)
-  earlyLeaveMinutes Int @default(0)
-  workedMinutes     Int @default(0)
-  overtimeMinutes   Int @default(0)
-  overtimeApproved  Boolean @default(false)
+  id                String           @id @default(cuid())
+  companyId         String
+  company           Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId        String
+  employee          Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  date              DateTime         @db.Date
+  checkIn           DateTime?
+  checkOut          DateTime?
+  status            AttendanceStatus @default(PRESENT)
+  lateMinutes       Int              @default(0)
+  earlyLeaveMinutes Int              @default(0)
+  workedMinutes     Int              @default(0)
+  overtimeMinutes   Int              @default(0)
+  overtimeApproved  Boolean          @default(false)
   /// WEB | MANUAL | AUTO | IMPORT | REGULARIZED
-  source     String  @default("WEB")
-  workMode   String  @default("ONSITE")
-  inLat      Float?
-  inLng      Float?
-  outLat     Float?
-  outLng     Float?
+  source            String           @default("WEB")
+  workMode          String           @default("ONSITE")
+  inLat             Float?
+  inLng             Float?
+  outLat            Float?
+  outLng            Float?
   /// True when check-in location was inside the branch geofence
-  inGeofence Boolean?
-  note       String?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  inGeofence        Boolean?
+  note              String?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
 
   @@unique([employeeId, date])
   @@index([companyId, date])
@@ -563,22 +574,22 @@ enum RequestStatus {
 
 /// Attendance regularisation: missed punch, correction, work-from-home.
 model AttendanceRequest {
-  id           String        @id @default(cuid())
-  companyId    String
-  company      Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  employeeId   String
-  employee     Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  date         DateTime      @db.Date
+  id            String        @id @default(cuid())
+  companyId     String
+  company       Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId    String
+  employee      Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  date          DateTime      @db.Date
   /// MISSED_PUNCH | CORRECTION | WORK_FROM_HOME
-  type         String        @default("CORRECTION")
-  requestedIn  DateTime?
-  requestedOut DateTime?
-  reason       String
-  status       RequestStatus @default(PENDING)
+  type          String        @default("CORRECTION")
+  requestedIn   DateTime?
+  requestedOut  DateTime?
+  reason        String
+  status        RequestStatus @default(PENDING)
   decidedByName String?
-  decidedAt    DateTime?
-  decisionNote String?
-  createdAt    DateTime      @default(now())
+  decidedAt     DateTime?
+  decisionNote  String?
+  createdAt     DateTime      @default(now())
 
   @@index([companyId, status])
 }
@@ -586,31 +597,31 @@ model AttendanceRequest {
 // ───────────────────────────── Leave ─────────────────────────────
 
 model LeaveType {
-  id               String  @id @default(cuid())
-  companyId        String
-  company          Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  name             String
-  code             String
-  color            String  @default("#3848E0")
-  daysPerYear      Float   @default(0)
-  isPaid           Boolean @default(true)
+  id                   String         @id @default(cuid())
+  companyId            String
+  company              Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name                 String
+  code                 String
+  color                String         @default("#3848E0")
+  daysPerYear          Float          @default(0)
+  isPaid               Boolean        @default(true)
   /// YEARLY = full quota at year start (pro-rated for joiners), MONTHLY = accrues daysPerYear/12 each month
-  accrual          String  @default("YEARLY")
-  carryForward     Boolean @default(false)
-  maxCarryForward  Float   @default(0)
-  encashable       Boolean @default(false)
-  allowHalfDay     Boolean @default(true)
-  requiresAttachment Boolean @default(false)
+  accrual              String         @default("YEARLY")
+  carryForward         Boolean        @default(false)
+  maxCarryForward      Float          @default(0)
+  encashable           Boolean        @default(false)
+  allowHalfDay         Boolean        @default(true)
+  requiresAttachment   Boolean        @default(false)
   /// ALL | MALE | FEMALE
-  applicableGender String  @default("ALL")
-  minNoticeDays    Int     @default(0)
-  maxConsecutiveDays Int?
+  applicableGender     String         @default("ALL")
+  minNoticeDays        Int            @default(0)
+  maxConsecutiveDays   Int?
   /// Employee can apply only after this many months of service
-  availableAfterMonths Int @default(0)
-  isActive         Boolean @default(true)
-  createdAt        DateTime @default(now())
-  balances         LeaveBalance[]
-  requests         LeaveRequest[]
+  availableAfterMonths Int            @default(0)
+  isActive             Boolean        @default(true)
+  createdAt            DateTime       @default(now())
+  balances             LeaveBalance[]
+  requests             LeaveRequest[]
 
   @@unique([companyId, code])
 }
@@ -633,25 +644,25 @@ model LeaveBalance {
 }
 
 model LeaveRequest {
-  id           String        @id @default(cuid())
-  companyId    String
-  company      Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  employeeId   String
-  employee     Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  leaveTypeId  String
-  leaveType    LeaveType     @relation(fields: [leaveTypeId], references: [id])
-  startDate    DateTime      @db.Date
-  endDate      DateTime      @db.Date
+  id            String        @id @default(cuid())
+  companyId     String
+  company       Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId    String
+  employee      Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveTypeId   String
+  leaveType     LeaveType     @relation(fields: [leaveTypeId], references: [id])
+  startDate     DateTime      @db.Date
+  endDate       DateTime      @db.Date
   /// Working days counted (weekends/holidays excluded); 0.5 for a half day
-  days         Float
-  isHalfDay    Boolean       @default(false)
-  reason       String
-  fileId       String?
-  status       RequestStatus @default(PENDING)
+  days          Float
+  isHalfDay     Boolean       @default(false)
+  reason        String
+  fileId        String?
+  status        RequestStatus @default(PENDING)
   decidedByName String?
-  decidedAt    DateTime?
-  decisionNote String?
-  createdAt    DateTime      @default(now())
+  decidedAt     DateTime?
+  decisionNote  String?
+  createdAt     DateTime      @default(now())
 
   @@index([companyId, status])
   @@index([employeeId, startDate])
@@ -665,34 +676,34 @@ enum ComponentType {
 }
 
 model SalaryComponent {
-  id           String        @id @default(cuid())
+  id           String                @id @default(cuid())
   companyId    String
-  company      Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  company      Company               @relation(fields: [companyId], references: [id], onDelete: Cascade)
   name         String
   code         String
   type         ComponentType
   /// FIXED | PERCENT_OF_BASIC — used to pre-fill a structure
-  calcType     String        @default("FIXED")
-  defaultValue Float         @default(0)
-  taxable      Boolean       @default(true)
-  isActive     Boolean       @default(true)
-  sortOrder    Int           @default(0)
+  calcType     String                @default("FIXED")
+  defaultValue Float                 @default(0)
+  taxable      Boolean               @default(true)
+  isActive     Boolean               @default(true)
+  sortOrder    Int                   @default(0)
   lines        SalaryStructureLine[]
 
   @@unique([companyId, code])
 }
 
 model SalaryStructure {
-  id            String   @id @default(cuid())
+  id            String                @id @default(cuid())
   employeeId    String
-  employee      Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  effectiveFrom DateTime @db.Date
+  employee      Employee              @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  effectiveFrom DateTime              @db.Date
   basic         Float
   /// basic + recurring earning lines (monthly)
   gross         Float
-  isCurrent     Boolean  @default(true)
+  isCurrent     Boolean               @default(true)
   note          String?
-  createdAt     DateTime @default(now())
+  createdAt     DateTime              @default(now())
   lines         SalaryStructureLine[]
 
   @@index([employeeId, isCurrent])
@@ -729,25 +740,25 @@ enum PayrollStatus {
 }
 
 model PayrollRun {
-  id              String        @id @default(cuid())
-  companyId       String
-  company         Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  month           Int
-  year            Int
-  status          PayrollStatus @default(DRAFT)
-  employeeCount   Int           @default(0)
-  totalGross      Float         @default(0)
-  totalDeductions Float         @default(0)
-  totalNet        Float         @default(0)
-  totalEmployerCost Float       @default(0)
-  note            String?
-  createdByName   String?
-  approvedByName  String?
-  approvedAt      DateTime?
-  paidAt          DateTime?
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
-  payslips        Payslip[]
+  id                String        @id @default(cuid())
+  companyId         String
+  company           Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  month             Int
+  year              Int
+  status            PayrollStatus @default(DRAFT)
+  employeeCount     Int           @default(0)
+  totalGross        Float         @default(0)
+  totalDeductions   Float         @default(0)
+  totalNet          Float         @default(0)
+  totalEmployerCost Float         @default(0)
+  note              String?
+  createdByName     String?
+  approvedByName    String?
+  approvedAt        DateTime?
+  paidAt            DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  payslips          Payslip[]
 
   @@unique([companyId, month, year])
 }
@@ -780,9 +791,9 @@ model Payslip {
   lateCount       Int   @default(0)
   overtimeHours   Float @default(0)
 
-  incomeTax     Float @default(0)
-  eobiEmployer  Float @default(0)
-  pfEmployer    Float @default(0)
+  incomeTax    Float @default(0)
+  eobiEmployer Float @default(0)
+  pfEmployer   Float @default(0)
 
   // Snapshot at time of run
   designation   String?
@@ -791,11 +802,12 @@ model Payslip {
   bankName      String?
   accountNumber String?
   isPaid        Boolean     @default(false)
+  emailedAt     DateTime?
   note          String?
   createdAt     DateTime    @default(now())
 
-  lines        PayslipLine[]
-  adjustments  PayrollAdjustment[]
+  lines          PayslipLine[]
+  adjustments    PayrollAdjustment[]
   loanRepayments LoanRepayment[]
   expenseClaims  ExpenseClaim[]
 
@@ -816,22 +828,22 @@ model PayslipLine {
 
 /// One-off earning/deduction for a given month (bonus, arrears, fine …). Picked up by the payroll engine.
 model PayrollAdjustment {
-  id         String        @id @default(cuid())
-  companyId  String
-  company    Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  employeeId String
-  employee   Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  month      Int
-  year       Int
-  type       ComponentType
-  name       String
-  amount     Float
-  taxable    Boolean       @default(true)
-  note       String?
-  payslipId  String?
-  payslip    Payslip?      @relation(fields: [payslipId], references: [id], onDelete: SetNull)
+  id            String        @id @default(cuid())
+  companyId     String
+  company       Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId    String
+  employee      Employee      @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  month         Int
+  year          Int
+  type          ComponentType
+  name          String
+  amount        Float
+  taxable       Boolean       @default(true)
+  note          String?
+  payslipId     String?
+  payslip       Payslip?      @relation(fields: [payslipId], references: [id], onDelete: SetNull)
   createdByName String?
-  createdAt  DateTime      @default(now())
+  createdAt     DateTime      @default(now())
 
   @@index([companyId, year, month])
 }
@@ -845,26 +857,26 @@ enum LoanStatus {
 }
 
 model Loan {
-  id                String     @id @default(cuid())
+  id                String          @id @default(cuid())
   companyId         String
-  company           Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  company           Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
   employeeId        String
-  employee          Employee   @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employee          Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
   /// LOAN | ADVANCE
-  type              String     @default("LOAN")
+  type              String          @default("LOAN")
   amount            Float
-  installments      Int        @default(1)
+  installments      Int             @default(1)
   installmentAmount Float
   /// First payroll month in which deduction starts
   startMonth        Int
   startYear         Int
   balance           Float
   reason            String?
-  status            LoanStatus @default(PENDING)
+  status            LoanStatus      @default(PENDING)
   decidedByName     String?
   decidedAt         DateTime?
   decisionNote      String?
-  createdAt         DateTime   @default(now())
+  createdAt         DateTime        @default(now())
   repayments        LoanRepayment[]
 
   @@index([companyId, status])
@@ -886,13 +898,13 @@ model LoanRepayment {
 }
 
 model ExpenseCategory {
-  id        String  @id @default(cuid())
+  id        String         @id @default(cuid())
   companyId String
-  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  company   Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
   name      String
   /// Optional per-claim limit
   maxAmount Float?
-  isActive  Boolean @default(true)
+  isActive  Boolean        @default(true)
   claims    ExpenseClaim[]
 
   @@unique([companyId, name])
@@ -907,28 +919,28 @@ enum ExpenseStatus {
 }
 
 model ExpenseClaim {
-  id          String          @id @default(cuid())
-  companyId   String
-  company     Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  employeeId  String
-  employee    Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  categoryId  String
-  category    ExpenseCategory @relation(fields: [categoryId], references: [id])
-  title       String
-  amount      Float
-  expenseDate DateTime        @db.Date
-  description String?
-  fileId      String?
-  status      ExpenseStatus   @default(PENDING)
+  id            String          @id @default(cuid())
+  companyId     String
+  company       Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId    String
+  employee      Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  categoryId    String
+  category      ExpenseCategory @relation(fields: [categoryId], references: [id])
+  title         String
+  amount        Float
+  expenseDate   DateTime        @db.Date
+  description   String?
+  fileId        String?
+  status        ExpenseStatus   @default(PENDING)
   /// When true an APPROVED claim is paid through the next payroll run
-  viaPayroll  Boolean         @default(true)
-  payslipId   String?
-  payslip     Payslip?        @relation(fields: [payslipId], references: [id], onDelete: SetNull)
+  viaPayroll    Boolean         @default(true)
+  payslipId     String?
+  payslip       Payslip?        @relation(fields: [payslipId], references: [id], onDelete: SetNull)
   decidedByName String?
-  decidedAt   DateTime?
-  decisionNote String?
-  reimbursedAt DateTime?
-  createdAt   DateTime        @default(now())
+  decidedAt     DateTime?
+  decisionNote  String?
+  reimbursedAt  DateTime?
+  createdAt     DateTime        @default(now())
 
   @@index([companyId, status])
 }
@@ -982,34 +994,34 @@ enum CandidateStage {
 }
 
 model Candidate {
-  id             String         @id @default(cuid())
-  companyId      String
-  company        Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  jobId          String
-  job            JobOpening     @relation(fields: [jobId], references: [id], onDelete: Cascade)
-  name           String
-  email          String
-  phone          String?
-  resumeFileId   String?
-  coverLetter    String?
+  id               String              @id @default(cuid())
+  companyId        String
+  company          Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  jobId            String
+  job              JobOpening          @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  name             String
+  email            String
+  phone            String?
+  resumeFileId     String?
+  coverLetter      String?
   /// CAREERS_PAGE | REFERRAL | LINKEDIN | AGENCY | OTHER
-  source         String         @default("CAREERS_PAGE")
-  stage          CandidateStage @default(APPLIED)
-  rating         Int?
-  currentCompany String?
-  currentSalary  Float?
-  expectedSalary Float?
+  source           String              @default("CAREERS_PAGE")
+  stage            CandidateStage      @default(APPLIED)
+  rating           Int?
+  currentCompany   String?
+  currentSalary    Float?
+  expectedSalary   Float?
   noticePeriodDays Int?
-  offeredSalary  Float?
-  offerDate      DateTime?      @db.Date
-  joiningDate    DateTime?      @db.Date
-  rejectionReason String?
+  offeredSalary    Float?
+  offerDate        DateTime?           @db.Date
+  joiningDate      DateTime?           @db.Date
+  rejectionReason  String?
   /// Set once the candidate is converted into an employee
-  employeeId     String?
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
-  interviews     Interview[]
-  activities     CandidateActivity[]
+  employeeId       String?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  interviews       Interview[]
+  activities       CandidateActivity[]
 
   @@index([companyId, stage])
 }
@@ -1045,51 +1057,51 @@ model CandidateActivity {
 // ───────────────────────────── Onboarding / offboarding ─────────────────────────────
 
 model ChecklistTemplate {
-  id        String  @id @default(cuid())
+  id        String                  @id @default(cuid())
   companyId String
-  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  company   Company                 @relation(fields: [companyId], references: [id], onDelete: Cascade)
   name      String
   /// ONBOARDING | OFFBOARDING
   type      String
   /// The default template of each type is applied automatically on hire / approved separation
-  isDefault Boolean @default(false)
+  isDefault Boolean                 @default(false)
   items     ChecklistTemplateItem[]
 }
 
 model ChecklistTemplateItem {
-  id          String            @id @default(cuid())
-  templateId  String
-  template    ChecklistTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
-  title       String
-  description String?
+  id           String            @id @default(cuid())
+  templateId   String
+  template     ChecklistTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  title        String
+  description  String?
   /// HR | MANAGER | EMPLOYEE
-  assigneeRole String           @default("HR")
+  assigneeRole String            @default("HR")
   /// Due N days after joining (onboarding) or N days before last working day (offboarding)
-  dueInDays   Int               @default(1)
-  sortOrder   Int               @default(0)
+  dueInDays    Int               @default(1)
+  sortOrder    Int               @default(0)
 }
 
 model EmployeeTask {
-  id           String    @id @default(cuid())
-  companyId    String
-  company      Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  id              String    @id @default(cuid())
+  companyId       String
+  company         Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
   /// The employee being onboarded / offboarded
-  employeeId   String
-  employee     Employee  @relation("TaskSubject", fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId      String
+  employee        Employee  @relation("TaskSubject", fields: [employeeId], references: [id], onDelete: Cascade)
   /// ONBOARDING | OFFBOARDING | GENERAL
-  type         String
-  title        String
-  description  String?
-  assigneeRole String    @default("HR")
+  type            String
+  title           String
+  description     String?
+  assigneeRole    String    @default("HR")
   /// Specific employee responsible (manager / the employee). null => any HR admin
-  assigneeId   String?
-  assignee     Employee? @relation("TaskAssignee", fields: [assigneeId], references: [id])
-  dueDate      DateTime? @db.Date
+  assigneeId      String?
+  assignee        Employee? @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  dueDate         DateTime? @db.Date
   /// PENDING | DONE | SKIPPED
-  status       String    @default("PENDING")
-  completedAt  DateTime?
+  status          String    @default("PENDING")
+  completedAt     DateTime?
   completedByName String?
-  createdAt    DateTime  @default(now())
+  createdAt       DateTime  @default(now())
 
   @@index([companyId, status])
 }
@@ -1123,21 +1135,21 @@ model Separation {
 // ───────────────────────────── Performance ─────────────────────────────
 
 model Goal {
-  id          String    @id @default(cuid())
-  companyId   String
-  company     Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  employeeId  String
-  employee    Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
-  title       String
-  description String?
-  dueDate     DateTime? @db.Date
-  weight      Int       @default(1)
-  progress    Int       @default(0)
+  id            String    @id @default(cuid())
+  companyId     String
+  company       Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId    String
+  employee      Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  title         String
+  description   String?
+  dueDate       DateTime? @db.Date
+  weight        Int       @default(1)
+  progress      Int       @default(0)
   /// NOT_STARTED | IN_PROGRESS | COMPLETED | CANCELLED
-  status      String    @default("NOT_STARTED")
+  status        String    @default("NOT_STARTED")
   createdByName String?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   @@index([companyId, employeeId])
 }
@@ -1157,29 +1169,29 @@ model ReviewCycle {
 }
 
 model Review {
-  id              String      @id @default(cuid())
-  companyId       String
-  company         Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  cycleId         String
-  cycle           ReviewCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
-  employeeId      String
-  employee        Employee    @relation("ReviewSubject", fields: [employeeId], references: [id], onDelete: Cascade)
-  reviewerId      String?
-  reviewer        Employee?   @relation("ReviewReviewer", fields: [reviewerId], references: [id])
+  id               String      @id @default(cuid())
+  companyId        String
+  company          Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  cycleId          String
+  cycle            ReviewCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+  employeeId       String
+  employee         Employee    @relation("ReviewSubject", fields: [employeeId], references: [id], onDelete: Cascade)
+  reviewerId       String?
+  reviewer         Employee?   @relation("ReviewReviewer", fields: [reviewerId], references: [id])
   /// PENDING_SELF | PENDING_MANAGER | COMPLETED
-  status          String      @default("PENDING_SELF")
-  selfRating      Int?
-  selfComments    String?
-  achievements    String?
-  managerRating   Int?
-  managerComments String?
+  status           String      @default("PENDING_SELF")
+  selfRating       Int?
+  selfComments     String?
+  achievements     String?
+  managerRating    Int?
+  managerComments  String?
   improvementAreas String?
   /// JSON: [{ name, self, manager }]
-  competencies    Json?
-  finalRating     Float?
-  submittedAt     DateTime?
-  completedAt     DateTime?
-  createdAt       DateTime    @default(now())
+  competencies     Json?
+  finalRating      Float?
+  submittedAt      DateTime?
+  completedAt      DateTime?
+  createdAt        DateTime    @default(now())
 
   @@unique([cycleId, employeeId])
 }
@@ -1187,22 +1199,22 @@ model Review {
 // ───────────────────────────── Assets ─────────────────────────────
 
 model Asset {
-  id           String    @id @default(cuid())
+  id           String            @id @default(cuid())
   companyId    String
-  company      Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  company      Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
   name         String
   tag          String
-  category     String    @default("Laptop")
+  category     String            @default("Laptop")
   serialNumber String?
-  purchaseDate DateTime? @db.Date
+  purchaseDate DateTime?         @db.Date
   cost         Float?
   /// AVAILABLE | ASSIGNED | IN_REPAIR | RETIRED
-  status       String    @default("AVAILABLE")
-  condition    String?   @default("Good")
+  status       String            @default("AVAILABLE")
+  condition    String?           @default("Good")
   notes        String?
   assignedToId String?
-  assignedTo   Employee? @relation(fields: [assignedToId], references: [id])
-  createdAt    DateTime  @default(now())
+  assignedTo   Employee?         @relation(fields: [assignedToId], references: [id])
+  createdAt    DateTime          @default(now())
   assignments  AssetAssignment[]
 
   @@unique([companyId, tag])
@@ -1255,17 +1267,17 @@ model Notification {
 }
 
 model PolicyDocument {
-  id          String   @id @default(cuid())
+  id          String      @id @default(cuid())
   companyId   String
-  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  company     Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
   title       String
-  category    String   @default("Policy")
+  category    String      @default("Policy")
   description String?
   /// Rich text body (optional) and/or attached file
   body        String?
   fileId      String?
-  requiresAck Boolean  @default(false)
-  createdAt   DateTime @default(now())
+  requiresAck Boolean     @default(false)
+  createdAt   DateTime    @default(now())
   acks        PolicyAck[]
 }
 
@@ -1307,25 +1319,25 @@ model Letter {
 }
 
 model Ticket {
-  id          String    @id @default(cuid())
+  id          String          @id @default(cuid())
   companyId   String
-  company     Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  company     Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
   number      Int
   employeeId  String
-  employee    Employee  @relation("TicketRaiser", fields: [employeeId], references: [id], onDelete: Cascade)
+  employee    Employee        @relation("TicketRaiser", fields: [employeeId], references: [id], onDelete: Cascade)
   /// HR | PAYROLL | IT | ADMIN | OTHER
-  category    String    @default("HR")
+  category    String          @default("HR")
   subject     String
   description String
   /// LOW | MEDIUM | HIGH | URGENT
-  priority    String    @default("MEDIUM")
+  priority    String          @default("MEDIUM")
   /// OPEN | IN_PROGRESS | RESOLVED | CLOSED
-  status      String    @default("OPEN")
+  status      String          @default("OPEN")
   assigneeId  String?
-  assignee    Employee? @relation("TicketAssignee", fields: [assigneeId], references: [id])
+  assignee    Employee?       @relation("TicketAssignee", fields: [assigneeId], references: [id])
   resolvedAt  DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
   comments    TicketComment[]
 
   @@unique([companyId, number])
@@ -1345,19 +1357,19 @@ model TicketComment {
 
 /// Uploaded files are kept in the database so the app runs anywhere (max 5 MB each).
 model StoredFile {
-  id           String   @id @default(cuid())
-  companyId    String
-  company      Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  name         String
-  mimeType     String
-  size         Int
-  data         Bytes
+  id              String   @id @default(cuid())
+  companyId       String
+  company         Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name            String
+  mimeType        String
+  size            Int
+  data            Bytes
   /// Public files (e.g. company logo) are served without a session
-  isPublic     Boolean  @default(false)
+  isPublic        Boolean  @default(false)
   /// Employee the file belongs to (for access checks); null => HR/admin only unless public
   ownerEmployeeId String?
   uploadedByName  String?
-  createdAt    DateTime @default(now())
+  createdAt       DateTime @default(now())
 
   @@index([companyId])
 }
@@ -1530,4 +1542,21 @@ model BiometricDevice {
   createdAt  DateTime  @default(now())
 
   @@index([companyId])
+}
+
+/// Shift roster: overrides an employee's usual shift (or weekly off) for one date.
+/// shiftId set = works that shift on that day (even on a weekend); shiftId null = day off.
+model RosterEntry {
+  id         String   @id @default(cuid())
+  companyId  String
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  date       DateTime @db.Date
+  shiftId    String?
+  shift      Shift?   @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([employeeId, date])
+  @@index([companyId, date])
 }

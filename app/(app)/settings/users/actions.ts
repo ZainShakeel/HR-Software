@@ -103,3 +103,17 @@ export async function inviteUser(_: ActionResult | null, fd: FormData): Promise<
     return { message: `Invitation sent to ${email}`, data: { name, email, password } };
   });
 }
+
+/** Switch off two-step verification for someone who lost their phone. They can set it up again themselves. */
+export async function resetUserTwoStep(userId: string): Promise<ActionResult> {
+  return act(async () => {
+    const s = await assertAdmin();
+    const u = await targetUser(s.companyId, userId);
+    if (u.id === s.userId) throw new UserError("Switch your own two-step verification off from your account page.");
+    if (isPrivileged(u.role) && s.role !== "OWNER") throw new UserError("Only the company owner can change an admin's two-step verification.");
+    await db.user.update({ where: { id: u.id }, data: { totpEnabled: false, totpSecret: null, totpRecovery: [], totpLastStep: null } });
+    await audit(s, "RESET_TWO_STEP", "User", u.id, `Switched off two-step verification for ${u.name} (${u.email})`);
+    revalidatePath("/settings/users");
+    return `Two-step verification is off for ${u.name}`;
+  });
+}

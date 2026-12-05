@@ -586,3 +586,17 @@ export async function changeOwnName(_: ActionResult | null, fd: FormData): Promi
     return "Name updated";
   });
 }
+
+/** Switch off two-step verification for a console user who lost their phone (super admin only). */
+export async function resetConsoleTwoStep(userId: string): Promise<ActionResult> {
+  return act(async () => {
+    const s = await requirePlatform("owner");
+    if (userId === s.userId) throw new UserError("Switch your own two-step verification off from My account.");
+    const user = await db.user.findFirst({ where: { id: userId, role: "SUPER_ADMIN" } });
+    if (!user) throw new UserError("This account no longer exists.");
+    await db.user.update({ where: { id: user.id }, data: { totpEnabled: false, totpSecret: null, totpRecovery: [], totpLastStep: null } });
+    await platformAudit(s, "UPDATE", "User", user.id, `Two-step verification switched off for ${user.email}`);
+    refresh();
+    return `Two-step verification is off for ${user.name}`;
+  });
+}

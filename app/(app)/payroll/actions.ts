@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { act, bool, numOf, optStr, reqStr, str, UserError, type ActionResult } from "@/lib/action";
@@ -9,6 +10,7 @@ import { fmtDate, monthName, monthRange, parseDate } from "@/lib/dates";
 import { fullName, money, round2 } from "@/lib/format";
 import { setSalaryStructure } from "@/lib/employees";
 import { approvePayroll, deletePayrollRun, generatePayroll, markPayrollPaid } from "@/lib/payroll/engine";
+import { emailPayslips } from "@/lib/payroll/email";
 
 const period = (r: { month: number; year: number }) => `${monthName(r.month)} ${r.year}`;
 
@@ -79,6 +81,8 @@ export async function markRunPaid(id: string): Promise<ActionResult> {
     const s = await assertAdmin();
     const run = await ownRun(s.companyId, id);
     await markPayrollPaid(id, s.name);
+    // Payslip e-mails go out after the page has answered, so a large company does not keep the admin waiting.
+    after(() => emailPayslips(id).catch((e) => console.error("[payroll] payslip e-mails", e)));
     await audit(s, "UPDATE", "PayrollRun", id, `Marked payroll for ${period(run)} as paid (net ${money(run.totalNet, s.company.currency)})`);
     revalidatePath("/payroll");
     revalidatePath(`/payroll/runs/${id}`);
@@ -295,5 +299,18 @@ export async function removeRunAdjustment(runId: string, adjustmentId: string): 
     revalidatePath("/payroll");
     revalidatePath(`/payroll/runs/${runId}`);
     return "Removed and payroll recalculated";
+  });
+}
+
+/** Send the payslip e-mails of a paid payroll again (for example after fixing e-mail addresses). */
+export async function resendPayslipEmails(id: string): Promise<ActionResult> {
+  return act(async () => {
+    const s = await assertAdmin();
+    const run = await ownRun(s.companyId, id);
+    if (run.status !== "PAID") throw new UserError("Payslips are e-mailed once the payroll is marked as paid.");
+    const count = await db.payslip.count({ where: { runId: id, employee: { user: { isActive: true } } } });
+    after(() => emailPayslips(id, { force: true }).catch((e) => console.error("[payroll] payslip e-mails", e)));
+    await audit(s, "UPDATE", "PayrollRun", id, `Sent payslip e-mails again for ${period(run)}`);
+    return `Payslip e-mails are being sent to ${count} employee${count === 1 ? "" : "s"}`;
   });
 }

@@ -8,7 +8,7 @@ import { fullName, money, num, round2 } from "@/lib/format";
 import { Button, buttonClass, Checkbox, EmptyState, Field, FilterBar, FormGrid, Input, LinkButton, Select, PageHeader, Person, Section, StatCard, StatusBadge, Table, TBody, TD, TH, THead, TR } from "@/components/ui";
 import { ActionButton, ActionForm, Modal } from "@/components/ui/client";
 import { DeleteRunButton } from "@/components/payroll/DeleteRunButton";
-import { addRunAdjustment, approveRun, editApprovedRun, markRunPaid, recalculateRun, removeRunAdjustment, reopenRun } from "../../actions";
+import { addRunAdjustment, approveRun, editApprovedRun, markRunPaid, recalculateRun, removeRunAdjustment, reopenRun, resendPayslipEmails } from "../../actions";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -72,6 +72,7 @@ export default async function PayrollRunPage({ params, searchParams }: { params:
                 <ActionButton action={markRunPaid.bind(null, run.id)} variant="primary" size="md" confirm={`Mark payroll for ${label} as paid? Loan instalments will be booked, expense claims marked reimbursed and every employee notified. This cannot be undone.`}><Banknote className="h-4 w-4" />Mark as paid</ActionButton>
               </>
             )}
+            {run.status === "PAID" && <ActionButton action={resendPayslipEmails.bind(null, run.id)} variant="outline" size="md" confirm={`E-mail the ${label} payslips to all employees again?`}>E-mail payslips again</ActionButton>}
           </>
         }
       />

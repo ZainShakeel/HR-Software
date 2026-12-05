@@ -156,6 +156,7 @@ export async function savePayrollPolicy(_: ActionResult | null, fd: FormData): P
       pfEmployerPercent: amount("pfEmployerPercent", "Provident fund employer %", 100),
       fiscalYearStartMonth: int("fiscalYearStartMonth", "Fiscal year start month", 1, 12),
       autoPayrollDraft: bool(fd, "autoPayrollDraft"),
+      emailPayslips: bool(fd, "emailPayslips"),
       autoPayrollDay: int("autoPayrollDay", "Automatic draft day", 1, 31),
     };
     await db.companySettings.upsert({ where: { companyId: s.companyId }, update: data, create: { companyId: s.companyId, ...data } });

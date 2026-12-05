@@ -1,7 +1,7 @@
 /**
  * API for the NexHR mobile app (React Native). Base path: /api/mobile/v1
  *
- *   POST auth/login                 { email, password }            -> { token, user }
+ *   POST auth/login                 { email, password, code? }     -> { token, user }   (401 + twoStep:true when a code is needed)
  *   POST auth/change-password       { current, next }
  *   GET  me                                                         -> profile
  *   GET  home                                                       -> punch card, balances, counts, latest announcements
@@ -27,6 +27,7 @@ import { db } from "@/lib/db";
 import { UserError } from "@/lib/action";
 import type { Session } from "@/lib/session";
 import { createMobileToken, mobileSession } from "@/lib/mobile/auth";
+import { checkSecondStep } from "@/lib/two-step";
 import { getTeamIds, isAdmin, isManager } from "@/lib/permissions";
 import { checkIn, checkOut, getPunchState } from "@/lib/attendance/engine";
 import { getDayMatrix, summarize, DAY_LABEL } from "@/lib/calendar";
@@ -133,6 +134,14 @@ async function handle(req: Request, path: string[]): Promise<Response> {
     if (!user.isActive) return fail("This account has been deactivated. Please contact your HR team.", 403);
     if (user.role === "SUPER_ADMIN" || !user.company) return fail("The app is for company accounts. Use the website for the admin console.", 403);
     if (user.company.status === "SUSPENDED" || user.company.status === "CANCELLED") return fail("Your company's workspace is not active. Please contact your HR team.", 403);
+    if (user.totpEnabled) {
+      // Two-step verification: the app sends the code in a second request together with the e-mail and password.
+      const code = text(body, "code");
+      if (!code) return json({ error: "Enter the 6-digit code from your authenticator app.", twoStep: true }, 401);
+      const r = await checkSecondStep(user.id, code);
+      if (r === "locked") return json({ error: "Too many wrong codes. Wait ten minutes and try again.", twoStep: true }, 429);
+      if (r === "wrong") return json({ error: "That code is not right. Enter the current code from your authenticator app, or a recovery code.", twoStep: true }, 401);
+    }
     await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
     const token = await createMobileToken(user.id);
     const s = await mobileSession(new Request(req.url, { headers: { authorization: `Bearer ${token}` } }));

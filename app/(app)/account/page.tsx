@@ -5,6 +5,8 @@ import { ActionButton, ActionForm } from "@/components/ui/client";
 import { userAvatarUrl } from "@/lib/avatar";
 import { removeMyPicture, uploadMyPicture } from "@/app/account-actions";
 import { changePassword } from "@/app/(auth)/actions";
+import { db } from "@/lib/db";
+import { TwoStep } from "@/components/account/TwoStep";
 
 export const metadata = { title: "Account" };
 
@@ -12,6 +14,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const s = await requireSession();
   const { first } = await searchParams;
   const picture = s.employeeId ? null : await userAvatarUrl(s.userId);
+  const two = await db.user.findUnique({ where: { id: s.userId }, select: { totpEnabled: true, totpRecovery: true } });
   return (
     <div className="max-w-xl">
       <PageHeader title="My account" description={s.email} />
@@ -35,6 +38,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <Field label="New password" hint="At least 8 characters"><Input name="password" type="password" autoComplete="new-password" minLength={8} required /></Field>
           <Field label="Confirm new password"><Input name="confirm" type="password" autoComplete="new-password" minLength={8} required /></Field>
         </ActionForm>
+      </Section>
+      <Section title="Two-step verification" description="Extra protection for your sign-in." className="mt-6">
+        <TwoStep enabled={!!two?.totpEnabled} codesLeft={two?.totpRecovery.length ?? 0} />
       </Section>
     </div>
   );

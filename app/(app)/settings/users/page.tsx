@@ -6,7 +6,7 @@ import { fmtDateTime } from "@/lib/dates";
 import { fullName, humanize } from "@/lib/format";
 import { Badge, Button, EmptyState, FilterBar, Input, LinkButton, PageHeader, Person, Section, StatusBadge, Table, TBody, TD, TH, THead, TR, type Tone } from "@/components/ui";
 import { ActionButton, AutoSubmitSelect } from "@/components/ui/client";
-import { setUserActive } from "./actions";
+import { resetUserTwoStep, setUserActive } from "./actions";
 import { InviteUser, ResetPasswordButton, RoleSelect } from "./UserControls";
 
 export const metadata = { title: "Users & roles" };
@@ -35,7 +35,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
   const [users, counts] = await Promise.all([
     db.user.findMany({
       where, orderBy: { name: "asc" },
-      select: { id: true, name: true, email: true, role: true, isActive: true, lastLoginAt: true, mustChangePassword: true, employee: { select: { id: true, code: true, firstName: true, lastName: true, designation: { select: { title: true } } } } },
+      select: { id: true, name: true, email: true, role: true, isActive: true, lastLoginAt: true, mustChangePassword: true, totpEnabled: true, employee: { select: { id: true, code: true, firstName: true, lastName: true, designation: { select: { title: true } } } } },
     }),
     db.user.groupBy({ by: ["role"], where: { companyId: s.companyId, isActive: true }, _count: { _all: true } }),
   ]);
@@ -76,13 +76,14 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                       {self && <span className="ml-2 text-xs text-muted">You</span>}
                     </TD>
                     <TD>{u.employee ? <Person name={fullName(u.employee)} sub={[u.employee.code, u.employee.designation?.title].filter(Boolean).join(" · ")} href={`/people/${u.employee.id}`} size={28} /> : <span className="text-muted">Not linked</span>}</TD>
-                    <TD className="whitespace-nowrap text-muted">{u.lastLoginAt ? fmtDateTime(u.lastLoginAt, s.company.timezone) : "Never"}{u.mustChangePassword && <div className="text-xs text-amber-600">Temporary password</div>}</TD>
+                    <TD className="whitespace-nowrap text-muted">{u.lastLoginAt ? fmtDateTime(u.lastLoginAt, s.company.timezone) : "Never"}{u.mustChangePassword && <div className="text-xs text-amber-600">Temporary password</div>}{u.totpEnabled && <div className="text-xs text-emerald-600">Two-step on</div>}</TD>
                     <TD><StatusBadge status={u.isActive ? "ACTIVE" : "SUSPENDED"} label={u.isActive ? "Active" : "Deactivated"} /></TD>
                     <TD>
                       <div className="flex flex-wrap items-center justify-end gap-2">
                         {canManage ? (
                           <>
                             {u.isActive && <ResetPasswordButton userId={u.id} name={u.name} />}
+                            {u.totpEnabled && <ActionButton action={resetUserTwoStep.bind(null, u.id)} variant="outline" confirm={`Switch off two-step verification for ${u.name}? Do this only when they have lost their phone and asked you to.`}>Two-step off</ActionButton>}
                             {u.isActive
                               ? <ActionButton action={setUserActive.bind(null, u.id, false)} confirm={`Deactivate ${u.name}? They will be signed out and unable to sign in until reactivated.`} variant="ghost">Deactivate</ActionButton>
                               : <ActionButton action={setUserActive.bind(null, u.id, true)} variant="outline">Activate</ActionButton>}

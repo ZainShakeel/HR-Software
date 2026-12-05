@@ -5,12 +5,15 @@ import { ActionButton, ActionForm } from "@/components/ui/client";
 import { PLATFORM_SECTIONS } from "@/lib/platform-access";
 import { removeMyPicture, uploadMyPicture } from "@/app/account-actions";
 import { changeOwnName, changeOwnPassword } from "../actions";
+import { db } from "@/lib/db";
+import { TwoStep } from "@/components/account/TwoStep";
 
 export const metadata = { title: "My account" };
 
 export default async function PlatformAccountPage() {
   const s = await requirePlatform();
   const picture = await userAvatarUrl(s.userId);
+  const two = await db.user.findUnique({ where: { id: s.userId }, select: { totpEnabled: true, totpRecovery: true } });
   return (
     <div className="max-w-3xl">
       <PageHeader title="My account" description={s.email} />
@@ -40,6 +43,9 @@ export default async function PlatformAccountPage() {
             <Field label="New password" required hint="At least 8 characters"><Input name="password" type="password" autoComplete="new-password" minLength={8} required /></Field>
             <Field label="Confirm new password" required><Input name="confirm" type="password" autoComplete="new-password" minLength={8} required /></Field>
           </ActionForm>
+        </Section>
+        <Section title="Two-step verification" description="Strongly recommended for the console: this account can reach every company." className="md:col-span-2">
+          <TwoStep enabled={!!two?.totpEnabled} codesLeft={two?.totpRecovery.length ?? 0} />
         </Section>
       </div>
     </div>

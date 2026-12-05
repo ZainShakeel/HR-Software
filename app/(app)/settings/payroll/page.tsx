@@ -211,6 +211,7 @@ async function PolicyTab({ companyId, currency }: { companyId: string; currency:
           {group("Automation", "Let NexHR prepare the draft payroll for you each month.", (
             <>
               <Checkbox name="autoPayrollDraft" defaultChecked={st.autoPayrollDraft} label="Generate the draft payroll automatically" />
+              <Checkbox name="emailPayslips" defaultChecked={st.emailPayslips} label="E-mail each employee their payslip when the payroll is marked as paid" />
               <FormGrid><Field label="Generate on day of month" hint="The draft for the current month is created on this day (or the last day of shorter months)"><Input name="autoPayrollDay" type="number" min={1} max={31} step={1} required defaultValue={st.autoPayrollDay} /></Field></FormGrid>
             </>
           ))}
