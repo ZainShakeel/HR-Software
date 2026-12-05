@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "725497768789",
+    "project_id": "nexhr-3fc7f",
+    "storage_bucket": "nexhr-3fc7f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:725497768789:android:56520f8961c83c7e321ddc",
+        "android_client_info": {
+          "package_name": "co.nexhr.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAflw3tTSG-_lnkrhqSs4f2j4lfs0u9nIM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
