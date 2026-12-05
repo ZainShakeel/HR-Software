@@ -11,6 +11,6 @@ module.exports = ({ config }) => {
   return {
     ...config,
     android: { ...config.android, ...(hasFirebase ? { googleServicesFile: "./google-services.json" } : {}) },
-    plugins: [...(config.plugins ?? []).filter((p) => (Array.isArray(p) ? p[0] : p) !== "expo-notifications"), ["expo-notifications", { color: "#2F4BFF", defaultChannel: "default" }]],
+    plugins: [...(config.plugins ?? []).filter((p) => (Array.isArray(p) ? p[0] : p) !== "expo-notifications"), ["expo-notifications", { icon: "./assets/notification-icon.png", color: "#2F4BFF", defaultChannel: "default" }]],
   };
 };

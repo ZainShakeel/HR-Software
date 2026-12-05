@@ -18,9 +18,9 @@ export type ShiftLike = Pick<Shift, "name" | "startTime" | "endTime" | "breakMin
 export const FALLBACK_SHIFT: ShiftLike = { id: null, name: "General", startTime: "09:00", endTime: "18:00", breakMinutes: 60, graceMinutes: null, isNight: false };
 
 export type Policy = Pick<CompanySettings,
-  "weekendDays" | "workingHoursPerDay" | "lateGraceMinutes" | "earlyLeaveGraceMinutes" | "halfDayBelowMinutes" | "geofenceRequired" | "geofenceCheckOut" | "allowRemoteCheckIn" | "autoCheckoutEnabled" | "overtimeEnabled" | "overtimeMinMinutes">;
+  "weekendDays" | "workingHoursPerDay" | "lateGraceMinutes" | "earlyLeaveGraceMinutes" | "wfhDaysPerMonth" | "punchRequestsPerMonth" | "halfDayBelowMinutes" | "geofenceRequired" | "geofenceCheckOut" | "allowRemoteCheckIn" | "autoCheckoutEnabled" | "overtimeEnabled" | "overtimeMinMinutes">;
 export const DEFAULT_POLICY: Policy = {
-  weekendDays: [0, 6], workingHoursPerDay: 8, lateGraceMinutes: 15, earlyLeaveGraceMinutes: 0, halfDayBelowMinutes: 240, geofenceRequired: false, geofenceCheckOut: false,
+  weekendDays: [0, 6], workingHoursPerDay: 8, lateGraceMinutes: 15, earlyLeaveGraceMinutes: 0, wfhDaysPerMonth: null, punchRequestsPerMonth: null, halfDayBelowMinutes: 240, geofenceRequired: false, geofenceCheckOut: false,
   allowRemoteCheckIn: true, autoCheckoutEnabled: true, overtimeEnabled: true, overtimeMinMinutes: 30,
 };
 

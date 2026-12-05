@@ -9,6 +9,7 @@ import { Badge, Button, EmptyState, Field, LinkButton, PageHeader, Person, Secti
 import { ActionButton, ActionForm, Modal } from "@/components/ui/client";
 import { cancelRequest, decideRequest } from "./actions";
 import { NewRequest } from "./NewRequest";
+import { decidableWhere } from "@/lib/requests";
 
 export const metadata = { title: "Requests" };
 const PAGE = 25;
@@ -23,9 +24,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
   const teamIds = admin ? [] : await getTeamIds(s);
   const manager = !admin && teamIds.length > 0;
   // What this person may decide: admins everything; managers their team's manager-type requests.
-  const toDecide = admin
-    ? { companyId: s.companyId, status: "PENDING", NOT: s.employeeId ? { employeeId: s.employeeId } : undefined }
-    : { companyId: s.companyId, status: "PENDING", employeeId: { in: teamIds }, type: { approver: "MANAGER" } };
+  const toDecide = await decidableWhere(s);
 
   const [types, pendingCount] = await Promise.all([
     db.requestType.findMany({ where: { companyId: s.companyId, isActive: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),

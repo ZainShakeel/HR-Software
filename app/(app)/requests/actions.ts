@@ -3,10 +3,9 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { act, bool, numOf, optStr, reqStr, str, UserError, type ActionResult } from "@/lib/action";
 import { requireSession } from "@/lib/session";
-import { assertAdmin, canManage, isAdmin, myEmployeeId } from "@/lib/permissions";
-import { audit, notifyAdmins, notifyApprovers, notifyEmployees } from "@/lib/notify";
-import { fmtDate, parseDate } from "@/lib/dates";
-import { fullName, money, round2 } from "@/lib/format";
+import { assertAdmin } from "@/lib/permissions";
+import { audit } from "@/lib/notify";
+import { cancelOwnRequest, createRequest, decideStaffRequest } from "@/lib/requests";
 
 const done = () => { revalidatePath("/requests"); revalidatePath("/settings/requests"); revalidatePath("/dashboard"); };
 
@@ -33,6 +32,7 @@ export async function saveRequestType(_: ActionResult | null, fd: FormData): Pro
       name, description: optStr(fd, "description")?.slice(0, 200) ?? null, approver: str(fd, "approver") === "HR" ? "HR" : "MANAGER",
       askDates: bool(fd, "askDates"), askAmount: bool(fd, "askAmount"), extraLabel: optStr(fd, "extraLabel")?.slice(0, 60) ?? null,
       isActive: id ? bool(fd, "isActive") : true,
+      perMonth: str(fd, "perMonth") === "" ? null : Math.min(99, Math.max(0, Math.round(numOf(fd, "perMonth")))),
     };
     const clash = await db.requestType.findFirst({ where: { companyId: s.companyId, name: { equals: name, mode: "insensitive" }, ...(id ? { id: { not: id } } : {}) }, select: { id: true } });
     if (clash) throw new UserError(`A request type named "${name}" already exists.`);
@@ -81,65 +81,19 @@ export async function addStarterTypes(): Promise<ActionResult> {
   });
 }
 
-// ───────────── Requests ─────────────
+// ───────────── Requests (rules live in lib/requests.ts, shared with the mobile app) ─────────────
 
 export async function submitRequest(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
   return act(async () => {
     const s = await requireSession();
-    const employeeId = myEmployeeId(s);
-    const type = await db.requestType.findFirst({ where: { id: reqStr(fd, "typeId", "Request type"), companyId: s.companyId, isActive: true } });
-    if (!type) throw new UserError("Choose a request type.");
-    const details = reqStr(fd, "details", "Details").slice(0, 2000);
-    let startDate: Date | null = null, endDate: Date | null = null, amount: number | null = null;
-    if (type.askDates) {
-      startDate = parseDate(fd.get("startDate"));
-      endDate = parseDate(fd.get("endDate")) ?? startDate;
-      if (!startDate) throw new UserError("Choose the date.");
-      if (endDate! < startDate) throw new UserError("The end date cannot be before the start date.");
-    }
-    if (type.askAmount) {
-      amount = round2(numOf(fd, "amount"));
-      if (!(amount > 0)) throw new UserError("Enter the amount.");
-    }
-    const extra = type.extraLabel ? optStr(fd, "extra")?.slice(0, 300) ?? null : null;
-    const emp = await db.employee.findFirst({ where: { id: employeeId, companyId: s.companyId }, select: { firstName: true, lastName: true } });
-    await db.staffRequest.create({ data: { companyId: s.companyId, typeId: type.id, employeeId, startDate, endDate, amount, extra, details } });
-    const note = { title: `${type.name} request from ${emp ? fullName(emp) : s.name}`, body: details.slice(0, 140), link: "/requests?tab=approve", type: "ACTION" as const };
-    if (type.approver === "HR") await notifyAdmins(s.companyId, note, s.userId); else await notifyApprovers(s.companyId, employeeId, note);
+    const message = await createRequest(s, { typeId: reqStr(fd, "typeId", "Request type"), details: reqStr(fd, "details", "Details"), startDate: optStr(fd, "startDate"), endDate: optStr(fd, "endDate"), amount: str(fd, "amount") ? numOf(fd, "amount") : null, extra: optStr(fd, "extra") });
     done();
-    return "Request sent. You will be notified when it is decided.";
+    return message;
   });
 }
-
 export async function cancelRequest(id: string): Promise<ActionResult> {
-  return act(async () => {
-    const s = await requireSession();
-    const r = await db.staffRequest.findFirst({ where: { id, companyId: s.companyId, employeeId: myEmployeeId(s) } });
-    if (!r) throw new UserError("Request not found.");
-    if (r.status !== "PENDING") throw new UserError("Only a pending request can be cancelled.");
-    await db.staffRequest.update({ where: { id }, data: { status: "CANCELLED", decidedAt: new Date() } });
-    done();
-    return "Request cancelled";
-  });
+  return act(async () => { const s = await requireSession(); const message = await cancelOwnRequest(s, id); done(); return message; });
 }
-
 export async function decideRequest(id: string, approve: boolean, _: ActionResult | null, fd: FormData): Promise<ActionResult> {
-  return act(async () => {
-    const s = await requireSession();
-    const r = await db.staffRequest.findFirst({ where: { id, companyId: s.companyId }, include: { type: true, employee: { select: { id: true, firstName: true, lastName: true } } } });
-    if (!r) throw new UserError("Request not found.");
-    if (r.status !== "PENDING") throw new UserError(`This request is already ${r.status.toLowerCase()}.`);
-    if (r.employeeId === s.employeeId) throw new UserError("You cannot decide your own request.");
-    // HR-type requests are decided by admins; manager-type by the reporting line (admins can always decide).
-    const allowed = isAdmin(s) || (r.type.approver === "MANAGER" && (await canManage(s, r.employeeId)));
-    if (!allowed) throw new UserError("You do not have permission to decide this request.");
-    const note = optStr(fd, "note")?.slice(0, 500) ?? null;
-    if (!approve && !note) throw new UserError("Please write a short reason for rejecting.");
-    const claimed = await db.staffRequest.updateMany({ where: { id, status: "PENDING" }, data: { status: approve ? "APPROVED" : "REJECTED", decidedByName: s.name, decisionNote: note, decidedAt: new Date() } });
-    if (claimed.count === 0) throw new UserError("Someone else has already decided this request.");
-    await notifyEmployees([r.employeeId], { title: `Your ${r.type.name} request was ${approve ? "approved" : "rejected"}`, body: note ?? (approve ? `Approved by ${s.name}.` : undefined), link: "/requests", type: approve ? "SUCCESS" : "WARNING" });
-    await audit(s, approve ? "APPROVE" : "REJECT", "StaffRequest", id, `${approve ? "Approved" : "Rejected"} ${r.type.name} request of ${fullName(r.employee)}${r.amount ? ` (${money(r.amount, s.company.currency)})` : ""}${r.startDate ? ` for ${fmtDate(r.startDate)}` : ""}`);
-    done();
-    return approve ? "Request approved" : "Request rejected";
-  });
+  return act(async () => { const s = await requireSession(); const message = await decideStaffRequest(s, id, approve, optStr(fd, "note")); done(); return message; });
 }

@@ -10,6 +10,7 @@ import { fmtDate, monthRange, parseDate, today } from "@/lib/dates";
 import { fullName } from "@/lib/format";
 import { buildPunchTimes, describeTimes, getDefaultShift, resolveShift, shiftWindow, upsertManualAttendance } from "@/lib/attendance/engine";
 import { loadRoster, rosterKey } from "@/lib/attendance/roster";
+import { assertAttendanceLimit } from "@/lib/limits";
 import { parseMonth, requestTypeLabel, REQUEST_TYPES } from "@/lib/attendance/ui";
 
 const time = (fd: FormData, k: string) => { const v = str(fd, k); return /^\d{2}:\d{2}$/.test(v) ? v : null; };
@@ -34,6 +35,8 @@ export async function requestCorrection(_: ActionResult | null, fd: FormData): P
     const emp = await db.employee.findFirst({ where: { id: employeeId, companyId: s.companyId }, select: { joinDate: true, firstName: true, lastName: true } });
     if (!emp) throw new UserError("Employee profile not found.");
     if (date < emp.joinDate) throw new UserError(`You joined on ${fmtDate(emp.joinDate)}; choose a date on or after that.`);
+    // Company policy: how many of these one person may request in a month.
+    await assertAttendanceLimit(s.companyId, employeeId, type === "WORK_FROM_HOME" ? "WFH" : "PUNCH", date);
     const dup = await db.attendanceRequest.count({ where: { companyId: s.companyId, employeeId, date, status: "PENDING" } });
     if (dup) throw new UserError(`You already have a pending request for ${fmtDate(date)}. Cancel it first to submit a new one.`);
 

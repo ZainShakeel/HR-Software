@@ -46,6 +46,7 @@ function Gate() {
       <Stack.Screen name="notifications" options={{ title: "Notifications" }} />
       <Stack.Screen name="announcements" options={{ title: "Announcements" }} />
       <Stack.Screen name="approvals" options={{ title: "Approvals" }} />
+      <Stack.Screen name="requests" options={{ title: "Requests" }} />
       <Stack.Screen name="team" options={{ title: "My team today" }} />
       <Stack.Screen name="change-password" options={{ title: "Change password" }} />
     </Stack>

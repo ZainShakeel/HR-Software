@@ -14,6 +14,7 @@ import { EMPLOYMENT_TYPES, ROLE_LABEL, WORKING_STATUSES, WORK_MODES, type OrgOpt
 import { loadOrgOptions, profileAccess, tenure, type ProfileAccess } from "@/lib/people/queries";
 import { changeManager, changeStatus, changeTerms, confirmProbation, promoteEmployee, removeAvatar, transferEmployee, updateContact, updateEmployee, uploadAvatar } from "@/app/(app)/people/actions";
 import { ContactFields, FormSection, IdentityFields, Options, PlainOptions } from "./fields";
+import { LimitsButton } from "./LimitsButton";
 import { AssetsTab, CompensationTab, DocumentsTab, FamilyTab, TimeTab } from "./ProfileSections";
 
 const profileInclude = {
@@ -290,6 +291,7 @@ async function JobTab({ emp, access, companyId, todayYmd }: { emp: ProfileEmploy
                 <EffectiveFields todayYmd={todayYmd} />
               </ActionForm>
             </Modal>
+            <LimitsButton companyId={companyId} employeeId={emp.id} name={fullName(emp)} />
             <Modal title="Change shift, work mode and geofencing" trigger={<Button variant="outline" size="sm">Change shift / work terms</Button>}>
               <ActionForm action={changeTerms.bind(null, emp.id)} submitLabel="Save changes">
                 <Field label="Shift"><Select name="shiftId" defaultValue={emp.shiftId ?? ""}><Options items={withCurrent(options.shifts, emp.shift && { id: emp.shift.id, label: emp.shift.name })} empty="No shift" /></Select></Field>

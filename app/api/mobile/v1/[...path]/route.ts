@@ -14,6 +14,9 @@
  *   GET  payslips                                                   -> list
  *   GET  payslips/:id                                               -> one payslip with lines
  *   GET  notifications              POST notifications/read
+ *   GET  requests                                                   -> { types, mine, toApprove }
+ *   POST requests                   { typeId, details, startDate?, endDate?, amount?, extra? }
+ *   POST requests/:id/cancel        POST requests/:id/decide { approve, note? }
  *   POST push/register              { token, platform }            POST push/unregister { token }
  *   GET  announcements
  *   GET  approvals                  (managers and admins)           -> pending leave requests
@@ -30,6 +33,7 @@ import type { Session } from "@/lib/session";
 import { createMobileToken, mobileSession } from "@/lib/mobile/auth";
 import { checkSecondStep } from "@/lib/two-step";
 import { registerPushToken } from "@/lib/push";
+import { cancelOwnRequest, createRequest, decidableWhere, decideStaffRequest } from "@/lib/requests";
 import { getTeamIds, isAdmin, isManager } from "@/lib/permissions";
 import { checkIn, checkOut, getPunchState } from "@/lib/attendance/engine";
 import { getDayMatrix, summarize, DAY_LABEL } from "@/lib/calendar";
@@ -234,6 +238,25 @@ async function handle(req: Request, path: string[]): Promise<Response> {
       const items = await db.notification.findMany({ where: { userId: s.userId }, orderBy: { createdAt: "desc" }, take: 60 });
       return json({ notifications: items.map((n) => ({ id: n.id, title: n.title, body: n.body, type: n.type, read: !!n.readAt, createdAt: n.createdAt.toISOString() })) });
     }
+    case "GET requests": {
+      // Company-defined requests: the types to choose from, my own requests, and those waiting for my decision.
+      const decidable = await decidableWhere(s);
+      const shape = (r: { id: string; status: string; details: string; startDate: Date | null; endDate: Date | null; amount: number | null; extra: string | null; decidedByName: string | null; decisionNote: string | null; createdAt: Date; type: { name: string; extraLabel: string | null }; employee?: { firstName: string; lastName: string; designation: { title: string } | null } }) => ({
+        id: r.id, type: r.type.name, status: r.status, details: r.details, startDate: r.startDate ? ymd(r.startDate) : null, endDate: r.endDate ? ymd(r.endDate) : null, amount: r.amount, extraLabel: r.type.extraLabel, extra: r.extra,
+        decidedBy: r.decidedByName, decisionNote: r.decisionNote, createdAt: r.createdAt.toISOString(), employee: r.employee ? fullName(r.employee) : null, designation: r.employee?.designation?.title ?? null,
+      });
+      const [types, mine, toApprove] = await Promise.all([
+        db.requestType.findMany({ where: { companyId: s.companyId, isActive: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }], select: { id: true, name: true, description: true, approver: true, askDates: true, askAmount: true, extraLabel: true } }),
+        s.employeeId ? db.staffRequest.findMany({ where: { companyId: s.companyId, employeeId: s.employeeId }, orderBy: { createdAt: "desc" }, take: 50, include: { type: { select: { name: true, extraLabel: true } } } }) : [],
+        db.staffRequest.findMany({ where: decidable, orderBy: { createdAt: "asc" }, take: 100, include: { type: { select: { name: true, extraLabel: true } }, employee: { select: { firstName: true, lastName: true, designation: { select: { title: true } } } } } }),
+      ]);
+      return json({ currency: s.company.currency, types, mine: mine.map(shape), toApprove: toApprove.map(shape) });
+    }
+    case "POST requests": {
+      const amount = typeof body.amount === "number" ? body.amount : text(body, "amount") ? Number(text(body, "amount")) : null;
+      return json({ message: await createRequest(s, { typeId: text(body, "typeId"), details: text(body, "details"), startDate: text(body, "startDate") || null, endDate: text(body, "endDate") || null, amount, extra: text(body, "extra") || null }) });
+    }
+
     case "POST push/register": {
       // The phone hands over its Expo push token after sign-in.
       const ok = await registerPushToken(s.userId, text(body, "token"), text(body, "platform"));
@@ -296,6 +319,8 @@ async function handle(req: Request, path: string[]): Promise<Response> {
       deductions: p.lines.filter((l) => l.type === "DEDUCTION").map((l) => ({ name: l.name, amount: l.amount })),
     });
   }
+  if (req.method === "POST" && a === "requests" && b && c === "cancel") return json({ message: await cancelOwnRequest(s, b) });
+  if (req.method === "POST" && a === "requests" && b && c === "decide") return json({ message: await decideStaffRequest(s, b, body.approve === true, text(body, "note") || null) });
   if (req.method === "POST" && a === "leave" && b && c === "cancel") return json({ message: await cancelLeave(b, s) });
   if (req.method === "POST" && a === "approvals" && b === "leave" && c) {
     await needManager(s);

@@ -7,7 +7,7 @@ import { addStarterTypes, deleteRequestType, saveRequestType } from "@/app/(app)
 
 export const metadata = { title: "Request types" };
 
-type T = { id: string; name: string; description: string | null; approver: string; askDates: boolean; askAmount: boolean; extraLabel: string | null; isActive: boolean };
+type T = { id: string; name: string; description: string | null; approver: string; askDates: boolean; askAmount: boolean; extraLabel: string | null; isActive: boolean; perMonth: number | null };
 
 function TypeForm({ t }: { t?: T }) {
   return (
@@ -23,6 +23,7 @@ function TypeForm({ t }: { t?: T }) {
         <Checkbox name="askAmount" label="Ask for an amount" defaultChecked={t?.askAmount} />
       </FormGrid>
       <Field label="Extra question" hint="Optional. The label of one more box on the form, e.g. Delivery address"><Input name="extraLabel" maxLength={60} defaultValue={t?.extraLabel ?? ""} /></Field>
+      <Field label="Limit per employee per month" hint="How many of these one person may request in a month. Empty = no limit. One employee can be given a different number on their profile."><Input type="number" name="perMonth" min={0} max={99} step={1} defaultValue={t?.perMonth ?? ""} placeholder="No limit" /></Field>
       {t && <Checkbox name="isActive" label="Active (employees can choose it)" defaultChecked={t.isActive} />}
     </ActionForm>
   );
@@ -42,13 +43,14 @@ export default async function RequestTypesPage() {
       <Section padded={false}>
         {types.length === 0 ? <EmptyState icon={<Inbox />} title="No request types yet" description="Add your own, or press Add suggested types to start with the common ones. Leave, work from home, expenses and loans already have their own pages." /> : (
           <Table>
-            <THead><TR><TH>Request</TH><TH>Decided by</TH><TH>Form asks for</TH><TH className="text-right">Requests so far</TH><TH>Status</TH><TH /></TR></THead>
+            <THead><TR><TH>Request</TH><TH>Decided by</TH><TH>Form asks for</TH><TH>Monthly limit</TH><TH className="text-right">Requests so far</TH><TH>Status</TH><TH /></TR></THead>
             <TBody>
               {types.map((t) => (
                 <TR key={t.id}>
                   <TD><div className="font-medium text-ink">{t.name}</div>{t.description && <div className="max-w-md text-xs text-muted">{t.description}</div>}</TD>
                   <TD className="whitespace-nowrap">{t.approver === "HR" ? "HR" : "Manager"}</TD>
                   <TD className="text-muted">{["Details", t.askDates ? "dates" : null, t.askAmount ? "amount" : null, t.extraLabel].filter(Boolean).join(", ")}</TD>
+                  <TD className="whitespace-nowrap">{t.perMonth == null ? <span className="text-muted">No limit</span> : `${t.perMonth} per person`}</TD>
                   <TD className="text-right tabular-nums">{t._count.requests}</TD>
                   <TD>{t.isActive ? <Badge tone="green">Active</Badge> : <Badge>Off</Badge>}</TD>
                   <TD>

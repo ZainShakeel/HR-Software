@@ -258,6 +258,12 @@ async function PolicyTab({ s }: { s: Session }) {
           <Field label="Early-leave grace (minutes)" hint="Leaving within this many minutes before the shift end is not an early leave. A shift can set its own.">
             <Input type="number" name="earlyLeaveGraceMinutes" min={0} max={180} defaultValue={p.earlyLeaveGraceMinutes} />
           </Field>
+          <Field label="Work-from-home days per month" hint="How many WFH days one employee may request in a month. Empty = no limit, 0 = not allowed. One employee can be given a different number on their profile.">
+            <Input type="number" name="wfhDaysPerMonth" min={0} max={31} placeholder="No limit" defaultValue={p.wfhDaysPerMonth ?? ""} />
+          </Field>
+          <Field label="Missed punch / correction requests per month" hint="How many attendance corrections one employee may request in a month. Empty = no limit.">
+            <Input type="number" name="punchRequestsPerMonth" min={0} max={31} placeholder="No limit" defaultValue={p.punchRequestsPerMonth ?? ""} />
+          </Field>
           <Field label="Half day below (minutes worked)" hint="A day with less worked time than this is recorded as a half day.">
             <Input type="number" name="halfDayBelowMinutes" min={0} max={720} defaultValue={p.halfDayBelowMinutes} />
           </Field>

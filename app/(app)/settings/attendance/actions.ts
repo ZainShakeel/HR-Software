@@ -185,6 +185,8 @@ export async function savePolicy(_: ActionResult | null, fd: FormData): Promise<
       workingHoursPerDay,
       lateGraceMinutes: intIn(fd, "lateGraceMinutes", "Late grace", 0, 180, 15),
       earlyLeaveGraceMinutes: intIn(fd, "earlyLeaveGraceMinutes", "Early-leave grace", 0, 180, 0),
+      wfhDaysPerMonth: str(fd, "wfhDaysPerMonth") === "" ? null : Math.min(31, Math.max(0, Math.round(numOf(fd, "wfhDaysPerMonth")))),
+      punchRequestsPerMonth: str(fd, "punchRequestsPerMonth") === "" ? null : Math.min(31, Math.max(0, Math.round(numOf(fd, "punchRequestsPerMonth")))),
       halfDayBelowMinutes: intIn(fd, "halfDayBelowMinutes", "Half-day threshold", 0, 720, 240),
       overtimeMinMinutes: intIn(fd, "overtimeMinMinutes", "Minimum overtime", 0, 480, 30),
       geofenceRequired: bool(fd, "geofenceRequired"),

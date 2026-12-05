@@ -68,6 +68,7 @@ model Company {
   rosterEntries      RosterEntry[]
   requestTypes       RequestType[]
   staffRequests      StaffRequest[]
+  employeeLimits     EmployeeLimit[]
   users              User[]
   branches           Branch[]
   departments        Department[]
@@ -126,6 +127,10 @@ model CompanySettings {
   lateGraceMinutes       Int     @default(15)
   /// Leaving within this many minutes before the shift end is not an early leave
   earlyLeaveGraceMinutes Int     @default(0)
+  /// Work-from-home days one employee may request per month (null = no limit)
+  wfhDaysPerMonth        Int?
+  /// Missed punch / time correction requests one employee may make per month (null = no limit)
+  punchRequestsPerMonth  Int?
   /// Worked minutes below this => HALF_DAY
   halfDayBelowMinutes    Int     @default(240)
   geofenceRequired       Boolean @default(false)
@@ -341,12 +346,13 @@ model Employee {
   biometricId   String?
   rosterEntries RosterEntry[]
   staffRequests StaffRequest[]
-  dateOfBirth   DateTime?      @db.Date
+  limits        EmployeeLimit[]
+  dateOfBirth   DateTime?       @db.Date
   gender        String?
   maritalStatus String?
   bloodGroup    String?
   cnic          String?
-  nationality   String?        @default("Pakistani")
+  nationality   String?         @default("Pakistani")
   fatherName    String?
   address       String?
   city          String?
@@ -1598,6 +1604,8 @@ model RequestType {
   approver    String         @default("MANAGER")
   askDates    Boolean        @default(false)
   askAmount   Boolean        @default(false)
+  /// Requests of this type one employee may make per month (null = no limit)
+  perMonth    Int?
   /// Label of an extra question shown on the form (e.g. "Delivery address"); null = none
   extraLabel  String?
   isActive    Boolean        @default(true)
@@ -1630,4 +1638,19 @@ model StaffRequest {
 
   @@index([companyId, status])
   @@index([employeeId])
+}
+
+/// A monthly limit for one employee that replaces the company's limit.
+/// key: "WFH" (work-from-home days), "PUNCH" (missed punch / correction requests) or "TYPE:<request type id>".
+model EmployeeLimit {
+  id         String   @id @default(cuid())
+  companyId  String
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  key        String
+  perMonth   Int
+  createdAt  DateTime @default(now())
+
+  @@unique([employeeId, key])
 }

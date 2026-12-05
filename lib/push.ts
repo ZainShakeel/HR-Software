@@ -16,6 +16,7 @@ export function appRoute(link?: string | null): string {
   if (link.startsWith("/attendance")) return "/attendance";
   if (link.startsWith("/leave")) return "/leave";
   if (link.startsWith("/announcements")) return "/announcements";
+  if (link.startsWith("/requests")) return "/requests";
   return "/notifications";
 }
 

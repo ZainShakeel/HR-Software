@@ -38,6 +38,8 @@ export default function More() {
         <Row icon="notifications-outline" tone="brand" title="Notifications" onPress={() => router.push("/notifications")} />
         <View style={st.sep} />
         <Row icon="megaphone-outline" tone="violet" title="Announcements" onPress={() => router.push("/announcements")} />
+        <View style={st.sep} />
+        <Row icon="file-tray-full-outline" tone="blue" title="Requests" detail="ID card, certificates, equipment and more" onPress={() => router.push("/requests")} />
         {user.canApprove && <><View style={st.sep} /><Row icon="checkmark-done-outline" tone="amber" title="Approvals" detail="Leave requests from your team" onPress={() => router.push("/approvals")} /></>}
         {user.canApprove && <><View style={st.sep} /><Row icon="people-outline" tone="blue" title="My team today" onPress={() => router.push("/team")} /></>}
         <View style={st.sep} />
