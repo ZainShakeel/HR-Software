@@ -77,6 +77,7 @@ export function NewEmployeeForm({ action, options, today, currency, probationMon
             <Field label="Geofencing (office location check)" hint="Whether this person must be inside the office radius to check in. You can change it later.">
               <Select name="geofenceMode" defaultValue="DEFAULT"><option value="DEFAULT">Follow company setting</option><option value="REQUIRED">Always required (must be at the office)</option><option value="EXEMPT">Not required (can check in anywhere)</option></Select>
             </Field>
+            <Field label="Biometric ID" hint="ID number on the fingerprint / face machine, if you use one"><Input name="biometricId" maxLength={40} /></Field>
             <Field label="Contract end date" hint="For contract / intern staff"><Input name="contractEndDate" type="date" /></Field>
           </FormGrid>
           <Checkbox name="confirmed" label={probationMonths > 0 ? `Already confirmed (skip the ${probationMonths}-month probation)` : "Already confirmed (skip probation)"} />

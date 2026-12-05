@@ -39,6 +39,7 @@ export async function createEmployeeAction(_: ActionResult | null, fd: FormData)
   return act(async () => {
     const s = await assertAdmin();
     const input = await readNewEmployee(fd, s.companyId, s.company.timezone);
+    if (input.biometricId && (await db.employee.findFirst({ where: { companyId: s.companyId, biometricId: input.biometricId }, select: { id: true } }))) throw new UserError("Another employee already uses this Biometric ID.");
     const { employee, tempPassword } = await createEmployee(s.companyId, input, s.name);
     // Optional photo from the form. A problem with the image must not undo the new employee.
     try {
@@ -352,11 +353,13 @@ export async function changeTerms(employeeId: string, _: ActionResult | null, fd
     const geofenceMode = geo === "REQUIRED" || geo === "EXEMPT" ? geo : "DEFAULT";
     if (!(EMPLOYMENT_TYPES as readonly string[]).includes(employmentType)) throw new UserError("Please choose an employment type.");
     if (!WORK_MODES.includes(workMode)) throw new UserError("Please choose a work mode.");
-    if (shiftId === emp.shiftId && employmentType === emp.employmentType && workMode === emp.workMode && geofenceMode === emp.geofenceMode) throw new UserError("Nothing changed.");
+    const biometricId = str(fd, "biometricId").slice(0, 40) || null;
+    if (biometricId && (await db.employee.findFirst({ where: { companyId: s.companyId, biometricId, id: { not: emp.id } }, select: { id: true } }))) throw new UserError("Another employee already uses this Biometric ID.");
+    if (shiftId === emp.shiftId && employmentType === emp.employmentType && workMode === emp.workMode && geofenceMode === emp.geofenceMode && biometricId === emp.biometricId) throw new UserError("Nothing changed.");
     await assertOrgRefs(s.companyId, { shiftId });
     const shifts = await db.shift.findMany({ where: { id: { in: [shiftId, emp.shiftId].filter(Boolean) as string[] } }, select: { id: true, name: true } });
     const label = (type: string, mode: string, sh: string | null) => `${humanize(type)} · ${humanize(mode)} · ${shifts.find((x) => x.id === sh)?.name ?? "No shift"}`;
-    await db.employee.update({ where: { id: emp.id }, data: { shiftId, employmentType, workMode, geofenceMode } });
+    await db.employee.update({ where: { id: emp.id }, data: { shiftId, employmentType, workMode, geofenceMode, biometricId } });
     const to = label(employmentType, workMode, shiftId);
     await recordJobChange(s, emp, { type: "STATUS_CHANGE", from: label(emp.employmentType, emp.workMode, emp.shiftId), to, date: effective(fd, s.company.timezone), note: optStr(fd, "note") ?? "Shift / employment terms changed", title: "Your shift / employment terms were updated", summary: `Changed employment terms to ${to}` });
     return "Employment terms updated";

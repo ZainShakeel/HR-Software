@@ -64,6 +64,7 @@ model Company {
   settings           CompanySettings?
   subscriptions      Subscription[]
   apiKeys ApiKey[]
+  biometricDevices BiometricDevice[]
   users              User[]
   branches           Branch[]
   departments        Department[]
@@ -320,6 +321,8 @@ model Employee {
   personalEmail String?
   phone         String?
   avatarFileId  String?
+  /// The ID this person is enrolled with on the fingerprint / face machine (matches device logs to the employee)
+  biometricId   String?
   dateOfBirth   DateTime? @db.Date
   gender        String?
   maritalStatus String?
@@ -1511,4 +1514,20 @@ model CompanyRequest {
   createdAt       DateTime  @default(now())
 
   @@index([status])
+}
+
+/// A fingerprint / face attendance machine that pushes its log to NexHR (ZKTeco-style "ADMS" push), identified by its serial number.
+model BiometricDevice {
+  id         String    @id @default(cuid())
+  companyId  String
+  company    Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name       String
+  /// Serial number printed on the device and sent with every push
+  serial     String    @unique
+  lastSeenAt DateTime?
+  /// Punches received in total
+  received   Int       @default(0)
+  createdAt  DateTime  @default(now())
+
+  @@index([companyId])
 }

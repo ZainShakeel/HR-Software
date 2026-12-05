@@ -9,6 +9,7 @@ import { Badge, Button, Checkbox, EmptyState, Field, FilterBar, FormGrid, Input,
 import { ActionButton, ActionForm, AutoSubmitSelect, Modal } from "@/components/ui/client";
 import { DEFAULT_POLICY } from "@/lib/attendance/engine";
 import { GeofenceTab } from "./GeofenceTab";
+import { BiometricTab } from "./BiometricTab";
 import { addPakistanHolidays, assignShift, deleteHoliday, deleteShift, saveHoliday, savePolicy, saveShift } from "./actions";
 
 export const metadata = { title: "Attendance & shifts" };
@@ -18,13 +19,14 @@ const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
 export default async function AttendanceSettingsPage({ searchParams }: { searchParams: Promise<SP> }) {
   const s = await requireAdmin();
   const sp = await searchParams;
-  const tab = sp.tab === "holidays" || sp.tab === "policy" || sp.tab === "geofencing" ? sp.tab : "shifts";
+  const tab = sp.tab === "holidays" || sp.tab === "policy" || sp.tab === "geofencing" || sp.tab === "biometric" ? sp.tab : "shifts";
   return (<>
     <PageHeader title="Attendance & shifts" description="Shifts, public holidays, geofencing and the rules used to work out late arrivals, half days and overtime" />
-    <Tabs base="/settings/attendance" active={tab} tabs={[{ key: "shifts", label: "Shifts" }, { key: "holidays", label: "Holidays" }, { key: "geofencing", label: "Geofencing" }, { key: "policy", label: "Policy" }]} />
+    <Tabs base="/settings/attendance" active={tab} tabs={[{ key: "shifts", label: "Shifts" }, { key: "holidays", label: "Holidays" }, { key: "geofencing", label: "Geofencing" }, { key: "biometric", label: "Biometric" }, { key: "policy", label: "Policy" }]} />
     {tab === "shifts" && <ShiftsTab s={s} />}
     {tab === "holidays" && <HolidaysTab s={s} sp={sp} />}
     {tab === "geofencing" && <GeofenceTab s={s} q={sp.q ?? ""} />}
+    {tab === "biometric" && <BiometricTab s={s} />}
     {tab === "policy" && <PolicyTab s={s} />}
   </>);
 }

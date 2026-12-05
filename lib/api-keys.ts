@@ -11,6 +11,7 @@ export const API_SCOPES = [
   { key: "attendance:read", label: "Attendance", hint: "Daily check-in and check-out records" },
   { key: "leave:read", label: "Leave", hint: "Leave requests and their status" },
   { key: "org:read", label: "Organisation", hint: "Departments, designations, branches" },
+  { key: "attendance:write", label: "Send attendance", hint: "Lets a biometric machine or script add check-in and check-out times" },
 ] as const;
 export type ApiScope = (typeof API_SCOPES)[number]["key"];
 export const cleanScopes = (values: string[]) => API_SCOPES.map((s) => s.key as string).filter((k) => values.includes(k));

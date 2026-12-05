@@ -129,6 +129,7 @@ export async function readNewEmployee(fd: FormData, companyId: string, tz: strin
     employmentType: (oneOf(optStr(fd, "employmentType"), EMPLOYMENT_TYPES, "Employment type") ?? "FULL_TIME") as EmploymentType,
     workMode: oneOf(optStr(fd, "workMode"), WORK_MODES, "Work mode") ?? "ONSITE",
     geofenceMode: optStr(fd, "geofenceMode") ?? "DEFAULT",
+    biometricId: optStr(fd, "biometricId")?.slice(0, 40) ?? null,
     confirmed: fd.get("confirmed") === "on",
   };
 }

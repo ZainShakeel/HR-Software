@@ -285,7 +285,7 @@ export interface ManualInput {
  * Creates or replaces the attendance row of one employee for one day (admin edits, approved regularisations).
  * `source` is MANUAL or REGULARIZED. Pass `status: "ABSENT"` with no times for an explicit absent override.
  */
-export async function upsertManualAttendance(companyId: string, employeeId: string, date: Date, input: ManualInput, source: "MANUAL" | "REGULARIZED" | "IMPORT" = "MANUAL"): Promise<Attendance> {
+export async function upsertManualAttendance(companyId: string, employeeId: string, date: Date, input: ManualInput, source: "MANUAL" | "REGULARIZED" | "IMPORT" | "BIOMETRIC" = "MANUAL"): Promise<Attendance> {
   const [employee, company, policy, fallback] = await Promise.all([
     db.employee.findFirst({ where: { id: employeeId, companyId }, include: { shift: true } }),
     db.company.findUnique({ where: { id: companyId }, select: { timezone: true } }),

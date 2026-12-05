@@ -16,6 +16,7 @@ const ENDPOINTS = [
   { path: "/attendance", scope: "Attendance", text: "Daily records. Filter with from, to (YYYY-MM-DD) and employeeId." },
   { path: "/leave-requests", scope: "Leave", text: "Leave requests. Filter with status=APPROVED, from and to." },
   { path: "/departments, /designations, /branches", scope: "Organisation", text: "Lists used to label employees." },
+  { path: "POST /attendance/punches", scope: "Send attendance", text: 'Adds check-in and check-out times. Body: { "punches": [{ "employee": "EMP-0009", "time": "2026-12-05 09:02" }] }.' },
 ];
 
 export default async function IntegrationsPage() {
@@ -51,12 +52,12 @@ export default async function IntegrationsPage() {
         )}
       </Section>
 
-      <Section title="How to use the API" description="Read-only, JSON, up to 120 requests a minute per key.">
+      <Section title="How to use the API" description="JSON, up to 120 requests a minute per key. Everything is read-only except sending attendance.">
         <p className="text-sm text-muted">Send the key in the <code className="rounded bg-canvas px-1.5 py-0.5 font-mono text-[12.5px] text-ink">Authorization</code> header of every request:</p>
         <pre className="mt-3 overflow-x-auto rounded-xl bg-noir-900 p-4 font-mono text-[12.5px] leading-relaxed text-white/90">{`curl "${base}/employees?status=ACTIVE&limit=50" \\\n  -H "Authorization: Bearer nx_live_your_key_here"`}</pre>
         <div className="mt-5 overflow-hidden rounded-xl border border-line">
           <Table>
-            <THead><TR><TH>Endpoint (GET)</TH><TH>Permission</TH><TH>What it returns</TH></TR></THead>
+            <THead><TR><TH>Endpoint (GET unless stated)</TH><TH>Permission</TH><TH>What it returns</TH></TR></THead>
             <TBody>
               {ENDPOINTS.map((e) => <TR key={e.path}><TD><code className="font-mono text-[12.5px] text-ink">{e.path}</code></TD><TD className="whitespace-nowrap text-muted">{e.scope}</TD><TD className="text-muted">{e.text}</TD></TR>)}
             </TBody>

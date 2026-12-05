@@ -8,13 +8,17 @@
  *   GET /leave-requests?status=&from=&to=&page=&limit=             scope leave:read
  *   GET /departments   GET /designations   GET /branches           scope org:read
  *
- * Read-only. Lists return { data, page, limit, total }. Salary and other payroll figures are not exposed.
+ *   POST /attendance/punches   { punches: [{ employee, time }] }    scope attendance:write
+ *        employee = Biometric ID or employee code; time = ISO time with offset, or "YYYY-MM-DD HH:mm" in the company timezone
+ *
+ * Lists return { data, page, limit, total }. Salary and other payroll figures are not exposed.
  */
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { authenticateApiKey, overLimit, type ApiCaller, type ApiScope } from "@/lib/api-keys";
 import { parseDate, timeInTz, ymd } from "@/lib/dates";
 import { fullName } from "@/lib/format";
+import { deviceTime, recordDevicePunches } from "@/lib/attendance/device";
 
 export const dynamic = "force-dynamic";
 
@@ -100,6 +104,33 @@ export async function GET(req: Request, ctx: { params: Promise<{ path: string[] 
     if (!caller) return fail(401, "unauthorized", "Send a valid API key: Authorization: Bearer nx_live_...");
     if (overLimit(caller.keyId)) return fail(429, "rate_limited", "Too many requests. The limit is 120 per minute per key.");
     return await handle(req, (await ctx.params).path, caller);
+  } catch (e) {
+    console.error("[api v1]", e);
+    return fail(500, "server_error", "Something went wrong. Please try again.");
+  }
+}
+
+export async function POST(req: Request, ctx: { params: Promise<{ path: string[] }> }) {
+  try {
+    const caller = await authenticateApiKey(req);
+    if (!caller) return fail(401, "unauthorized", "Send a valid API key: Authorization: Bearer nx_live_...");
+    if (overLimit(caller.keyId)) return fail(429, "rate_limited", "Too many requests. The limit is 120 per minute per key.");
+    const path = (await ctx.params).path.join("/");
+    if (path !== "attendance/punches") return fail(404, "not_found", "Unknown endpoint. See Settings -> Integrations for the list.");
+    if (!caller.scopes.includes("attendance:write")) return fail(403, "missing_scope", "This key does not have the attendance:write permission.");
+    const body = (await req.json().catch(() => null)) as { punches?: { employee?: unknown; time?: unknown }[] } | null;
+    if (!body || !Array.isArray(body.punches) || body.punches.length === 0) return fail(400, "invalid_body", 'Send { "punches": [{ "employee": "EMP-0009", "time": "2026-12-05 09:02" }] }.');
+    if (body.punches.length > 2000) return fail(400, "too_many", "Send at most 2000 punches in one request.");
+    const punches = [], rejected: string[] = [];
+    for (const p of body.punches) {
+      const id = typeof p.employee === "string" || typeof p.employee === "number" ? String(p.employee).trim() : "";
+      const raw = typeof p.time === "string" ? p.time.trim() : "";
+      // A time with an offset (2026-12-05T09:02:00+05:00 or ...Z) is exact; without one it is the company's local time.
+      const at = /([zZ]|[+-]\d{2}:?\d{2})$/.test(raw) ? new Date(raw) : deviceTime(raw, caller.timezone);
+      if (id && at && !Number.isNaN(at.getTime())) punches.push({ id, at }); else rejected.push(JSON.stringify(p).slice(0, 80));
+    }
+    const r = await recordDevicePunches(caller.companyId, punches);
+    return json({ received: body.punches.length, accepted: punches.length, daysUpdated: r.days, unknownEmployees: r.unknownIds, skipped: r.skipped, rejected: rejected.slice(0, 20) });
   } catch (e) {
     console.error("[api v1]", e);
     return fail(500, "server_error", "Something went wrong. Please try again.");

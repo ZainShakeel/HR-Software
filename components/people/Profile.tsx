@@ -142,6 +142,7 @@ function OverviewTab({ emp, access, tz }: { emp: ProfileEmployee; access: Profil
     { label: "Shift", value: emp.shift ? `${emp.shift.name} (${emp.shift.startTime} - ${emp.shift.endTime})` : null },
     { label: "Employment type", value: humanize(emp.employmentType) },
     { label: "Work mode", value: humanize(emp.workMode) },
+    { label: "Biometric ID", value: emp.biometricId ?? "Not set" },
     { label: "Geofencing", value: emp.geofenceMode === "REQUIRED" ? "Always required" : emp.geofenceMode === "EXEMPT" ? "Not required" : "Follows company setting" },
     { label: "Join date", value: fmtDate(emp.joinDate) },
     ...(emp.status === "PROBATION" || emp.probationEndDate ? [{ label: "Probation ends", value: emp.probationEndDate ? fmtDate(emp.probationEndDate) : null }] : []),
@@ -298,6 +299,9 @@ async function JobTab({ emp, access, companyId, todayYmd }: { emp: ProfileEmploy
                 </FormGrid>
                 <Field label="Geofencing (office location check)" hint="Must this person be inside the office radius to check in?">
                   <Select name="geofenceMode" defaultValue={emp.geofenceMode}><option value="DEFAULT">Follow company setting</option><option value="REQUIRED">Always required (must be at the office)</option><option value="EXEMPT">Not required (can check in anywhere)</option></Select>
+                </Field>
+                <Field label="Biometric ID" hint="This person's ID number on the fingerprint / face machine. Leave empty if the machine uses the employee code.">
+                  <Input name="biometricId" defaultValue={emp.biometricId ?? ""} maxLength={40} />
                 </Field>
                 <EffectiveFields todayYmd={todayYmd} />
               </ActionForm>
