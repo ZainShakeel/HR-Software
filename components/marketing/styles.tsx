@@ -24,8 +24,12 @@ const CSS = `
 .mk-hair { height: 1px; background: linear-gradient(90deg, rgba(76,99,240,.45), rgba(76,99,240,.08) 70%, transparent); }
 .mk-line[data-reveal] { opacity: 1; transform: scaleY(0); transform-origin: top; transition: transform 2s cubic-bezier(.3,.6,.2,1); }
 .mk-line[data-reveal][data-in] { transform: scaleY(1); }
-.mk-dot { animation: mk-dot 2.6s ease-out infinite; }
-@keyframes mk-dot { 0% { box-shadow: 0 0 0 0 rgba(154,176,255,.5); } 100% { box-shadow: 0 0 0 10px rgba(154,176,255,0); } }
+/* Pulse ring drawn on a pseudo-element and animated with transform/opacity only, so it runs on the compositor
+   (animating box-shadow repainted on every frame). */
+.mk-dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 2px rgba(154,176,255,.55); animation: mk-dot 2.6s ease-out infinite; pointer-events: none; }
+@keyframes mk-dot { from { transform: scale(1); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
+/* Sections far below the first screen are laid out and painted only when the visitor gets near them. */
+.mk main > section:nth-of-type(n+3) { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 .mk-grid-dark { background-image: linear-gradient(rgba(255,255,255,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.055) 1px, transparent 1px); background-size: 64px 64px; -webkit-mask-image: radial-gradient(ellipse 72% 62% at 50% 22%, #000 18%, transparent 76%); mask-image: radial-gradient(ellipse 72% 62% at 50% 22%, #000 18%, transparent 76%); }
 .mk-arcs { background-image: repeating-radial-gradient(circle at 50% 100%, transparent 0 139px, rgba(255,255,255,.07) 139px 140px); -webkit-mask-image: linear-gradient(to top, #000, transparent 85%); mask-image: linear-gradient(to top, #000, transparent 85%); }
 

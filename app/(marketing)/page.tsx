@@ -55,7 +55,7 @@ export default async function HomePage() {
           <div className="absolute inset-0 bg-gradient-to-b from-noir-950/50 via-transparent to-noir-900" />
           <HeroVideo />
           <div className="mk-grid-dark absolute inset-0 opacity-60" />
-          <div className="mk-arcs absolute inset-x-0 bottom-0 h-[70%]" />
+          <div className="mk-arcs absolute inset-x-0 bottom-0 top-[30%]" />
         </div>
         <Container className="relative pb-16 pt-28 sm:pb-24 sm:pt-36 lg:pb-0 lg:pt-44">
           <div className="mx-auto max-w-5xl text-center">
