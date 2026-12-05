@@ -314,3 +314,63 @@ export async function resendPayslipEmails(id: string): Promise<ActionResult> {
     return `Payslip e-mails are being sent to ${count} employee${count === 1 ? "" : "s"}`;
   });
 }
+
+/**
+ * Bulk salary increment. Without "apply" it only returns a preview (how many people, payroll before and after).
+ * Percent mode raises the basic salary and, when chosen, the recurring allowances by the same percent;
+ * fixed mode adds an amount to the basic salary. Deduction components are never changed.
+ */
+export async function bulkIncrement(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  return act(async () => {
+    const s = await assertAdmin();
+    const mode = str(fd, "mode") === "FIXED" ? "FIXED" : "PERCENT";
+    const value = numOf(fd, "value");
+    if (!(value > 0)) throw new UserError(mode === "PERCENT" ? "Enter the percent to increase by." : "Enter the amount to increase by.");
+    if (mode === "PERCENT" && value > 200) throw new UserError("An increase above 200% looks like a mistake. Use Revise salary for individual changes that large.");
+    const allowances = mode === "PERCENT" && bool(fd, "allowances");
+    const roundTo = [1, 10, 100, 500, 1000].includes(Number(str(fd, "roundTo"))) ? Number(str(fd, "roundTo")) : 1;
+    const effectiveFrom = parseDate(fd.get("effectiveFrom"));
+    if (!effectiveFrom) throw new UserError("Effective-from date is required.");
+    const note = optStr(fd, "note")?.slice(0, 120) ?? (mode === "PERCENT" ? `Increment of ${value}%` : "Salary increment");
+    const scope = str(fd, "departmentId");
+    let deptName = "all employees";
+    if (scope) {
+      const dept = await db.department.findFirst({ where: { id: scope, companyId: s.companyId } });
+      if (!dept) throw new UserError("Department not found.");
+      deptName = `the ${dept.name} department`;
+    }
+    const employees = await db.employee.findMany({
+      where: { companyId: s.companyId, status: { in: ["PROBATION", "ACTIVE", "NOTICE_PERIOD"] }, ...(scope ? { departmentId: scope } : {}) },
+      orderBy: [{ firstName: "asc" }, { lastName: "asc" }],
+      select: { id: true, firstName: true, lastName: true, joinDate: true, salaryStructures: { where: { isCurrent: true }, orderBy: { effectiveFrom: "desc" }, take: 1, include: { lines: { include: { component: { select: { type: true } } } } } } },
+    });
+    if (employees.length === 0) throw new UserError("No active employees match this selection.");
+    const cur = s.company.currency;
+    const plan: { id: string; name: string; from: number; to: number; basic: number; lines: { componentId: string; amount: number }[] }[] = [];
+    for (const e of employees) {
+      const st = e.salaryStructures[0];
+      // Skipped: no salary yet, joining after the effective date, or a salary change already dated on/after it.
+      if (!st || e.joinDate > effectiveFrom || st.effectiveFrom >= effectiveFrom) continue;
+      const factor = 1 + value / 100;
+      const raw = mode === "PERCENT" ? st.basic * factor : st.basic + value;
+      const basic = round2(Math.round(raw / roundTo) * roundTo);
+      const lines = st.lines.map((l) => ({ componentId: l.componentId, amount: allowances && l.component.type === "EARNING" ? round2(l.amount * factor) : l.amount, earning: l.component.type === "EARNING" }));
+      const to = round2(basic + lines.filter((l) => l.earning).reduce((a, l) => a + l.amount, 0));
+      if (to <= st.gross) continue;
+      plan.push({ id: e.id, name: fullName(e), from: st.gross, to, basic, lines: lines.map(({ componentId, amount }) => ({ componentId, amount })) });
+    }
+    if (plan.length === 0) throw new UserError("Nobody in this selection can get this increment: they have no salary set, joined after the effective date, or already have a salary change dated on or after it.");
+    const before = round2(plan.reduce((a, p) => a + p.from, 0)), after = round2(plan.reduce((a, p) => a + p.to, 0));
+    if (!bool(fd, "apply")) {
+      return { data: { count: plan.length, skipped: employees.length - plan.length, before: money(before, cur), after: money(after, cur), increase: money(round2(after - before), cur), sample: plan.slice(0, 5).map((p) => ({ name: p.name, from: money(p.from, cur), to: money(p.to, cur) })) } };
+    }
+    for (const p of plan) {
+      await setSalaryStructure(p.id, p.basic, p.lines, effectiveFrom, note);
+      await db.jobHistory.create({ data: { employeeId: p.id, type: "SALARY_REVISION", effectiveDate: effectiveFrom, fromValue: money(p.from, cur), toValue: money(p.to, cur), note, createdByName: s.name } });
+    }
+    await notifyEmployees(plan.map((p) => p.id), { title: "Your salary has been revised", body: `Your new salary is effective ${fmtDate(effectiveFrom)}. Open Payroll to see the details.`, link: "/payroll", type: "SUCCESS" });
+    await audit(s, "UPDATE", "SalaryStructure", null, `Bulk increment (${mode === "PERCENT" ? `${value}%${allowances ? " on basic and allowances" : " on basic"}` : `${money(value, cur)} on basic`}) for ${plan.length} employees in ${deptName}, effective ${fmtDate(effectiveFrom)}: monthly gross ${money(before, cur)} to ${money(after, cur)}`);
+    revalidatePath("/payroll");
+    return `Salary increased for ${plan.length} employee${plan.length === 1 ? "" : "s"}`;
+  });
+}

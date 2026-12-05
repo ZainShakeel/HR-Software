@@ -38,7 +38,8 @@ export async function MyPayslipsTab({ s }: { s: Session }) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-        <Section title="Payslips" description="Payslips appear here once payroll is approved" padded={false}>
+        <Section title="Payslips" description="Payslips appear here once payroll is approved" padded={false}
+          actions={slips.length > 0 ? <LinkButton href="/payroll/statement" variant="outline" size="sm">Yearly tax certificate</LinkButton> : undefined}>
           {slips.length === 0 ? (
             <EmptyState icon={<FileText />} title="No payslips yet" description="Your payslip will appear here as soon as the first payroll that includes you is approved." />
           ) : (

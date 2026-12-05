@@ -8,6 +8,7 @@ import { fullName, money } from "@/lib/format";
 import { Badge, Button, buttonClass, Checkbox, EmptyState, FilterBar, Input, Person, Section, Table, TBody, TD, TH, THead, TR } from "@/components/ui";
 import { Modal } from "@/components/ui/client";
 import { SalaryForm, type SalaryComponentOption } from "./SalaryForm";
+import { BulkIncrement } from "./BulkIncrement";
 
 const PAGE = 25;
 
@@ -22,7 +23,7 @@ export async function SalariesTab({ s, sp }: { s: Session; sp: Record<string, st
     ...(missing ? { salaryStructures: { none: {} } } : {}),
     ...(q ? { OR: [{ firstName: { contains: q, mode: "insensitive" } }, { lastName: { contains: q, mode: "insensitive" } }, { code: { contains: q, mode: "insensitive" } }, { email: { contains: q, mode: "insensitive" } }] } : {}),
   };
-  const [total, employees, comps] = await Promise.all([
+  const [total, employees, comps, departments] = await Promise.all([
     db.employee.count({ where }),
     db.employee.findMany({
       where, orderBy: [{ firstName: "asc" }, { lastName: "asc" }], skip: (page - 1) * PAGE, take: PAGE,
@@ -32,6 +33,7 @@ export async function SalariesTab({ s, sp }: { s: Session; sp: Record<string, st
       },
     }),
     db.salaryComponent.findMany({ where: { companyId: s.companyId, isActive: true }, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] }),
+    db.department.findMany({ where: { companyId: s.companyId }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
   ]);
   const components: SalaryComponentOption[] = comps.map((c) => ({ id: c.id, name: c.name, code: c.code, type: c.type, calcType: c.calcType, defaultValue: c.defaultValue }));
   const pages = Math.max(1, Math.ceil(total / PAGE));
@@ -46,6 +48,10 @@ export async function SalariesTab({ s, sp }: { s: Session; sp: Record<string, st
 
   return (
     <>
+      <div className="no-print mb-3 flex flex-wrap justify-end gap-2">
+        <Link href="/payroll?tab=adjustments" className={buttonClass("outline")} title="Bonus, Eid bonus or arrears for everyone: Adjustments, Bulk add">Give bonus</Link>
+        <BulkIncrement departments={departments} today={ymd(now)} currency={cur} />
+      </div>
       <FilterBar action="/payroll">
         <input type="hidden" name="tab" value="salaries" />
         <Input name="q" defaultValue={q} placeholder="Search name, code or e-mail" className="w-64 max-w-full" />
@@ -74,6 +80,7 @@ export async function SalariesTab({ s, sp }: { s: Session; sp: Record<string, st
                     <TD className="whitespace-nowrap text-muted">{current ? fmtDate(current.effectiveFrom) : "—"}</TD>
                     <TD>
                       <div className="flex justify-end gap-2">
+                        {current && <Link href={`/payroll/statement?employee=${e.id}`} className={buttonClass("ghost", "sm")} title="Yearly salary and tax certificate">Certificate</Link>}
                         {e.salaryStructures.length > 0 && (
                           <Modal trigger={<Button variant="ghost" size="sm">History</Button>} title={`Salary history: ${name}`} size="lg">
                             <ol className="space-y-3">
