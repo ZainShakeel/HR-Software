@@ -26,6 +26,10 @@
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION"
       ]
     },
@@ -55,6 +59,12 @@
         "projectId": "c81e662b-0441-4c3f-b45f-683686408288"
       }
     },
-    "owner": "nexhr"
+    "owner": "nexhr",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/c81e662b-0441-4c3f-b45f-683686408288"
+    }
   }
 }
