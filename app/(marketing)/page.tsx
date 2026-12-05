@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Check, Globe } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 import { Bento } from "@/components/marketing/Bento";
 import { AUTOMATIONS, FAQS } from "@/components/marketing/content";
 import { HeroComposition } from "@/components/marketing/HeroComposition";
@@ -11,6 +11,8 @@ import { PricingCards } from "@/components/marketing/PricingCards";
 import { ProductTour } from "@/components/marketing/ProductTour";
 import { Reviews } from "@/components/marketing/Reviews";
 import { TaxCalculator } from "@/components/marketing/TaxCalculator";
+import { RoleShowcase } from "@/components/marketing/Screens";
+import { ROLE_SCREENS } from "@/components/marketing/content";
 import { getPlanDiscount, getPublicPlans } from "@/lib/platform/public-plans";
 
 // Rendered per request: plans (and reviews) come from the database, which is not reachable while the site is being built.
@@ -26,11 +28,6 @@ const FACTS = [
   { value: 4, suffix: "", label: "roles: owner, HR admin, manager, employee" },
   { value: 14, suffix: " days", label: "free trial, no card required" },
   { value: 6, suffix: "", label: "leave types set up in every new workspace" },
-];
-const STEPS = [
-  { title: "Create your workspace", text: "Sign up with your company name and work e-mail. Choose your country and currency. Leave types, salary components and checklists are set up for you." },
-  { title: "Add your people and policies", text: "Add employees, branches and shifts, then adjust weekends, grace minutes, leave quotas and payroll rules to match how you work." },
-  { title: "Run your month", text: "Your team checks in and applies for leave, managers approve, and payroll is drafted from the real attendance for you to review and pay." },
 ];
 const WHEN = ["Every evening", "Every month", "On your pay day", "As it happens"];
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
@@ -83,65 +80,16 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* How it works and facts */}
+      {/* Dashboards by role, and facts */}
       <section aria-labelledby="how-title" className="mk-wash">
         <Container className={`${pad} lg:pt-64`}>
           <div data-reveal className="mx-auto max-w-2xl text-center">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-brand-600">How it works</p>
-            <h2 id="how-title" className="mt-4 font-display text-[34px] font-bold leading-[1.1] tracking-tight text-ink sm:text-[46px]">Live in an afternoon, <span className="text-brand-600">not a quarter</span></h2>
-            <p className={`mt-5 ${lead}`}>A new workspace arrives already set up. Change what does not fit, add your people and run your first month.</p>
+            <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-brand-600">Inside the product</p>
+            <h2 id="how-title" className="mt-4 font-display text-[34px] font-bold leading-[1.1] tracking-tight text-ink sm:text-[46px]">A dashboard <span className="text-brand-600">for every role</span></h2>
+            <p className={`mt-5 ${lead}`}>Owners, HR, managers and employees each sign in to their own view of the same company. Pick a role to see its real screen.</p>
           </div>
-
-          <ol className="relative mt-14 grid gap-6 lg:mt-20 lg:grid-cols-3 lg:gap-7">
-            {/* connector running behind the three cards on desktop */}
-            <div aria-hidden className="pointer-events-none absolute left-[16%] right-[16%] top-[246px] hidden border-t border-dashed border-brand-300 lg:block" />
-            {STEPS.map((s, i) => (
-              <li key={s.title} data-reveal style={d(i * 120)} className="group relative flex flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-[0_1px_2px_rgb(21_26_51/0.04),0_18px_40px_-24px_rgb(21_26_51/0.25)] transition-transform duration-300 hover:-translate-y-1">
-                {/* mini product visual */}
-                <div aria-hidden className="relative h-[222px] overflow-hidden bg-gradient-to-b from-brand-50 to-white px-6 pt-6">
-                  {i === 0 && (
-                    <div className="mx-auto max-w-[260px] rounded-2xl border border-line bg-white p-4 shadow-sm">
-                      <div className="text-[11px] font-medium text-muted">Company name</div>
-                      <div className="mt-1 flex h-8 items-center rounded-lg border border-line px-2.5 text-[13px] font-medium text-ink">Sample Co.<span className="ml-0.5 inline-block h-4 w-px animate-pulse bg-brand-600" /></div>
-                      <div className="mt-3 flex gap-2">
-                        <span className="flex h-8 flex-1 items-center gap-1.5 rounded-lg border border-line px-2.5 text-[12px] text-ink"><Globe className="h-3.5 w-3.5 text-brand-600" />Country</span>
-                        <span className="flex h-8 items-center rounded-lg border border-brand-200 bg-brand-50 px-2.5 text-[12px] font-semibold text-brand-700">USD</span>
-                      </div>
-                      <div className="mt-3 flex h-8 items-center justify-center rounded-lg bg-brand-600 text-[12px] font-semibold text-white">Create workspace</div>
-                    </div>
-                  )}
-                  {i === 1 && (
-                    <div className="mx-auto max-w-[260px] space-y-2">
-                      {[["AK", "Finance Manager", "9 to 6"], ["BR", "Sales Executive", "9 to 6"], ["SM", "Support Associate", "2 to 11"]].map(([ini, role, shift], k) => (
-                        <div key={ini} className="flex items-center gap-3 rounded-xl border border-line bg-white px-3 py-2 shadow-sm" style={{ marginLeft: k * 10 }}>
-                          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-brand-100 text-[10px] font-bold text-brand-700">{ini}</span>
-                          <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-ink">{role}</span>
-                          <span className="shrink-0 rounded-full bg-canvas px-2 py-0.5 text-[10px] font-medium text-muted">{shift}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  {i === 2 && (
-                    <div className="mx-auto max-w-[260px] rounded-2xl bg-noir-900 p-4 text-white shadow-lg">
-                      <div className="flex items-center justify-between text-[11px] text-white/60"><span>This month</span><span className="rounded-full bg-brand-500/25 px-2 py-0.5 font-semibold text-brand-200">Draft ready</span></div>
-                      <ul className="mt-3 space-y-2 text-[12px]">
-                        {["Attendance closed", "Leave and overtime applied", "Tax and deductions calculated"].map((t) => (
-                          <li key={t} className="flex items-center gap-2 text-white/85"><span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-brand-500"><Check className="h-2.5 w-2.5" strokeWidth={3.5} /></span>{t}</li>
-                        ))}
-                      </ul>
-                      <div className="mt-3 flex h-8 items-center justify-center rounded-lg bg-white text-[12px] font-semibold text-noir-900">Review and approve</div>
-                    </div>
-                  )}
-                </div>
-                {/* step marker sits on the seam between the visual and the copy */}
-                <div className="relative z-10 -mt-5 ml-6 grid h-11 w-11 place-items-center rounded-full border-4 border-white bg-brand-600 font-display text-[15px] font-bold text-white shadow-md">{i + 1}</div>
-                <div className="flex flex-1 flex-col px-6 pb-7 pt-4">
-                  <h3 className="font-display text-[20px] font-bold tracking-tight text-ink"><span className="sr-only">Step {i + 1}: </span>{s.title}</h3>
-                  <p className="mt-2.5 text-[15px] leading-relaxed text-muted">{s.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+          <div data-reveal className="mt-12 lg:mt-16"><RoleShowcase roles={ROLE_SCREENS} /></div>
+          <div data-reveal className="mt-8 flex justify-center"><Link href="/features#screens" className={textLink}>See more screens<ArrowRight className="h-4 w-4" aria-hidden /></Link></div>
 
           <dl data-reveal className="mk-dark mt-10 grid grid-cols-2 overflow-hidden rounded-3xl bg-noir-900 lg:mt-14 lg:grid-cols-4">
             {FACTS.map((f, i) => (

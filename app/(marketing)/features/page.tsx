@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Check } from "lucide-react";
-import { EXTRAS, MODULES } from "@/components/marketing/content";
+import { EXTRAS, FEATURE_SCREENS, MODULES, PHONE_SCREENS } from "@/components/marketing/content";
+import { PhoneShots, ScreenTabs } from "@/components/marketing/Screens";
 import { ModuleIndex } from "@/components/marketing/ModuleIndex";
 import { Container, CtaBand, PageHero, PrimaryCta, SecondaryCta, SectionHeading } from "@/components/marketing/parts";
 import { ProductTour } from "@/components/marketing/ProductTour";
@@ -24,6 +25,16 @@ export default function FeaturesPage() {
         <Container className="py-16 sm:py-24">
           <SectionHeading onDark eyebrow="Product tour" id="tour-title" title="The six areas you will use every week" text="Sample data, in the shape of the real screens. The tour moves on by itself and pauses while you look." />
           <div className="mt-10"><ProductTour /></div>
+        </Container>
+      </section>
+
+      <section id="screens" aria-labelledby="screens-title" className="scroll-mt-20 bg-canvas">
+        <Container className="py-16 sm:py-24">
+          <SectionHeading eyebrow="Real screens" id="screens-title" title="See it before you sign up" text="Screenshots of the product itself, from a demo company." />
+          <div className="mt-10"><ScreenTabs screens={FEATURE_SCREENS} /></div>
+          <h3 className="mt-16 text-center font-display text-[22px] font-bold tracking-tight text-ink">And on a phone</h3>
+          <p className="mx-auto mt-2 max-w-xl text-center text-[15px] leading-relaxed text-muted">The same account works in a phone browser and in the app.</p>
+          <div className="mt-8"><PhoneShots shots={PHONE_SCREENS} /></div>
         </Container>
       </section>
 

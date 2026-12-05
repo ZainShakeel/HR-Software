@@ -211,3 +211,32 @@ export const EXTRAS: { id: string; icon: LucideIcon; title: string; intro: strin
     ],
   },
 ];
+
+/** Real screenshots (public/screens), taken from a demo company with sample data. */
+export const DASHBOARD_SCREENS = [
+  { key: "hr", label: "HR dashboard", src: "/screens/dashboard.webp", alt: "NexHR dashboard for an HR admin: headcount, people present today, pending approvals, open positions, last payroll, check-in card and leave balances", caption: "What HR sees first: headcount, who is in today, what is waiting for a decision and the last payroll." },
+  { key: "owner", label: "Owner dashboard", src: "/screens/dash-owner.webp", alt: "NexHR dashboard for a company owner with company-wide numbers and items that need action", caption: "The owner's view of the whole company, with everything that needs action in one list." },
+  { key: "manager", label: "Manager dashboard", src: "/screens/dash-manager.webp", alt: "NexHR dashboard for a manager: the team today and requests awaiting approval", caption: "A manager sees their own team: who is in, who is on leave and which requests are waiting for them." },
+  { key: "employee", label: "Employee dashboard", src: "/screens/dash-employee.webp", alt: "NexHR dashboard for an employee: check-in card, leave balances, own requests and tasks", caption: "An employee's home: check in, leave balance, their own requests and tasks." },
+];
+export const FEATURE_SCREENS = [
+  { key: "roster", label: "Shift roster", src: "/screens/roster.webp", alt: "Weekly shift roster in NexHR with a shift or day off chosen for each employee and date", caption: "The weekly roster: choose a shift or a day off for any date, then copy the week forward." },
+  { key: "requests", label: "Requests", src: "/screens/requests.webp", alt: "Requests page in NexHR with a salary certificate, equipment and official travel request waiting for approval", caption: "Requests your company defines, with who decides and where each one stands." },
+  { key: "payroll", label: "Payroll run", src: "/screens/payroll.webp", alt: "A payroll run in NexHR listing every employee with earnings, deductions and net pay", caption: "One payroll run: every payslip with earnings, deductions and net pay before you approve." },
+  { key: "payslip", label: "Payslip", src: "/screens/payslip.webp", alt: "An employee payslip in NexHR with earnings, deductions, attendance summary and net pay", caption: "The payslip each employee opens, prints or receives by e-mail." },
+  { key: "attendance", label: "Attendance sheet", src: "/screens/attendance.webp", alt: "Monthly attendance sheet in NexHR with one coloured cell per employee and day", caption: "The month at a glance: present, late, half day, absent, leave and holidays." },
+  { key: "dashboard", label: "Dashboard", src: "/screens/dashboard.webp", alt: "NexHR dashboard for an HR admin", caption: "The HR dashboard, with the day's numbers and what needs a decision." },
+];
+export const PHONE_SCREENS = [
+  { src: "/screens/phone-home.webp", alt: "NexHR on a phone: the employee's home with the check-in card", label: "Home and check-in" },
+  { src: "/screens/phone-attendance.webp", alt: "NexHR on a phone: the employee's attendance for the month", label: "My attendance" },
+  { src: "/screens/phone-leave.webp", alt: "NexHR on a phone: leave balances and requests", label: "Leave" },
+];
+
+/** Home page: the dashboard each role opens. */
+export const ROLE_SCREENS = [
+  { key: "owner", role: "Company owner", title: "The whole company on one page", text: "Headcount, attendance, payroll cost and everything that still needs a decision, across every branch and department.", points: ["Company-wide numbers", "Payroll cost", "Items needing action"], src: "/screens/dash-owner.webp", alt: "NexHR dashboard for a company owner with company-wide numbers and items that need action" },
+  { key: "hr", role: "HR admin", title: "The day's work, already sorted", text: "Who is in, who is on leave, which requests are waiting and where this month's payroll stands, the moment HR signs in.", points: ["Pending approvals", "Open positions", "Last payroll"], src: "/screens/dashboard.webp", alt: "NexHR dashboard for an HR admin: headcount, people present today, pending approvals, open positions and last payroll" },
+  { key: "manager", role: "Manager", title: "Their own team, nothing else", text: "A manager sees only their reporting line: who is in today, who is late or on leave, and the requests waiting for them.", points: ["Team today", "Leave and attendance requests", "Reviews to give"], src: "/screens/dash-manager.webp", alt: "NexHR dashboard for a manager: the team today and requests awaiting approval" },
+  { key: "employee", role: "Employee", title: "Self-service from the first screen", text: "Check in, see the leave balance, follow requests and open payslips without asking HR.", points: ["Check in and out", "Leave balance", "Own requests and payslips"], src: "/screens/dash-employee.webp", alt: "NexHR dashboard for an employee: check-in card, leave balances, own requests and tasks" },
+];

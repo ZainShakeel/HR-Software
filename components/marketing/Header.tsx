@@ -27,7 +27,9 @@ export function Header({ plans = [] }: { plans?: PricingPlan[] }) {
   const barRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const triggers = useRef<Partial<Record<MenuId, HTMLButtonElement | null>>>({});
+  const triggers = useRef<Partial<Record<MenuId, HTMLAnchorElement | null>>>({});
+  /** True when the last press on a menu link came from a finger or pen (no hover available). */
+  const touch = useRef(false);
   const timer = useRef(0);
   /** True when the open panel was opened by click or keyboard, so a second click closes it. */
   const pinned = useRef(false);
@@ -123,11 +125,17 @@ export function Header({ plans = [] }: { plans?: PricingPlan[] }) {
             {MENUS.map((m) => {
               const active = panel === m.id;
               return (
-                <button key={m.id} ref={(el) => { triggers.current[m.id] = el; }} type="button" data-menu={m.id} aria-expanded={active} aria-controls={`menu-${m.id}`}
-                  onClick={(e) => onTrigger(m.id, e)} onPointerEnter={(e) => { if (e.pointerType === "mouse") hoverOpen(m.id); }} onPointerLeave={(e) => { if (e.pointerType === "mouse") hoverClose(); }}
+                // A real link: hovering shows the panel, clicking goes to the page itself.
+                // On a touch screen (no hover) the first tap opens the panel and the second tap follows the link.
+                // Keyboard: Enter follows the link, Arrow Down opens the panel and moves into it.
+                <Link key={m.id} href={m.href} ref={(el) => { triggers.current[m.id] = el; }} data-menu={m.id} aria-expanded={active} aria-controls={`menu-${m.id}`} aria-current={menuOn(m.id) ? "page" : undefined}
+                  onPointerDown={(e) => { touch.current = e.pointerType !== "mouse"; }}
+                  onClick={(e) => { if (touch.current && panel !== m.id) { e.preventDefault(); onTrigger(m.id, e); } else closePanel(); }}
+                  onKeyDown={(e) => { if (e.key === "ArrowDown") { e.preventDefault(); touch.current = false; cancel(); pinned.current = true; setPanel(m.id); window.setTimeout(() => document.getElementById(`menu-${m.id}`)?.querySelector<HTMLElement>("a[href]")?.focus(), 60); } }}
+                  onPointerEnter={(e) => { if (e.pointerType === "mouse") hoverOpen(m.id); }} onPointerLeave={(e) => { if (e.pointerType === "mouse") hoverClose(); }}
                   className={cn(linkCls(menuOn(m.id)), "inline-flex items-center gap-0.5 xl:gap-1", active && "bg-brand-50 !text-brand-700")}>
                   {m.label}<ChevronDown className={cn("h-3.5 w-3.5 opacity-60 transition-transform duration-200", active && "rotate-180")} aria-hidden />
-                </button>
+                </Link>
               );
             })}
           </nav>
