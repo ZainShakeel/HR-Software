@@ -44,6 +44,8 @@ export default async function PlatformDashboard({ searchParams }: { searchParams
     db.auditLog.findMany({ where: { action: "PLAN_REQUEST" }, orderBy: { createdAt: "desc" }, take: 8, select: { id: true, summary: true, userName: true, createdAt: true, company: { select: { id: true, name: true } } } }),
   ]);
 
+  const lastBackup = s.owner ? await db.auditLog.findFirst({ where: { action: "BACKUP" }, orderBy: { createdAt: "desc" }, select: { createdAt: true } }) : null;
+  const backupDue = s.owner && (!lastBackup || Date.now() - lastBackup.createdAt.getTime() > 7 * 86_400_000);
   const pendingRequests = s.owner ? await db.companyRequest.count({ where: { status: "PENDING" } }) : 0;
   const count = (st: string) => byStatus.find((b) => b.status === st)?._count._all ?? 0;
   const total = byStatus.reduce((a, b) => a + b._count._all, 0);
@@ -64,6 +66,7 @@ export default async function PlatformDashboard({ searchParams }: { searchParams
     <>
       <PageHeader title={`Welcome back, ${s.name.split(" ")[0]}`} description="Here is what is happening across your NexHR platform today." actions={s.sections.includes("companies") ? <LinkButton href="/platform/companies">Manage companies</LinkButton> : undefined} />
       {pendingRequests > 0 && <Link href="/platform/companies" className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13.5px] font-medium text-amber-900 hover:bg-amber-100"><span>{pendingRequests} new company request{pendingRequests === 1 ? "" : "s"} from your admins {pendingRequests === 1 ? "is" : "are"} waiting for your approval.</span><span className="underline">Review</span></Link>}
+      {backupDue && <Link href="/platform/system?tab=backup" className="mb-5 flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13.5px] font-medium text-amber-900 hover:bg-amber-100"><span>{lastBackup ? "It has been more than a week since the last database backup." : "No database backup has been downloaded yet."}</span><span className="underline">Download one</span></Link>}
       {sp.denied && <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13.5px] text-amber-900">That page is not part of your access. Ask a super admin if you need it.</div>}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

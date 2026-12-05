@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: "What personal data NexHR collects, why, how it is protected, how long it is kept and the choices and rights people have.",
 };
 
-const CONTACT = process.env.CONTACT_EMAIL || "sales@nexhr.app";
+const CONTACT = process.env.CONTACT_EMAIL || "sales@nexhr.co";
 
 const SECTIONS: LegalSection[] = [
   { title: "Who we are and what this covers", body: [

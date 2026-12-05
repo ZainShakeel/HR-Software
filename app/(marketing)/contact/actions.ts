@@ -23,7 +23,7 @@ export async function sendContactMessage(_: ActionResult | null, fd: FormData): 
     if (message.length < 10) throw new UserError("Please tell us a little more so we can help (at least 10 characters).");
     if (message.length > 3000) throw new UserError("Your message is too long. Please keep it under 3,000 characters.");
 
-    const to = process.env.CONTACT_EMAIL || "sales@nexhr.app";
+    const to = process.env.CONTACT_EMAIL || "sales@nexhr.co";
     // Light flood protection for a public endpoint.
     const recent = await db.emailLog.count({ where: { to, subject: { startsWith: SUBJECT_PREFIX }, createdAt: { gte: new Date(Date.now() - 10 * 60_000) } } });
     if (recent >= 30) throw new UserError("We are receiving a lot of messages right now. Please try again in a few minutes.");

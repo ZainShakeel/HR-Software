@@ -14,7 +14,7 @@ import { UpdatesForm } from "@/components/marketing/UpdatesForm";
 
 const FOOTER = [
   { title: "Product", links: [{ href: "/features", label: "All features" }, { href: "/solutions", label: "Solutions" }, { href: "/pricing", label: "Pricing" }, { href: "/register", label: "Start free trial" }] },
-  { title: "Resources", links: [{ href: "/guides", label: "Guides" }, { href: "/glossary", label: "HR glossary" }, { href: "/#calculator", label: "Salary and tax calculator" }] },
+  { title: "Resources", links: [{ href: "/guides", label: "Guides" }, { href: "/glossary", label: "HR glossary" }, { href: "/#calculator", label: "Salary and tax calculator", desktopOnly: true }] },
   { title: "Company", links: [{ href: "/about", label: "About NexHR" }, { href: "/contact", label: "Contact" }] },
   { title: "Account", links: [{ href: "/login", label: "Sign in" }, { href: "/register", label: "Create a workspace" }, { href: "/forgot", label: "Forgot password" }] },
 ];
@@ -53,7 +53,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                 <div key={g.title}>
                   <h2 className={footHead}>{g.title}</h2>
                   <ul className="mt-3">
-                    {g.links.map((l) => <li key={l.href + l.label}><Link href={l.href} className={footLink}>{l.label}</Link></li>)}
+                    {g.links.map((l) => <li key={l.href + l.label} className={"desktopOnly" in l && l.desktopOnly ? "hidden md:block" : undefined}><Link href={l.href} className={footLink}>{l.label}</Link></li>)}
                   </ul>
                   {g.title === "Account" && (
                     <InstallButton className="mt-4 hidden items-center gap-2 whitespace-nowrap rounded-xl border border-white/15 bg-white/[0.06] py-1.5 pl-1.5 pr-3 text-left transition-colors hover:border-white/30 hover:bg-white/10 lg:inline-flex">
@@ -76,7 +76,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       </footer>
       <SiteExtras />
       <OfferBanner />
-      <ContactWidgets email={process.env.CONTACT_EMAIL || "sales@nexhr.app"} />
+      <ContactWidgets email={process.env.CONTACT_EMAIL || "sales@nexhr.co"} ai={Boolean(process.env.ANTHROPIC_API_KEY)} />
     </div>
   );
 }

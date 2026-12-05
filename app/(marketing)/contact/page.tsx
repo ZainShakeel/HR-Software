@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export default function ContactPage() {
-  const email = process.env.CONTACT_EMAIL || "sales@nexhr.app";
+  const email = process.env.CONTACT_EMAIL || "sales@nexhr.co";
   const details = [
     { icon: Mail, label: "E-mail", value: <a href={`mailto:${email}`} className="inline-flex min-h-11 items-center font-semibold text-brand-600 underline-offset-4 hover:text-brand-800 hover:underline">{email}</a> },
     { icon: Phone, label: "Phone", value: "Share your number in the form and we will call you back." },

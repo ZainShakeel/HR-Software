@@ -70,7 +70,8 @@ export default async function HomePage() {
             </p>
             <div className="mt-9 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
               <Link href="/register" className="mk-cta-glow inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-brand-600 px-7 text-[15px] font-semibold text-white transition-colors hover:bg-brand-500">Start free trial<ArrowRight className="h-4 w-4" aria-hidden /></Link>
-              <Link href="#tour" className="inline-flex h-12 items-center justify-center rounded-lg border border-white/20 px-7 text-[15px] font-semibold text-white transition-colors hover:border-white/40 hover:bg-white/[0.06]">Take the product tour</Link>
+              <Link href="/features" className="inline-flex h-12 items-center justify-center rounded-lg border border-white/20 px-7 text-[15px] font-semibold text-white transition-colors hover:border-white/40 hover:bg-white/[0.06] md:hidden">See all features</Link>
+              <Link href="#tour" className="hidden md:inline-flex h-12 items-center justify-center rounded-lg border border-white/20 px-7 text-[15px] font-semibold text-white transition-colors hover:border-white/40 hover:bg-white/[0.06]">Take the product tour</Link>
             </div>
             <ul className="mx-auto mt-10 grid max-w-3xl gap-y-2 text-[13px] text-white/70 sm:grid-cols-[auto_auto_auto] sm:justify-center sm:divide-x sm:divide-white/15">
               {["14-day free trial", "No card required", "Configurable tax and deductions"].map((t) => (
@@ -162,11 +163,12 @@ export default async function HomePage() {
             <p className={`${lead} lg:col-span-5`}>No add-ons to stitch together. Attendance feeds leave, leave feeds payroll.</p>
           </div>
           <div className="mt-12 lg:mt-16"><Bento /></div>
+          <Link href="/features" className={`${textLink} mt-8 md:hidden`}>See all twelve modules<ArrowRight className="h-4 w-4" aria-hidden /></Link>
         </Container>
       </section>
 
       {/* Product tour */}
-      <section id="tour" aria-labelledby="tour-title" className="mk-dark mk-navy scroll-mt-16">
+      <section id="tour" aria-labelledby="tour-title" className="mk-dark mk-navy hidden scroll-mt-16 md:block">
         <Container className={pad}>
           <div data-reveal><SectionHeading onDark eyebrow="Product tour" id="tour-title" title="How a working month comes together" text="Six areas your team will use every week, shown with sample data." /></div>
           <div data-reveal className="mt-10 lg:mt-14"><ProductTour /></div>
@@ -174,7 +176,7 @@ export default async function HomePage() {
       </section>
 
       {/* Salary and tax calculator */}
-      <section id="calculator" aria-labelledby="calc-title" className="mk-wash scroll-mt-16">
+      <section id="calculator" aria-labelledby="calc-title" className="mk-wash hidden scroll-mt-16 md:block">
         <Container className={pad}>
           <div data-reveal className="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-8">
             <SectionHeading className="lg:col-span-7" eyebrow="Salary and tax calculator" id="calc-title" title="See the income tax and take-home on a salary" />

@@ -89,7 +89,7 @@ export function Bento() {
         const Visual = VISUAL[id];
         const navy = tone === "navy";
         return (
-          <li key={id} data-reveal style={{ "--d": `${(i % 4) * 60}ms` } as React.CSSProperties} className={cn("flex", span)}>
+          <li key={id} data-reveal style={{ "--d": `${(i % 4) * 60}ms` } as React.CSSProperties} className={cn("flex", span, i >= 6 && "max-md:hidden")}>
             <Link href={`/features#${m.id}`} className={cn("mk-lift group flex w-full flex-col rounded-3xl p-6 sm:p-8",
               navy ? "mk-dark mk-navy overflow-hidden" : tone === "blue" ? "bg-gradient-to-br from-brand-100 via-brand-50 to-white ring-1 ring-brand-100" : "mk-shadow bg-white ring-1 ring-line/70 hover:ring-brand-200")}>
               <div className="flex items-start justify-between gap-4">

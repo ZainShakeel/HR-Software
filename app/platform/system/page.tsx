@@ -20,6 +20,7 @@ const TABS = [
   { key: "email", label: "E-mail log" },
   { key: "audit", label: "Audit events" },
   { key: "admins", label: "Team" },
+  { key: "backup", label: "Backup" },
 ];
 const EMAIL_STATUSES = ["SENT", "LOGGED", "FAILED"];
 
@@ -35,6 +36,7 @@ export default async function SystemPage({ searchParams }: { searchParams: Promi
       {tab === "email" && <EmailLog sp={sp} />}
       {tab === "audit" && <Audit sp={sp} />}
       {tab === "admins" && <TeamPanel meId={s.userId} owner={s.owner} />}
+      {tab === "backup" && <Backup owner={s.owner} />}
     </>
   );
 }
@@ -231,5 +233,33 @@ async function Audit({ sp }: { sp: SP }) {
         )}
       </Section>
     </>
+  );
+}
+
+async function Backup({ owner }: { owner: boolean }) {
+  const [last, companies, employees, files] = await Promise.all([
+    db.auditLog.findFirst({ where: { action: "BACKUP" }, orderBy: { createdAt: "desc" }, select: { createdAt: true, userName: true } }),
+    db.company.count(), db.employee.count(), db.storedFile.aggregate({ _sum: { size: true }, _count: true }),
+  ]);
+  const days = last ? Math.floor((Date.now() - last.createdAt.getTime()) / 86_400_000) : null;
+  return (
+    <div className="grid gap-6 xl:grid-cols-2">
+      <Section title="Download a full backup" description="Everything in the database in one file: companies, employees, attendance, payroll, uploaded files, settings.">
+        <div className={`mb-4 rounded-xl border px-4 py-3 text-[13.5px] ${days === null || days > 7 ? "border-amber-200 bg-amber-50 text-amber-900" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}>
+          {last ? <>Last backup downloaded {timeAgo(last.createdAt)} by {last.userName ?? "a super admin"}{days! > 7 ? ". That is more than a week ago." : "."}</> : <>No backup has been downloaded yet.</>}
+        </div>
+        <p className="mb-4 text-sm text-muted">Now holding {companies} compan{companies === 1 ? "y" : "ies"}, {employees} employees and {files._count} uploaded files ({Math.round((files._sum.size ?? 0) / 1024 / 1024)} MB).</p>
+        {owner ? <a href="/platform/system/backup" download className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-600 px-4 text-sm font-medium text-white hover:bg-brand-700"><History className="h-4 w-4" />Download backup now</a> : <p className="text-sm text-muted">Only a super admin can download a backup.</p>}
+      </Section>
+      <Section title="How to keep the data safe">
+        <ol className="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted">
+          <li>Download a backup <span className="font-medium text-ink">every week</span>, and before any big change.</li>
+          <li>Keep each file in <span className="font-medium text-ink">two places</span> that are not this server, for example Google Drive and a USB drive.</li>
+          <li>The file contains every customer's private data. Do not e-mail it or share the link.</li>
+          <li>To put a backup back: on a computer with the project, set <code className="rounded bg-canvas px-1 font-mono text-[12.5px] text-ink">DATABASE_URL</code> to the database, run <code className="rounded bg-canvas px-1 font-mono text-[12.5px] text-ink">npx prisma db push</code>, then <code className="rounded bg-canvas px-1 font-mono text-[12.5px] text-ink">node scripts/restore-backup.mjs &lt;file&gt;</code>.</li>
+          <li>Your hosting company may also offer automatic daily backups on a paid plan. Switch that on as well; the two protect against different problems.</li>
+        </ol>
+      </Section>
+    </div>
   );
 }

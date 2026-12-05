@@ -150,7 +150,7 @@ export function HeroComposition() {
           <div className="mk-window-body overflow-hidden">
             <div className="flex h-11 items-center gap-1.5 border-b border-white/10 px-5" aria-hidden>
               <span className="h-2.5 w-2.5 rounded-full bg-white/20" /><span className="h-2.5 w-2.5 rounded-full bg-white/20" /><span className="h-2.5 w-2.5 rounded-full bg-white/20" />
-              <span className="ml-4 hidden truncate rounded-md bg-white/[0.07] px-3 py-1 text-[12px] text-white/55 sm:block">nexhr.app/dashboard</span>
+              <span className="ml-4 hidden truncate rounded-md bg-white/[0.07] px-3 py-1 text-[12px] text-white/55 sm:block">nexhr.co/dashboard</span>
             </div>
             <div className="grid lg:grid-cols-[68px_minmax(0,1fr)]">
               <ul className="hidden flex-col items-center gap-2 border-r border-white/10 py-5 lg:flex" aria-hidden>

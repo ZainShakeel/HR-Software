@@ -30,7 +30,7 @@ function Linked({ text }: { text: string }) {
 }
 
 /** `autoOpened`: the window opened by itself while the visitor was reading, so it must not grab the keyboard. */
-export function AssistantPanel({ onClose, autoOpened = false }: { onClose: () => void; autoOpened?: boolean }) {
+export function AssistantPanel({ onClose, autoOpened = false, ai = false }: { onClose: () => void; autoOpened?: boolean; ai?: boolean }) {
   const pathname = usePathname();
   const [turns, setTurns] = useState<Turn[]>([]);
   const [hasLead, setHasLead] = useState(false);
@@ -107,7 +107,7 @@ export function AssistantPanel({ onClose, autoOpened = false }: { onClose: () =>
         <div className="relative flex items-center gap-3">
           <span className="ai-orb grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-white"><Sparkles className="h-5 w-5" aria-hidden /></span>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 text-[15.5px] font-semibold leading-tight">NexHR Assistant<span className="rounded-full bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-brand-200">AI</span></div>
+            <div className="flex items-center gap-2 text-[15.5px] font-semibold leading-tight">NexHR Assistant<span className="rounded-full bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-brand-200">{ai ? "AI" : "Help"}</span></div>
             <div className="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-white/65"><span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />Answers about the product, instantly</div>
           </div>
           <button type="button" onClick={onClose} aria-label="Close assistant" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 hover:bg-white/20"><X className="h-4 w-4" /></button>
@@ -147,7 +147,7 @@ export function AssistantPanel({ onClose, autoOpened = false }: { onClose: () =>
           className="h-11 min-w-0 flex-1 rounded-full bg-canvas px-4 text-[14px] text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-brand-500/30 disabled:opacity-70" />
         <button type="submit" disabled={busy || needLead || !text.trim()} aria-label="Send" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-600 text-white transition-colors hover:bg-brand-700 disabled:bg-line disabled:text-muted"><ArrowUp className="h-5 w-5" /></button>
       </form>
-      <p className="shrink-0 bg-white px-4 pb-2.5 text-center text-[11px] text-muted">AI assistant. For anything important, confirm with our team.</p>
+      <p className="shrink-0 bg-white px-4 pb-2.5 text-center text-[11px] text-muted">{ai ? "AI assistant. For anything important, confirm with our team." : "Automatic answers about NexHR. For anything else, our team will help."}</p>
     </div>
   );
 }
@@ -163,13 +163,13 @@ function Bubble({ role, children }: { role: "user" | "assistant"; children: Reac
 }
 
 /** Launcher shown above the phone button. */
-export function AssistantLauncher({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+export function AssistantLauncher({ open, onToggle, ai = false }: { open: boolean; onToggle: () => void; ai?: boolean }) {
   return (
-    <button type="button" onClick={onToggle} aria-expanded={open} aria-label={open ? "Close the NexHR assistant" : "Ask the NexHR AI assistant"} className="group relative flex items-center">
-      {!open && <span className="pointer-events-none absolute right-full mr-3 hidden whitespace-nowrap rounded-full bg-noir-900 px-3.5 py-2 text-[12.5px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 sm:block">Ask our AI assistant</span>}
+    <button type="button" onClick={onToggle} aria-expanded={open} aria-label={open ? "Close the NexHR assistant" : "Ask the NexHR assistant"} className="group relative flex items-center">
+      {!open && <span className="pointer-events-none absolute right-full mr-3 hidden whitespace-nowrap rounded-full bg-noir-900 px-3.5 py-2 text-[12.5px] font-medium text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 sm:block">{ai ? "Ask our AI assistant" : "Ask a question"}</span>}
       <span className="ai-orb relative grid h-14 w-14 place-items-center rounded-full text-white transition-transform group-hover:scale-105">
         {open ? <X className="h-6 w-6" /> : <Sparkles className="h-6 w-6" aria-hidden />}
-        {!open && <span className="absolute -right-0.5 -top-0.5 rounded-full bg-white px-1.5 py-px text-[9.5px] font-bold uppercase tracking-wide text-brand-700 shadow ring-1 ring-black/5">AI</span>}
+        {!open && <span className="absolute -right-0.5 -top-0.5 rounded-full bg-white px-1.5 py-px text-[9.5px] font-bold uppercase tracking-wide text-brand-700 shadow ring-1 ring-black/5">{ai ? "AI" : "Help"}</span>}
       </span>
     </button>
   );

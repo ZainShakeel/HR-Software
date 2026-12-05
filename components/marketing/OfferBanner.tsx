@@ -52,7 +52,7 @@ export function OfferBanner() {
       if (document.body.style.overflow === "hidden") return; // another dialog has the screen
       const seen = seenList();
       if (seen.includes("1")) return;
-      const sections = document.querySelectorAll("main section");
+      const sections = [...document.querySelectorAll<HTMLElement>("main section")].filter((el) => el.offsetParent !== null);
       // On a page with fewer sections the pop-up uses the last one it has.
       const reached = (n: number) => {
         const target = sections[Math.min(n, sections.length) - 1] as HTMLElement | undefined;

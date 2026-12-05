@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: "The terms that apply when your company uses NexHR: accounts, subscriptions, acceptable use, your data and our responsibilities.",
 };
 
-const CONTACT = process.env.CONTACT_EMAIL || "sales@nexhr.app";
+const CONTACT = process.env.CONTACT_EMAIL || "sales@nexhr.co";
 
 const SECTIONS: LegalSection[] = [
   { title: "Agreement", body: [

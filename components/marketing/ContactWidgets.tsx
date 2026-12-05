@@ -27,7 +27,8 @@ const WhatsAppIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-export function ContactWidgets({ email = "sales@nexhr.app" }: { email?: string }) {
+/** `ai`: true when a language model answers in the assistant (an API key is configured); it decides the wording and the "AI" tag. */
+export function ContactWidgets({ email = "sales@nexhr.co", ai = false }: { email?: string; ai?: boolean }) {
   const [chatOpen, setChatOpen] = useState(false);
   const [hubOpen, setHubOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
@@ -44,7 +45,7 @@ export function ContactWidgets({ email = "sales@nexhr.app" }: { email?: string }
     let done = false;
     const check = () => {
       if (done) return;
-      const sections = document.querySelectorAll("main section");
+      const sections = [...document.querySelectorAll<HTMLElement>("main section")].filter((el) => el.offsetParent !== null);
       if (sections.length < 3) return;
       const target = sections[sections.length - 2] as HTMLElement;
       if (target.getBoundingClientRect().top > window.innerHeight * 0.5) return;
@@ -135,8 +136,8 @@ export function ContactWidgets({ email = "sales@nexhr.app" }: { email?: string }
             </div>
           </div>
         )}
-        {aiOpen && <AssistantPanel autoOpened={aiAuto} onClose={() => setAiOpen(false)} />}
-        {!hubOpen && <AssistantLauncher open={aiOpen} onToggle={() => { setAiAuto(false); setAiOpen((o) => !o); setHubOpen(false); setChatOpen(false); try { sessionStorage.setItem(AI_AUTO_KEY, "1"); } catch { /* ignore */ } }} />}
+        {aiOpen && <AssistantPanel ai={ai} autoOpened={aiAuto} onClose={() => setAiOpen(false)} />}
+        {!hubOpen && <AssistantLauncher ai={ai} open={aiOpen} onToggle={() => { setAiAuto(false); setAiOpen((o) => !o); setHubOpen(false); setChatOpen(false); try { sessionStorage.setItem(AI_AUTO_KEY, "1"); } catch { /* ignore */ } }} />}
         <div className="flex items-center">
           {!pillHidden && !hubOpen && !aiOpen && (
             <div className="relative -mr-7 hidden rounded-full bg-white py-2.5 pl-6 pr-12 shadow-[0_14px_40px_-16px_rgb(14_18_48/0.45)] ring-1 ring-black/5 sm:block">
