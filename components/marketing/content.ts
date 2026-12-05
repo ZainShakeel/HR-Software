@@ -1,5 +1,5 @@
 /** Marketing copy shared by the landing and features pages. Everything here describes what the product actually does. */
-import { Banknote, BarChart3, Briefcase, CalendarDays, Clock, FileText, HandCoins, Laptop, LifeBuoy, ListChecks, Target, Users, type LucideIcon } from "lucide-react";
+import { Banknote, BarChart3, Briefcase, CalendarDays, Clock, FileText, HandCoins, Inbox, Laptop, LifeBuoy, ListChecks, ShieldCheck, Smartphone, Target, Users, type LucideIcon } from "lucide-react";
 
 export interface ModuleInfo { id: string; icon: LucideIcon; title: string; short: string; intro: string; bullets: string[] }
 
@@ -19,14 +19,16 @@ export const MODULES: ModuleInfo[] = [
   },
   {
     id: "attendance", icon: Clock, title: "Attendance",
-    short: "Web check-in with branch geofencing, shifts, late and overtime rules, and regularisation requests.",
+    short: "Web, app and biometric check-in, branch geofencing, shift rosters, and late and overtime rules you set.",
     intro: "Attendance that follows your policy: who is on which shift, where they may check in, and what counts as late.",
     bullets: [
       "Check-in and check-out from any browser, on a phone or a desk",
       "Geofencing per branch with a radius you set; optional remote check-in",
-      "Shifts with break time and grace minutes, including night shifts",
+      "Shifts with break time, late grace and early-leave grace, including night and flexible-hours shifts",
+      "Weekly shift roster: a different shift or day off for any date, copied from week to week",
+      "Fingerprint and face machines: upload the machine's log, or let a ZKTeco-style machine send punches itself",
       "Late, half-day and overtime calculated from your own thresholds",
-      "Requests for missed punches, corrections and work from home with approval",
+      "Requests for missed punches, corrections and work from home with approval and monthly limits",
       "Holiday calendar per branch and configurable weekend days",
     ],
   },
@@ -52,8 +54,10 @@ export const MODULES: ModuleInfo[] = [
       "Income-tax slabs per fiscal year, configured per company",
       "Statutory deductions such as social security and pension or retirement funds",
       "Deductions for absences and lates, overtime with your multiplier",
-      "One-off bonuses, arrears and fines for a given month",
-      "Draft, approve and mark as paid; payslips for every employee",
+      "One-off bonuses, arrears and fines for a given month, for one person or everyone",
+      "Bulk salary increment by percent or amount, with a preview before it is applied",
+      "Yearly salary and tax certificate for every employee",
+      "Draft, approve and mark as paid; payslips on screen, in the app and by e-mail",
     ],
   },
   {
@@ -169,4 +173,41 @@ export const FAQS = [
   { q: "How do we pay after the trial?", a: "Choose a plan from Settings, Plan and billing inside your workspace. Our team confirms the payment and activates the plan, monthly or yearly." },
   { q: "Is our data separate from other companies?", a: "Yes. Each company has its own workspace, and every record is scoped to that workspace. Employees see their own data, managers see their reporting line and admins see the company." },
   { q: "Can we change policies such as weekends, late rules and leave quotas?", a: "Yes. Weekend days, grace minutes, half-day thresholds, overtime, leave types, pay day and payroll deductions are all settings you control." },
+];
+
+/** Capabilities that run across the modules. Shown on the features page under the module list. */
+export const EXTRAS: { id: string; icon: LucideIcon; title: string; intro: string; bullets: string[] }[] = [
+  {
+    id: "requests", icon: Inbox, title: "Requests your company defines",
+    intro: "Every company has its own small requests. Create them yourself and decide who says yes.",
+    bullets: [
+      "Create your own request types: ID card, salary certificate, equipment, travel and anything else",
+      "Choose who approves each type: the manager or HR",
+      "Ask for dates, an amount or one extra question on the form",
+      "Monthly limits per request type and for work-from-home days",
+      "A different limit for one employee, set when you add them or later",
+    ],
+  },
+  {
+    id: "mobile", icon: Smartphone, title: "Mobile app",
+    intro: "The everyday tasks in your pocket, for employees and for the managers who approve.",
+    bullets: [
+      "Check in and out with the office location check",
+      "Apply for leave, send requests and see the answer",
+      "Payslips with the full breakdown",
+      "Push notifications for approvals, payslips and roster changes",
+      "Installs from the browser on Android and iPhone; an Android app is provided by our team",
+    ],
+  },
+  {
+    id: "security", icon: ShieldCheck, title: "Security and integrations",
+    intro: "Each company's data stays its own, and your other systems can connect when you need them to.",
+    bullets: [
+      "Two-step verification with an authenticator app and recovery codes",
+      "Each company has its own workspace address and separate data",
+      "Role-based access for owners, HR admins, managers and employees",
+      "API keys with permissions to read records and send attendance punches",
+      "Audit log of the changes admins make",
+    ],
+  },
 ];

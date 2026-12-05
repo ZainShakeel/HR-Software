@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { Check } from "lucide-react";
-import { MODULES } from "@/components/marketing/content";
+import { EXTRAS, MODULES } from "@/components/marketing/content";
 import { ModuleIndex } from "@/components/marketing/ModuleIndex";
 import { Container, CtaBand, PageHero, PrimaryCta, SecondaryCta, SectionHeading } from "@/components/marketing/parts";
 import { ProductTour } from "@/components/marketing/ProductTour";
 
 export const metadata: Metadata = {
   title: "Features",
-  description: "Everything in NexHR: core HR, geofenced attendance, leave, multi-currency payroll, recruitment, onboarding, performance, loans and expenses, assets, documents, helpdesk, reports and automation.",
+  description: "Everything in NexHR: core HR, attendance with geofencing, biometric machines and shift rosters, leave, multi-currency payroll, recruitment, onboarding, performance, loans and expenses, assets, documents, helpdesk, your own request types, a mobile app, reports and automation.",
 };
 
 export default function FeaturesPage() {
@@ -50,6 +50,24 @@ export default function FeaturesPage() {
                 </article>
               ))}
             </div>
+          </div>
+        </Container>
+      </section>
+
+      <section aria-labelledby="extras-title" className="bg-canvas">
+        <Container className="py-16 sm:py-24">
+          <SectionHeading eyebrow="Across every module" id="extras-title" title="Requests, mobile and security" text="Included with the modules above, not sold separately." />
+          <div className="mt-10 grid gap-5 lg:grid-cols-3">
+            {EXTRAS.map((x) => (
+              <article key={x.id} id={x.id} aria-labelledby={`${x.id}-title`} className="scroll-mt-28 rounded-2xl border border-line bg-white p-6 sm:p-7">
+                <x.icon className="h-6 w-6 text-brand-600" aria-hidden />
+                <h3 id={`${x.id}-title`} className="mt-4 font-display text-[21px] font-bold leading-tight tracking-tight text-ink">{x.title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-muted">{x.intro}</p>
+                <ul className="mt-5 space-y-2.5">
+                  {x.bullets.map((b) => <li key={b} className="flex gap-3 text-[14.5px] leading-relaxed text-ink"><Check className="mt-1 h-4 w-4 shrink-0 text-brand-600" aria-hidden />{b}</li>)}
+                </ul>
+              </article>
+            ))}
           </div>
         </Container>
       </section>

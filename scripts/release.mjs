@@ -29,6 +29,24 @@ try {
     const plans = JSON.parse(readFileSync(new URL("../prisma/plans.json", import.meta.url), "utf8"));
     await db.plan.createMany({ data: plans });
     console.log(`[release] Created ${plans.length} default plans.`);
+  } else {
+    // One time only: plans created before these features existed get them added to their lists (nothing is removed).
+    // It runs only while none of the new lines is on any plan, so later edits in the console are never undone.
+    const ADDED = {
+      starter: ["Mobile app with push notifications", "Two-step verification"],
+      growth: ["Shift roster & flexible shifts", "Biometric machine attendance", "Custom requests with monthly limits"],
+      business: ["Bulk increments & yearly tax certificates", "API keys & integrations"],
+    };
+    const all = Object.values(ADDED).flat();
+    const existing = await db.plan.findMany({ select: { id: true, code: true, features: true } });
+    const listed = existing.flatMap((p) => (Array.isArray(p.features) ? p.features : []));
+    if (!all.some((f) => listed.includes(f))) {
+      for (const p of existing) {
+        const add = ADDED[p.code];
+        if (add && Array.isArray(p.features)) await db.plan.update({ where: { id: p.id }, data: { features: [...p.features, ...add] } });
+      }
+      console.log("[release] Added the new features to the existing plan lists.");
+    }
   }
 
   if ((await db.user.count({ where: { role: "SUPER_ADMIN" } })) === 0) {
