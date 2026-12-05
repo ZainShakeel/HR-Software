@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { Bento } from "@/components/marketing/Bento";
-import { AUTOMATIONS, FAQS } from "@/components/marketing/content";
+import { FAQS } from "@/components/marketing/content";
 import { HeroVideo } from "@/components/marketing/HeroVideo";
 import { Counter } from "@/components/marketing/motion";
 import { Container, CtaBand, Faq, PrimaryCta, SecondaryCta, SectionHeading, textLink, textLinkOnDark } from "@/components/marketing/parts";
@@ -119,7 +119,7 @@ export default async function HomePage() {
       {/* Product tour */}
       <section id="tour" aria-labelledby="tour-title" className="mk-dark mk-navy hidden scroll-mt-16 md:block">
         <Container className={pad}>
-          <div data-reveal><SectionHeading onDark eyebrow="Product tour" id="tour-title" title="How a working month comes together" text="Six areas your team will use every week, shown with sample data." /></div>
+          <div data-reveal><SectionHeading onDark eyebrow="Product tour" id="tour-title" title="How a working month comes together" text="Six areas your team will use every week. Real screens from the product, with sample data." /></div>
           <div data-reveal className="mt-10 lg:mt-14"><ProductTour /></div>
         </Container>
       </section>
@@ -132,30 +132,6 @@ export default async function HomePage() {
             <p className={`${lead} lg:col-span-5`}>Enter a monthly salary and see the income tax and take-home for the country you selected.</p>
           </div>
           <div data-reveal className="mt-12 lg:mt-16"><TaxCalculator /></div>
-        </Container>
-      </section>
-
-      {/* Automation timeline */}
-      <section aria-labelledby="auto-title" className="mk-dark mk-navy-left">
-        <Container className={`grid gap-12 lg:grid-cols-12 lg:gap-8 ${pad}`}>
-          <div data-reveal className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
-            <SectionHeading onDark eyebrow="Automation" id="auto-title" title="The routine work runs on a schedule" text="Scheduled jobs run for your workspace every day. See each one, and run it yourself from Settings." />
-            <Link href="/features#reports" className={`${textLinkOnDark} mt-4`}>More about reports and automation<ArrowRight className="h-4 w-4" aria-hidden /></Link>
-          </div>
-          <ol className="relative lg:col-span-7 lg:col-start-6">
-            <span aria-hidden className="absolute bottom-10 left-[7px] top-4 w-px bg-white/10" />
-            <span aria-hidden data-reveal className="mk-line absolute bottom-10 left-[7px] top-4 w-px bg-gradient-to-b from-brand-300 via-brand-400 to-brand-500/0" />
-            {AUTOMATIONS.map((a, i) => (
-              <li key={a.title} data-reveal style={d(i * 120)} className="relative pb-5 pl-10 last:pb-0 sm:pl-14">
-                <span aria-hidden className="mk-dot absolute left-0 top-8 grid h-[15px] w-[15px] place-items-center rounded-full border border-brand-300/70 bg-noir-950" style={{ animationDelay: `${i * 400}ms` }}><span className="h-[5px] w-[5px] rounded-full bg-brand-300" /></span>
-                <div className="mk-glass-dark rounded-3xl p-6 hover:-translate-y-0.5 sm:p-8">
-                  <p className="inline-flex rounded-full bg-brand-500/20 px-3 py-1 text-[12px] font-semibold text-brand-200 ring-1 ring-brand-300/30">{WHEN[i % WHEN.length]}</p>
-                  <h3 className="mt-4 font-display text-[22px] font-bold tracking-tight text-white">{a.title}</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-white/70">{a.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
         </Container>
       </section>
 

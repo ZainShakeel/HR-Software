@@ -23,7 +23,7 @@ export default function FeaturesPage() {
 
       <section aria-labelledby="tour-title" className="mk-dark mk-navy">
         <Container className="py-16 sm:py-24">
-          <SectionHeading onDark eyebrow="Product tour" id="tour-title" title="The six areas you will use every week" text="Sample data, in the shape of the real screens. The tour moves on by itself and pauses while you look." />
+          <SectionHeading onDark eyebrow="Product tour" id="tour-title" title="The six areas you will use every week" text="Real screens from the product, with sample data. The tour moves on by itself and pauses while you look." />
           <div className="mt-10"><ProductTour /></div>
         </Container>
       </section>
