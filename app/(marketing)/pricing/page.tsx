@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Check } from "lucide-react";
-import { Container, CtaBand, Eyebrow, Faq, PrimaryCta, SecondaryCta, SectionHeading } from "@/components/marketing/parts";
+import { Container, CtaBand, Eyebrow, Faq, PrimaryCta, SecondaryCta, SectionHeading, CtaRow } from "@/components/marketing/parts";
 import { CurrencyNote } from "@/components/marketing/currency";
 import { PlanComparison } from "@/components/marketing/PlanComparison";
 import { PricingCards } from "@/components/marketing/PricingCards";
@@ -77,6 +77,7 @@ export default async function PricingPage() {
               </div>
             ))}
           </dl>
+          <CtaRow onDark className="mt-10" secondary={{ href: "/contact", label: "Ask for a quote" }} />
         </Container>
       </section>
 

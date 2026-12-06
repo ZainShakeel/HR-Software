@@ -4,7 +4,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { EXTRAS, FEATURE_SCREENS, MODULES, PHONE_SCREENS } from "@/components/marketing/content";
 import { PhoneShots, ScreenTabs } from "@/components/marketing/Screens";
 import { ModuleIndex } from "@/components/marketing/ModuleIndex";
-import { Container, CtaBand, PageHero, PrimaryCta, SecondaryCta, SectionHeading } from "@/components/marketing/parts";
+import { Container, CtaBand, PageHero, PrimaryCta, SecondaryCta, SectionHeading, CtaRow } from "@/components/marketing/parts";
 import { ProductTour } from "@/components/marketing/ProductTour";
 
 export const metadata: Metadata = {
@@ -36,6 +36,7 @@ export default function FeaturesPage() {
           <h3 className="mt-16 text-center font-display text-[22px] font-bold tracking-tight text-ink">And on a phone</h3>
           <p className="mx-auto mt-2 max-w-xl text-center text-[15px] leading-relaxed text-muted">The same account works in a phone browser and in the app.</p>
           <div className="mt-8"><PhoneShots shots={PHONE_SCREENS} /></div>
+          <CtaRow center className="mt-12" secondary={{ href: "/get-app", label: "Get the app" }} />
         </Container>
       </section>
 

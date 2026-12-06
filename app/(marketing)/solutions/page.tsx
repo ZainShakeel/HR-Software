@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Check } from "lucide-react";
-import { Container, CtaBand, PageHero, PrimaryCta, SectionHeading } from "@/components/marketing/parts";
+import { Container, CtaBand, PageHero, PrimaryCta, SectionHeading, CtaRow } from "@/components/marketing/parts";
 import { DEMO_URL, INDUSTRIES, NEEDS } from "@/components/marketing/solutions";
 import { cn } from "@/lib/format";
 
@@ -22,6 +22,7 @@ export default function SolutionsPage() {
             <li key={s.id}><a href={`#${s.id}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-[14px] font-medium text-ink ring-1 ring-line transition-colors hover:text-brand-700 hover:ring-brand-300"><s.icon className="h-4 w-4 text-brand-600" aria-hidden />{s.name}</a></li>
           ))}
         </ul>
+        <CtaRow className="mt-8" />
       </PageHero>
 
       {INDUSTRIES.map((s, i) => {
@@ -65,6 +66,7 @@ export default function SolutionsPage() {
               </li>
             ))}
           </ul>
+          <CtaRow center className="mt-12" secondary={{ href: "/pricing", label: "See pricing" }} />
         </Container>
       </section>
 

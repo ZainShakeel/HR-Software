@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Compass, HeartHandshake, Lock, SlidersHorizontal } from "lucide-react";
-import { Container, CtaBand, Eyebrow, PageHero, PrimaryCta, SecondaryCta, SectionHeading } from "@/components/marketing/parts";
+import { Container, CtaBand, Eyebrow, PageHero, PrimaryCta, SecondaryCta, SectionHeading, CtaRow } from "@/components/marketing/parts";
 
 export const metadata: Metadata = {
   title: "About",
@@ -59,6 +59,7 @@ export default function AboutPage() {
                   <p>So a new workspace arrives set up: leave types, salary components, onboarding and offboarding checklists and letter templates are already there. You change what does not fit and start working.</p>
                   <p>The routine parts run on a schedule. Days are closed, balances accrue and payroll is drafted, with people stepping in to review and approve.</p>
                 </div>
+                <CtaRow className="mt-8" secondary={{ href: "/features", label: "See what it does" }} />
               </div>
             </div>
           </div>
@@ -79,6 +80,7 @@ export default function AboutPage() {
               </li>
             ))}
           </ul>
+          <CtaRow onDark className="mt-10" secondary={{ href: "/pricing", label: "See pricing" }} />
         </Container>
       </section>
 

@@ -47,6 +47,24 @@ export function SecondaryCta({ href, children, className }: { href: string; chil
   return <Link href={href} className={cn(btnSecondary, className)}>{children}</Link>;
 }
 
+/**
+ * A pair of buttons that closes a section: the trial first, then one other way forward.
+ * `onDark` for navy sections. `center` centres the row. The note under it is the same promise everywhere.
+ */
+export function CtaRow({ onDark, center, className, primary = { href: "/register", label: "Start free trial" }, secondary = { href: "/contact", label: "Talk to our team" }, note = "14-day free trial. No card required." }: {
+  onDark?: boolean; center?: boolean; className?: string; primary?: { href: string; label: string }; secondary?: { href: string; label: string } | null; note?: string | null;
+}) {
+  return (
+    <div className={cn(center && "text-center", className)}>
+      <div className={cn("flex flex-col gap-3 sm:flex-row sm:items-center", center && "sm:justify-center")}>
+        <Link href={primary.href} className={cn(btnPrimary, "group")}>{primary.label}<ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden /></Link>
+        {secondary && <Link href={secondary.href} className={onDark ? cn(btn, "border border-white/25 text-white hover:border-white/45 hover:bg-white/10") : btnSecondary}>{secondary.label}</Link>}
+      </div>
+      {note && <p className={cn("mt-3 text-[13px]", onDark ? "text-white/55" : "text-muted")}>{note}</p>}
+    </div>
+  );
+}
+
 /** Page header used by every inner page (the fixed site header sits above it). */
 export function PageHero({ eyebrow, title, text, children }: { eyebrow: string; title: React.ReactNode; text?: React.ReactNode; children?: React.ReactNode }) {
   return (

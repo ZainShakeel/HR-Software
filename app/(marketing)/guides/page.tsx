@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Banknote, Briefcase, Building2, CalendarDays, MapPin, UserPlus, type LucideIcon } from "lucide-react";
-import { Container, CtaBand, PageHero, textLink, textLinkOnDark } from "@/components/marketing/parts";
+import { Container, CtaBand, PageHero, textLink, textLinkOnDark, CtaRow } from "@/components/marketing/parts";
 import { cn } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -93,6 +93,7 @@ export default function GuidesPage() {
             </li>
           ))}
         </ul>
+        <CtaRow className="mt-10" secondary={{ href: "/features", label: "See all features" }} />
       </PageHero>
 
       {GUIDES.map((g, i) => {

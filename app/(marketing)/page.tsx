@@ -5,7 +5,7 @@ import { Bento } from "@/components/marketing/Bento";
 import { FAQS } from "@/components/marketing/content";
 import { HeroVideo } from "@/components/marketing/HeroVideo";
 import { Counter } from "@/components/marketing/motion";
-import { Container, CtaBand, Faq, PrimaryCta, SecondaryCta, SectionHeading, textLink, textLinkOnDark } from "@/components/marketing/parts";
+import { Container, CtaBand, Faq, PrimaryCta, SecondaryCta, SectionHeading, textLink, textLinkOnDark, CtaRow } from "@/components/marketing/parts";
 import { PricingCards } from "@/components/marketing/PricingCards";
 import { ProductTour } from "@/components/marketing/ProductTour";
 import { Reviews } from "@/components/marketing/Reviews";
@@ -100,6 +100,7 @@ export default async function HomePage() {
               </div>
             ))}
           </dl>
+          <CtaRow center className="mt-10" secondary={{ href: "/features", label: "See all features" }} />
         </Container>
       </section>
 
@@ -112,6 +113,7 @@ export default async function HomePage() {
             <p className={`${lead} lg:col-span-5`}>No add-ons to stitch together. Attendance feeds leave, leave feeds payroll.</p>
           </div>
           <div className="mt-12 lg:mt-16"><Bento /></div>
+          <CtaRow className="mt-10 max-md:hidden" secondary={{ href: "/features", label: "See all twelve modules" }} />
           <Link href="/features" className={`${textLink} mt-8 md:hidden`}>See all twelve modules<ArrowRight className="h-4 w-4" aria-hidden /></Link>
         </Container>
       </section>

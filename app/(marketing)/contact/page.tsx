@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { SUPPORT_PHONE } from "@/lib/site";
+import Link from "next/link";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { ContactForm } from "@/components/marketing/ContactForm";
 import { Container, PageHero } from "@/components/marketing/parts";
@@ -19,7 +21,13 @@ export default function ContactPage() {
   ];
   return (
     <>
-      <PageHero eyebrow="Contact" title="Talk to the NexHR team." text="Tell us about your company and what you want to fix. We will reply by e-mail." />
+      <PageHero eyebrow="Contact" title="Talk to the NexHR team." text="Tell us about your company and what you want to fix. We will reply by e-mail.">
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <a href={`https://wa.me/${SUPPORT_PHONE.replace(/\D/g, "")}?text=${encodeURIComponent("Hello NexHR, I would like to know more.")}`} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-[#1FAF5A] px-6 text-[15px] font-semibold text-white transition-colors hover:bg-[#178f49]">Chat on WhatsApp</a>
+          <a href={`tel:+${SUPPORT_PHONE.replace(/\D/g, "")}`} className="inline-flex h-12 items-center justify-center gap-2 rounded-lg border border-line bg-white px-6 text-[15px] font-semibold text-ink transition-colors hover:border-brand-300 hover:text-brand-700">Call {SUPPORT_PHONE}</a>
+          <Link href="/register" className="inline-flex h-12 items-center justify-center px-2 text-[15px] font-semibold text-brand-700 hover:text-brand-800">or start a free trial</Link>
+        </div>
+      </PageHero>
       <section aria-label="Contact form and details" className="bg-canvas">
         <Container className="grid gap-10 py-12 sm:py-20 lg:grid-cols-12 lg:gap-8">
           <div className="lg:col-span-7"><ContactForm action={sendContactMessage} /></div>
