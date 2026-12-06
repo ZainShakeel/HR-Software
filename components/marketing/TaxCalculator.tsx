@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { useId, useState } from "react";
 import { formatCurrency, fromUsd } from "@/lib/currency";
 import { cn } from "@/lib/format";
@@ -115,6 +117,10 @@ function Calculator() {
       <p id={`${id}-note`} className="mt-10 max-w-4xl text-[13px] leading-relaxed text-muted">
         {est ? `${est.excludes} ` : ""}An estimate for a single salaried person. In NexHR each company sets its own tax slabs and deductions.
       </p>
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <Link href="/register" className="group inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-brand-600 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-brand-700">Run payroll like this for your team<ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" aria-hidden /></Link>
+        <Link href="/features#payroll" className="inline-flex h-12 items-center justify-center rounded-lg border border-line bg-white px-6 text-[15px] font-semibold text-ink transition-colors hover:border-brand-300 hover:text-brand-700">How payroll works</Link>
+      </div>
     </div>
   );
 }

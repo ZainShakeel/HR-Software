@@ -52,10 +52,11 @@ export default function FeaturesPage() {
                       <m.icon className="h-6 w-6 text-brand-600" aria-hidden />
                       <h3 id={`${m.id}-title`} className="mt-4 font-display text-[24px] font-bold leading-tight tracking-tight text-ink sm:text-[28px]">{m.title}</h3>
                       <p className="mt-3 text-[16px] leading-relaxed text-muted">{m.intro}</p>
+                      <Link href="/register" className="group/cta mt-5 inline-flex min-h-11 items-center gap-1.5 text-[14.5px] font-semibold text-brand-700 hover:text-brand-800">Try it in a free trial<ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover/cta:translate-x-1" aria-hidden /></Link>
                     </div>
                     <ul className="content-start divide-y divide-line border-y border-line">
                       {m.bullets.map((b) => (
-                        <li key={b} className="flex gap-3 py-3 text-[15px] leading-relaxed text-ink"><Check className="mt-1 h-4 w-4 shrink-0 text-brand-600" aria-hidden />{b}</li>
+                        <li key={b} className="-mx-3 flex gap-3 rounded-lg px-3 py-3 text-[15px] leading-relaxed text-ink transition-colors duration-200 hover:bg-brand-50"><Check className="mt-1 h-4 w-4 shrink-0 text-brand-600" aria-hidden />{b}</li>
                       ))}
                     </ul>
                   </div>

@@ -94,9 +94,9 @@ export default async function HomePage() {
         <Container className="hs-after pb-14 sm:pb-20 lg:pb-24">
           <dl data-reveal className="mk-dark grid grid-cols-2 overflow-hidden rounded-3xl bg-noir-900 lg:grid-cols-4">
             {FACTS.map((f, i) => (
-              <div key={f.label} className={`flex flex-col-reverse justify-end px-6 py-8 sm:px-8 sm:py-10 ${i % 2 ? "border-l border-white/10" : ""} ${i > 1 ? "border-t border-white/10 lg:border-t-0" : ""} ${i === 2 ? "lg:border-l lg:border-white/10" : ""}`}>
+              <div key={f.label} className={`group flex flex-col-reverse justify-end px-6 py-8 transition-colors duration-300 hover:bg-white/[0.06] sm:px-8 sm:py-10 ${i % 2 ? "border-l border-white/10" : ""} ${i > 1 ? "border-t border-white/10 lg:border-t-0" : ""} ${i === 2 ? "lg:border-l lg:border-white/10" : ""}`}>
                 <dt className="mt-2 text-[13.5px] leading-snug text-white/60">{f.label}</dt>
-                <dd className="font-display text-[40px] font-semibold leading-none tracking-tight text-white sm:text-[52px]"><Counter value={f.value} suffix={f.suffix} /></dd>
+                <dd className="font-display text-[40px] font-semibold leading-none tracking-tight text-white transition-colors duration-300 group-hover:text-brand-200 sm:text-[52px]"><Counter value={f.value} suffix={f.suffix} /></dd>
               </div>
             ))}
           </dl>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Download, Laptop, Smartphone, TabletSmartphone } from "lucide-react";
-import { Container, PageHero } from "@/components/marketing/parts";
+import { Container, CtaBand, PageHero } from "@/components/marketing/parts";
 import { InstallButton } from "@/components/pwa/Pwa";
 
 export const metadata: Metadata = {
@@ -30,8 +30,8 @@ export default function GetAppPage() {
           <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-muted">The Install app button does it in one tap where the browser allows. Where it cannot, it shows these same steps for your device.</p>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             {DEVICES.map((d) => (
-              <div key={d.title} className="rounded-2xl border border-line bg-white p-6">
-                <span className="grid h-12 w-12 place-items-center rounded-xl bg-brand-50 text-brand-600"><d.icon className="h-6 w-6" aria-hidden /></span>
+              <div key={d.title} className="group rounded-2xl border border-line bg-white p-6 transition-[translate,box-shadow,border-color] duration-300 hover:-translate-y-1.5 hover:border-brand-300 hover:shadow-[0_28px_60px_-28px_rgb(56_72_224/0.45)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                <span className="grid h-12 w-12 place-items-center rounded-xl bg-brand-50 text-brand-600 transition-colors duration-300 group-hover:bg-brand-600 group-hover:text-white"><d.icon className="h-6 w-6" aria-hidden /></span>
                 <h3 className="mt-4 text-[18px] font-semibold text-ink">{d.title}</h3>
                 <ol className="mt-3 space-y-2.5 text-[14.5px] leading-relaxed text-muted">
                   {d.steps.map((s, i) => <li key={s} className="flex gap-2.5"><span className="grid h-5 w-5 shrink-0 translate-y-0.5 place-items-center rounded-full bg-brand-50 text-[11.5px] font-bold text-brand-700">{i + 1}</span><span>{s}</span></li>)}
@@ -42,6 +42,7 @@ export default function GetAppPage() {
           <p className="mt-8 max-w-2xl text-[14px] leading-relaxed text-muted">Opened this link from WhatsApp, Facebook or Instagram? Those apps use a mini browser that cannot install apps. Use its menu to open the page in Chrome or Safari first.</p>
         </Container>
       </section>
+      <CtaBand title="No account yet?" text="Start a free 14-day trial, add your team and they can install the app the same day." />
     </>
   );
 }

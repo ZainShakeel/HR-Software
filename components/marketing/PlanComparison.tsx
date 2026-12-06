@@ -77,8 +77,9 @@ export function PlanComparison({ plans, discount = null }: { plans: PricingPlan[
               {plans.map((p, i) => <td key={p.code} className={cn(cell, i === rec && "bg-brand-50")}>14 days</td>)}
             </tr>
             {rows.map((f) => (
-              <tr key={f}>
-                <th scope="row" className={first}>{f}</th>
+              <tr key={f} className="group/row transition-colors duration-150 hover:bg-brand-50/70">
+                {/* the label cell has its own white background (it stays put while the table scrolls sideways) */}
+                <th scope="row" className={cn(first, "transition-colors duration-150 group-hover/row:bg-[#F1F3FE] group-hover/row:text-brand-800")}>{f}</th>
                 {plans.map((p, i) => (
                   <td key={p.code} className={cn(cell, i === rec && "bg-brand-50")}>
                     {has.get(p.code)?.has(f)

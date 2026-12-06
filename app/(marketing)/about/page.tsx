@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Compass, HeartHandshake, Lock, SlidersHorizontal } from "lucide-react";
-import { Container, CtaBand, Eyebrow, PageHero, SectionHeading } from "@/components/marketing/parts";
+import { Container, CtaBand, Eyebrow, PageHero, PrimaryCta, SecondaryCta, SectionHeading } from "@/components/marketing/parts";
 
 export const metadata: Metadata = {
   title: "About",
@@ -25,7 +25,12 @@ const BEFORE = ["Attendance in one register", "Leave in another", "Salaries in a
 export default function AboutPage() {
   return (
     <>
-      <PageHero eyebrow="About NexHR" title="One dependable system for people, time and payroll." text="We build HR software for companies that have outgrown registers and spreadsheets but do not want an enterprise project to replace them." />
+      <PageHero eyebrow="About NexHR" title="One dependable system for people, time and payroll." text="We build HR software for companies that have outgrown registers and spreadsheets but do not want an enterprise project to replace them.">
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <PrimaryCta />
+          <SecondaryCta href="/contact">Talk to our team</SecondaryCta>
+        </div>
+      </PageHero>
 
       <section aria-labelledby="mission-title" className="bg-white">
         <Container className="py-16 sm:py-24">
@@ -65,8 +70,8 @@ export default function AboutPage() {
           <SectionHeading onDark eyebrow="What guides us" id="principles-title" title="Principles behind the product" />
           <ul data-reveal className="mt-10 grid gap-x-12 md:grid-cols-2">
             {PRINCIPLES.map((p) => (
-              <li key={p.title} className="grid grid-cols-[1.5rem_1fr] gap-x-4 border-t border-white/10 py-7">
-                <p.icon className="mt-0.5 h-5 w-5 text-brand-300" aria-hidden />
+              <li key={p.title} className="group -mx-4 grid grid-cols-[1.5rem_1fr] gap-x-4 rounded-xl border-t border-white/10 px-4 py-7 transition-colors duration-300 hover:bg-white/[0.05]">
+                <p.icon className="mt-0.5 h-5 w-5 text-brand-300 transition-transform duration-300 group-hover:scale-125 motion-reduce:transition-none" aria-hidden />
                 <div>
                   <h3 className="font-display text-[19px] font-bold tracking-tight text-white">{p.title}</h3>
                   <p className="mt-2 text-[15px] leading-relaxed text-white/70">{p.text}</p>
@@ -82,9 +87,9 @@ export default function AboutPage() {
           <SectionHeading eyebrow="Set up on day one" id="ready-title" title="A workspace that arrives already set up" text="What every new company gets the moment it signs up, before changing a single setting." />
           <dl data-reveal className="mt-10 grid grid-cols-2 overflow-hidden rounded-xl border border-line bg-white lg:grid-cols-4">
             {READY.map((f, i) => (
-              <div key={f.label} className={`flex flex-col-reverse justify-end p-5 sm:p-6 ${i % 2 ? "border-l border-line" : ""} ${i > 1 ? "border-t border-line lg:border-t-0" : ""} ${i === 2 ? "lg:border-l" : ""}`}>
+              <div key={f.label} className={`group flex flex-col-reverse justify-end p-5 transition-colors duration-300 hover:bg-brand-50 sm:p-6 ${i % 2 ? "border-l border-line" : ""} ${i > 1 ? "border-t border-line lg:border-t-0" : ""} ${i === 2 ? "lg:border-l" : ""}`}>
                 <dt className="mt-2 text-[14px] leading-snug text-muted">{f.label}</dt>
-                <dd className="font-display text-[32px] font-bold leading-none tracking-tight text-ink tabular-nums sm:text-[40px]">{f.value}</dd>
+                <dd className="font-display text-[32px] font-bold leading-none tracking-tight text-ink tabular-nums transition-colors duration-300 group-hover:text-brand-700 sm:text-[40px]">{f.value}</dd>
               </div>
             ))}
           </dl>
