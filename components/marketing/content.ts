@@ -176,9 +176,9 @@ export const FAQS = [
 ];
 
 /** Capabilities that run across the modules. Shown on the features page under the module list. */
-export const EXTRAS: { id: string; icon: LucideIcon; title: string; intro: string; bullets: string[] }[] = [
+export const EXTRAS: { id: string; icon: LucideIcon; title: string; intro: string; bullets: string[]; cta: { label: string; href: string } }[] = [
   {
-    id: "requests", icon: Inbox, title: "Requests your company defines",
+    id: "requests", icon: Inbox, title: "Requests your company defines", cta: { label: "Start free trial", href: "/register" },
     intro: "Every company has its own small requests. Create them yourself and decide who says yes.",
     bullets: [
       "Create your own request types: ID card, salary certificate, equipment, travel and anything else",
@@ -189,7 +189,7 @@ export const EXTRAS: { id: string; icon: LucideIcon; title: string; intro: strin
     ],
   },
   {
-    id: "mobile", icon: Smartphone, title: "Mobile app",
+    id: "mobile", icon: Smartphone, title: "Mobile app", cta: { label: "Get the app", href: "/get-app" },
     intro: "The everyday tasks in your pocket, for employees and for the managers who approve.",
     bullets: [
       "Check in and out with the office location check",
@@ -200,7 +200,7 @@ export const EXTRAS: { id: string; icon: LucideIcon; title: string; intro: strin
     ],
   },
   {
-    id: "security", icon: ShieldCheck, title: "Security and integrations",
+    id: "security", icon: ShieldCheck, title: "Security and integrations", cta: { label: "Talk to our team", href: "/contact" },
     intro: "Each company's data stays its own, and your other systems can connect when you need them to.",
     bullets: [
       "Two-step verification with an authenticator app and recovery codes",

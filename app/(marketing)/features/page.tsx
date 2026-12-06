@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Check } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Check } from "lucide-react";
 import { EXTRAS, FEATURE_SCREENS, MODULES, PHONE_SCREENS } from "@/components/marketing/content";
 import { PhoneShots, ScreenTabs } from "@/components/marketing/Screens";
 import { ModuleIndex } from "@/components/marketing/ModuleIndex";
@@ -70,13 +71,21 @@ export default function FeaturesPage() {
           <SectionHeading eyebrow="Across every module" id="extras-title" title="Requests, mobile and security" text="Included with the modules above, not sold separately." />
           <div className="mt-10 grid gap-5 lg:grid-cols-3">
             {EXTRAS.map((x) => (
-              <article key={x.id} id={x.id} aria-labelledby={`${x.id}-title`} className="scroll-mt-28 rounded-2xl border border-line bg-white p-6 sm:p-7">
-                <x.icon className="h-6 w-6 text-brand-600" aria-hidden />
-                <h3 id={`${x.id}-title`} className="mt-4 font-display text-[21px] font-bold leading-tight tracking-tight text-ink">{x.title}</h3>
+              <article key={x.id} id={x.id} aria-labelledby={`${x.id}-title`}
+                className="group relative flex scroll-mt-28 flex-col overflow-hidden rounded-2xl border border-line bg-white p-6 shadow-[0_1px_2px_rgb(21_26_51/0.04)] transition-[translate,box-shadow,border-color] duration-300 hover:-translate-y-1.5 hover:border-brand-300 hover:shadow-[0_28px_60px_-28px_rgb(56_72_224/0.45)] focus-within:border-brand-300 motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-7">
+                {/* accent line that draws in on hover */}
+                <span aria-hidden className="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-brand-500 to-brand-300 transition-transform duration-500 group-hover:scale-x-100 group-focus-within:scale-x-100 motion-reduce:transition-none" />
+                <span className="grid h-12 w-12 place-items-center rounded-xl bg-brand-50 text-brand-600 transition-colors duration-300 group-hover:bg-brand-600 group-hover:text-white"><x.icon className="h-6 w-6" aria-hidden /></span>
+                <h3 id={`${x.id}-title`} className="mt-5 font-display text-[21px] font-bold leading-tight tracking-tight text-ink">{x.title}</h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-muted">{x.intro}</p>
                 <ul className="mt-5 space-y-2.5">
                   {x.bullets.map((b) => <li key={b} className="flex gap-3 text-[14.5px] leading-relaxed text-ink"><Check className="mt-1 h-4 w-4 shrink-0 text-brand-600" aria-hidden />{b}</li>)}
                 </ul>
+                <div className="mt-auto pt-7">
+                  <Link href={x.cta.href} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-brand-200 bg-brand-50 px-5 text-[14.5px] font-semibold text-brand-700 transition-colors duration-300 hover:bg-brand-700 hover:text-white group-hover:border-brand-600 group-hover:bg-brand-600 group-hover:text-white">
+                    {x.cta.label}<ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden />
+                  </Link>
+                </div>
               </article>
             ))}
           </div>
