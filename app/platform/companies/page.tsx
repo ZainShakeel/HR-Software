@@ -48,6 +48,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
     }),
     db.plan.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, code: true, name: true, isActive: true } }),
   ]);
+  const lastSeen = new Map((await db.user.groupBy({ by: ["companyId"], where: { companyId: { in: rows.map((c) => c.id) } }, _max: { lastLoginAt: true } })).map((g) => [g.companyId, g._max.lastLoginAt]));
   const filtered = Boolean(q || status || planId);
   // Super admins see every pending request; an admin sees their own, with the outcome.
   const requests = await db.companyRequest.findMany({ where: s0.owner ? { status: "PENDING" } : { requestedById: s0.userId }, orderBy: { createdAt: "desc" }, take: s0.owner ? 100 : 15 });
@@ -138,7 +139,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
         ) : (
           <>
             <Table>
-              <THead><TR><TH>Company</TH><TH>Plan</TH><TH>Status</TH><TH>Employees</TH><TH>Owner</TH><TH>Created</TH><TH>Trial / paid until</TH><TH /></TR></THead>
+              <THead><TR><TH>Company</TH><TH>Plan</TH><TH>Status</TH><TH>Employees</TH><TH>Owner</TH><TH>Last sign-in</TH><TH>Created</TH><TH>Trial / paid until</TH><TH /></TR></THead>
               <TBody>
                 {rows.map((c) => {
                   const used = c._count.employees;
@@ -162,6 +163,7 @@ export default async function CompaniesPage({ searchParams }: { searchParams: Pr
                         </div>
                       </TD>
                       <TD className="max-w-[220px] truncate">{c.users[0]?.email ?? c.email ?? <span className="text-muted">No owner</span>}</TD>
+                      <TD className="whitespace-nowrap text-muted">{lastSeen.get(c.id) ? timeAgo(lastSeen.get(c.id)!) : <span className="text-amber-600">Never</span>}</TD>
                       <TD className="whitespace-nowrap text-muted">{fmtDate(dayOf(c.createdAt, PLATFORM_TZ))}</TD>
                       <TD className="whitespace-nowrap">
                         {until ? (

@@ -7,6 +7,7 @@ import { removeMyPicture, uploadMyPicture } from "@/app/account-actions";
 import { changePassword } from "@/app/(auth)/actions";
 import { db } from "@/lib/db";
 import { TwoStep } from "@/components/account/TwoStep";
+import { CalendarFeed } from "@/components/account/CalendarFeed";
 import { Delegation } from "@/components/account/Delegation";
 
 export const metadata = { title: "Account" };
@@ -44,6 +45,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <TwoStep enabled={!!two?.totpEnabled} codesLeft={two?.totpRecovery.length ?? 0} />
       </Section>
       <Delegation s={s} />
+      {s.employeeId && <CalendarFeed userId={s.userId} />}
     </div>
   );
 }

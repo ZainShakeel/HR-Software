@@ -74,6 +74,7 @@ model Company {
   kudos              Kudos[]
   surveys            Survey[]
   customFields       CustomField[]
+  webhooks           Webhook[]
   users              User[]
   branches           Branch[]
   departments        Department[]
@@ -223,6 +224,7 @@ model User {
   resetToken         String?        @unique
   resetExpiresAt     DateTime?
   lastLoginAt        DateTime?
+  calendarToken      String?
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
   /// null only for SUPER_ADMIN
@@ -1790,4 +1792,21 @@ model PlatformNotice {
   tone      String   @default("INFO") // INFO | WARNING
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
+}
+
+/// Outgoing webhook: NexHR sends a signed JSON POST to `url` when a subscribed event happens.
+model Webhook {
+  id           String    @id @default(cuid())
+  companyId    String
+  company      Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  url          String
+  secret       String
+  events       String[]
+  isActive     Boolean   @default(true)
+  failures     Int       @default(0)
+  lastStatus   String?
+  lastAt       DateTime?
+  createdAt    DateTime  @default(now())
+
+  @@index([companyId])
 }

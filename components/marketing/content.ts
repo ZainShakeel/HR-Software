@@ -198,6 +198,8 @@ export const EXTRAS: { id: string; icon: LucideIcon; title: string; intro: strin
       "Anonymous pulse surveys with an eNPS score, shown once enough people answered",
       "Cover for a manager on leave: approvals go to the person they choose",
       "Your own fields on every employee record, such as blood group or T-shirt size",
+      "Webhooks that tell your own systems when someone joins, leaves or has leave decided",
+      "A private calendar link for holidays and approved leave in Google or Outlook calendar",
     ],
   },
   {

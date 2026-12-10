@@ -5,6 +5,7 @@
  * Contract with attendance/payroll (lib/calendar.ts): a day counts as leave only while the request is
  * APPROVED; LeaveBalance.used always equals the sum of APPROVED days of that type in that leave year.
  */
+import { emitWebhook } from "../webhooks";
 import { db } from "@/lib/db";
 import { UserError } from "@/lib/action";
 import type { Session } from "@/lib/session";
@@ -297,6 +298,7 @@ export async function decideLeave(requestId: string, approve: boolean, note: str
       ].filter((l, i, a) => l !== "" || a[i - 1] !== "").join("\n"),
     });
   }
+  emitWebhook(s.companyId, approve ? "leave.approved" : "leave.rejected", { id: req.id, employeeId: req.employeeId, leaveType: req.leaveType.name, startDate: req.startDate, endDate: req.endDate, days: req.days, decidedBy: s.name, note: cleanNote });
   return `Leave ${verb}`;
 }
 

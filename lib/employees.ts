@@ -1,4 +1,5 @@
 /** Central employee lifecycle helpers — use these instead of writing db.employee.create directly. */
+import { emitWebhook } from "./webhooks";
 import bcrypt from "bcryptjs";
 import type { EmploymentType, PaymentMode, Role } from "@prisma/client";
 import { db } from "./db";
@@ -144,6 +145,7 @@ export async function createEmployee(companyId: string, input: NewEmployee, acto
       await notifyUsers([mgr?.userId], { title: `${name} is joining your team`, link: `/people/${employee.id}` });
     }
   }
+  emitWebhook(companyId, "employee.created", { id: employee.id, code: employee.code, firstName: employee.firstName, lastName: employee.lastName, email: employee.email, joinDate: employee.joinDate });
   return { employee, password, tempPassword: input.password ? null : password };
 }
 
@@ -152,5 +154,6 @@ export async function exitEmployee(employeeId: string, exitDate: Date, status: "
   const e = await db.employee.update({ where: { id: employeeId }, data: { status, exitDate } });
   if (e.userId) await db.user.update({ where: { id: e.userId }, data: { isActive: false } });
   await db.jobHistory.create({ data: { employeeId, type: "EXIT", effectiveDate: exitDate, toValue: status === "RESIGNED" ? "Resigned" : "Terminated", note: note ?? null, createdByName: actorName } });
+  emitWebhook(e.companyId, "employee.exited", { id: e.id, code: e.code, status, exitDate });
   return e;
 }

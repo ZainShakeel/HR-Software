@@ -53,6 +53,7 @@ export const SETTINGS_NAV = [
   { href: "/settings/checklists", label: "Checklists" },
   { href: "/settings/automation", label: "Automation" },
   { href: "/settings/integrations", label: "Integrations & API" },
+  { href: "/settings/webhooks", label: "Webhooks" },
   { href: "/settings/billing", label: "Plan & billing" },
   { href: "/settings/audit", label: "Audit log" },
 ];
