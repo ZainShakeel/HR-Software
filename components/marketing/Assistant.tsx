@@ -10,7 +10,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { ArrowUp, Lock, Sparkles, X } from "lucide-react";
 
 interface Turn { role: "user" | "assistant"; content: string }
-const FREE_ANSWERS = 3;
+const FREE_ANSWERS = 5;
 const GREETING = "Hi, I am the NexHR assistant. Ask me about features, pricing, the free trial, attendance and geofencing, payroll or the mobile app.";
 const SUGGESTIONS = ["What does NexHR include?", "How much does it cost?", "How does geofencing work?", "Is there a mobile app?"];
 const K = { session: "nexhr_ai_session", lead: "nexhr_ai_lead", chat: "nexhr_ai_chat" };

@@ -12,7 +12,7 @@ import { getPlanDiscount } from "./platform/public-plans";
 export interface ChatTurn { role: "user" | "assistant"; content: string }
 
 /** Answers a visitor gets before the widget asks for their contact details. */
-export const FREE_ANSWERS = 3;
+export const FREE_ANSWERS = 5;
 export const MAX_QUESTION_CHARS = 600;
 /** Hard cap on one chat session, to keep a public endpoint from being used as a free chatbot. */
 export const MAX_TURNS = 40;
