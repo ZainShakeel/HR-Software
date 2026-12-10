@@ -25,6 +25,8 @@ export const NAV: NavGroup[] = [
   ] },
   { title: "Grow", items: [
     { href: "/performance", label: "Performance", icon: "Target", for: "all" },
+    { href: "/training", label: "Training", icon: "GraduationCap", for: "all" },
+    { href: "/recognition", label: "Recognition", icon: "Sparkles", for: "all" },
   ] },
   { title: "Workplace", items: [
     { href: "/assets", label: "Assets", icon: "Laptop", for: "all" },

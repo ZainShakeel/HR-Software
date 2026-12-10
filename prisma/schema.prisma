@@ -69,6 +69,9 @@ model Company {
   requestTypes       RequestType[]
   staffRequests      StaffRequest[]
   employeeLimits     EmployeeLimit[]
+  delegations        ApprovalDelegate[]
+  trainingRecords    TrainingRecord[]
+  kudos              Kudos[]
   users              User[]
   branches           Branch[]
   departments        Department[]
@@ -336,28 +339,33 @@ model Employee {
   userId    String? @unique
   user      User?   @relation(fields: [userId], references: [id])
 
-  code          String
-  firstName     String
-  lastName      String
+  code                String
+  firstName           String
+  lastName            String
   /// Work email (also the login email)
-  email         String
-  personalEmail String?
-  phone         String?
-  avatarFileId  String?
+  email               String
+  personalEmail       String?
+  phone               String?
+  avatarFileId        String?
   /// The ID this person is enrolled with on the fingerprint / face machine (matches device logs to the employee)
-  biometricId   String?
-  rosterEntries RosterEntry[]
-  staffRequests StaffRequest[]
-  limits        EmployeeLimit[]
-  dateOfBirth   DateTime?       @db.Date
-  gender        String?
-  maritalStatus String?
-  bloodGroup    String?
-  cnic          String?
-  nationality   String?         @default("Pakistani")
-  fatherName    String?
-  address       String?
-  city          String?
+  biometricId         String?
+  rosterEntries       RosterEntry[]
+  staffRequests       StaffRequest[]
+  limits              EmployeeLimit[]
+  delegationsGiven    ApprovalDelegate[] @relation("DelegationFrom")
+  delegationsReceived ApprovalDelegate[] @relation("DelegationTo")
+  trainingRecords     TrainingRecord[]
+  kudosGiven          Kudos[]            @relation("KudosFrom")
+  kudosReceived       Kudos[]            @relation("KudosTo")
+  dateOfBirth         DateTime?          @db.Date
+  gender              String?
+  maritalStatus       String?
+  bloodGroup          String?
+  cnic                String?
+  nationality         String?            @default("Pakistani")
+  fatherName          String?
+  address             String?
+  city                String?
 
   joinDate         DateTime       @db.Date
   probationEndDate DateTime?      @db.Date
@@ -1661,4 +1669,62 @@ model EmployeeLimit {
   createdAt  DateTime @default(now())
 
   @@unique([employeeId, key])
+}
+
+/// While a manager is away, someone else can approve for their team (from startDate to endDate, inclusive).
+model ApprovalDelegate {
+  id             String   @id @default(cuid())
+  companyId      String
+  company        Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  fromEmployeeId String
+  fromEmployee   Employee @relation("DelegationFrom", fields: [fromEmployeeId], references: [id], onDelete: Cascade)
+  toEmployeeId   String
+  toEmployee     Employee @relation("DelegationTo", fields: [toEmployeeId], references: [id], onDelete: Cascade)
+  startDate      DateTime @db.Date
+  endDate        DateTime @db.Date
+  createdAt      DateTime @default(now())
+
+  @@index([companyId, endDate])
+  @@index([toEmployeeId])
+  @@index([fromEmployeeId])
+}
+
+/// A training course or a certification an employee has completed (certifications may expire).
+model TrainingRecord {
+  id            String    @id @default(cuid())
+  companyId     String
+  company       Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId    String
+  employee      Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  /// TRAINING | CERTIFICATION
+  kind          String    @default("TRAINING")
+  title         String
+  provider      String?
+  completedOn   DateTime  @db.Date
+  expiresOn     DateTime? @db.Date
+  hours         Float?
+  note          String?
+  fileId        String?
+  createdByName String?
+  createdAt     DateTime  @default(now())
+
+  @@index([companyId, expiresOn])
+  @@index([employeeId])
+}
+
+/// A thank-you from one colleague to another, shown on the company's recognition wall.
+model Kudos {
+  id             String   @id @default(cuid())
+  companyId      String
+  company        Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  fromEmployeeId String
+  fromEmployee   Employee @relation("KudosFrom", fields: [fromEmployeeId], references: [id], onDelete: Cascade)
+  toEmployeeId   String
+  toEmployee     Employee @relation("KudosTo", fields: [toEmployeeId], references: [id], onDelete: Cascade)
+  value          String
+  message        String
+  createdAt      DateTime @default(now())
+
+  @@index([companyId, createdAt])
+  @@index([toEmployeeId])
 }

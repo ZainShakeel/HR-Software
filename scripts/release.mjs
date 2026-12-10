@@ -37,9 +37,19 @@ try {
       growth: ["Shift roster & flexible shifts", "Biometric machine attendance", "Custom requests with monthly limits"],
       business: ["Bulk increments & yearly tax certificates", "API keys & integrations"],
     };
+    // Second one-time batch (runs when its own first line is missing everywhere).
+    const ADDED2 = { business: ["Training & certification tracking", "Approval delegation while on leave", "Peer recognition"] };
     const all = Object.values(ADDED).flat();
     const existing = await db.plan.findMany({ select: { id: true, code: true, features: true } });
     const listed = existing.flatMap((p) => (Array.isArray(p.features) ? p.features : []));
+    const second = Object.values(ADDED2).flat();
+    if (listed.includes(all[0]) && !second.some((f) => listed.includes(f))) {
+      for (const p of existing) {
+        const add = ADDED2[p.code];
+        if (add && Array.isArray(p.features)) await db.plan.update({ where: { id: p.id }, data: { features: [...p.features, ...add] } });
+      }
+      console.log("[release] Added the second batch of new features to the plan lists.");
+    }
     if (!all.some((f) => listed.includes(f))) {
       for (const p of existing) {
         const add = ADDED[p.code];

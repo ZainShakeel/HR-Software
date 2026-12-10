@@ -13,6 +13,7 @@ import { PunchCard } from "@/components/attendance/PunchCard";
 import { LatestAnnouncements } from "@/components/announcements/LatestAnnouncements";
 import { Chart } from "@/components/charts/Charts";
 import { decidableWhere } from "@/lib/requests";
+import { CoveringBanner } from "@/components/dashboard/CoveringBanner";
 import { ActionTile, List, MiniEmpty, More, Row, SetupChecklist, type SetupStep } from "@/components/dashboard/parts";
 
 export const metadata = { title: "Dashboard" };
@@ -171,6 +172,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <PageHeader title={`${greeting}, ${s.name.split(" ")[0]}`} description={`${fmtDate(now, { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · ${s.company.name}`} />
+
+      <CoveringBanner s={s} />
 
       {welcome && <SetupChecklist company={s.company.name} steps={steps} />}
 

@@ -12,7 +12,7 @@
   {
     "code": "business", "name": "Business", "description": "For established organisations",
     "priceMonthly": 99, "priceYearly": 990, "currency": "USD", "maxEmployees": 300, "sortOrder": 3,
-    "features": ["Everything in Growth", "Performance reviews & goals", "Helpdesk", "Letters & policy acknowledgements", "Automation & audit log", "Multiple branches & shifts", "Bulk increments & yearly tax certificates", "API keys & integrations"]
+    "features": ["Everything in Growth", "Performance reviews & goals", "Helpdesk", "Letters & policy acknowledgements", "Automation & audit log", "Multiple branches & shifts", "Bulk increments & yearly tax certificates", "API keys & integrations", "Training & certification tracking", "Approval delegation while on leave", "Peer recognition"]
   },
   {
     "code": "enterprise", "name": "Enterprise", "description": "For large workforces",

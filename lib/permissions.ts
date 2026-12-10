@@ -2,17 +2,24 @@ import { redirect } from "next/navigation";
 import { db } from "./db";
 import { requireSession, type Session } from "./session";
 import { UserError } from "./action";
+import { delegatedFromIds } from "./delegation";
 
 /** OWNER and HR_ADMIN run the whole company workspace. */
 export const isAdmin = (s: Pick<Session, "role">) => s.role === "OWNER" || s.role === "HR_ADMIN";
 
-/** Ids of everyone reporting (directly or indirectly) to the session's employee. */
+/**
+ * Ids of everyone reporting (directly or indirectly) to the session's employee, plus the teams of managers who have
+ * handed their approvals to this person while they are away (lib/delegation). The person's own id is never included.
+ */
 export async function getTeamIds(s: Session): Promise<string[]> {
   if (!s.employeeId) return [];
-  const all = await db.employee.findMany({ where: { companyId: s.companyId }, select: { id: true, managerId: true } });
+  const [all, covering] = await Promise.all([
+    db.employee.findMany({ where: { companyId: s.companyId }, select: { id: true, managerId: true } }),
+    delegatedFromIds(s.companyId, s.employeeId, s.company.timezone),
+  ]);
+  const seen = new Set<string>([s.employeeId, ...covering]);
   const out: string[] = [];
-  let frontier = [s.employeeId];
-  const seen = new Set(frontier);
+  let frontier = [s.employeeId, ...covering];
   while (frontier.length) {
     const next = all.filter((e) => e.managerId && frontier.includes(e.managerId) && !seen.has(e.id)).map((e) => e.id);
     next.forEach((id) => seen.add(id));
@@ -23,7 +30,8 @@ export async function getTeamIds(s: Session): Promise<string[]> {
 }
 export async function isManager(s: Session): Promise<boolean> {
   if (!s.employeeId) return false;
-  return (await db.employee.count({ where: { companyId: s.companyId, managerId: s.employeeId } })) > 0;
+  if ((await db.employee.count({ where: { companyId: s.companyId, managerId: s.employeeId } })) > 0) return true;
+  return (await delegatedFromIds(s.companyId, s.employeeId, s.company.timezone)).length > 0;
 }
 /** Admins manage everyone; managers manage their reporting line. */
 export async function canManage(s: Session, employeeId: string): Promise<boolean> {

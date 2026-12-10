@@ -16,6 +16,7 @@ import { changeManager, changeStatus, changeTerms, confirmProbation, promoteEmpl
 import { ContactFields, FormSection, IdentityFields, Options, PlainOptions } from "./fields";
 import { LimitsButton } from "./LimitsButton";
 import { AssetsTab, CompensationTab, DocumentsTab, FamilyTab, TimeTab } from "./ProfileSections";
+import { TrainingTab } from "@/components/training/TrainingTab";
 
 const profileInclude = {
   department: { select: { id: true, name: true } },
@@ -34,6 +35,7 @@ const TABS: { key: string; label: string; for: ProfileAccess[] }[] = [
   { key: "documents", label: "Documents", for: ["admin", "self"] },
   { key: "family", label: "Family & background", for: ["admin", "self"] },
   { key: "time", label: "Time off & attendance", for: ["admin", "self", "manager"] },
+  { key: "training", label: "Training", for: ["admin", "self", "manager"] },
   { key: "assets", label: "Assets", for: ["admin", "self", "manager"] },
 ];
 
@@ -123,6 +125,7 @@ export async function Profile({ s, employeeId, base, tab, back }: { s: Session; 
       {active === "documents" && <DocumentsTab emp={emp} admin={admin} companyId={s.companyId} viewerName={s.name} today={now} />}
       {active === "family" && <FamilyTab employeeId={emp.id} />}
       {active === "time" && <TimeTab emp={emp} companyId={s.companyId} today={now} self={s.employeeId === emp.id} />}
+      {active === "training" && <TrainingTab employeeId={emp.id} companyId={s.companyId} today={now} canAdd={admin || s.employeeId === emp.id} admin={admin} selfId={s.employeeId} />}
       {active === "assets" && <AssetsTab employeeId={emp.id} companyId={s.companyId} />}
     </>
   );

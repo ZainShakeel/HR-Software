@@ -7,6 +7,7 @@ import { removeMyPicture, uploadMyPicture } from "@/app/account-actions";
 import { changePassword } from "@/app/(auth)/actions";
 import { db } from "@/lib/db";
 import { TwoStep } from "@/components/account/TwoStep";
+import { Delegation } from "@/components/account/Delegation";
 
 export const metadata = { title: "Account" };
 
@@ -42,6 +43,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       <Section title="Two-step verification" description="Extra protection for your sign-in." className="mt-6">
         <TwoStep enabled={!!two?.totpEnabled} codesLeft={two?.totpRecovery.length ?? 0} />
       </Section>
+      <Delegation s={s} />
     </div>
   );
 }

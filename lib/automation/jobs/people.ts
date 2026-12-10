@@ -100,6 +100,18 @@ const reminders: AutomationJob = {
       await send([e.userId], { title: `Your document "${d.title}" expires ${when(left)}`, body: "Please upload a renewed copy.", link: "/me?tab=documents", type: "WARNING" });
     }
 
+    // ── Certifications: 30 and 7 days before expiry, and on the day ──
+    const certs = await db.trainingRecord.findMany({
+      where: { companyId, expiresOn: { in: contractDays.map((d) => addDays(now, d)) }, employee: { status: { in: [...WORKING] } } },
+      select: { title: true, expiresOn: true, employee: { select: person } },
+    });
+    for (const c of certs) {
+      const left = diffDays(c.expiresOn!, now);
+      const e = c.employee;
+      await send(admins, { title: `Certification "${c.title}" of ${fullName(e)} expires ${when(left)}`, body: `${e.code} · expiry date ${fmtDate(c.expiresOn)}`, link: "/training?status=expiring", type: "WARNING" });
+      await send([e.userId], { title: `Your certification "${c.title}" expires ${when(left)}`, body: "Renew it and add the new certificate under Training.", link: "/training", type: "WARNING" });
+    }
+
     // ── Birthdays and work anniversaries today ──
     const staff = await db.employee.findMany({ where: { companyId, status: { in: [...WORKING] } }, select: { id: true, firstName: true, lastName: true, userId: true, dateOfBirth: true, joinDate: true } });
     const birthdays = staff.filter((e) => e.dateOfBirth && isAnniversaryToday(e.dateOfBirth, now));

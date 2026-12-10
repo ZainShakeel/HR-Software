@@ -2,6 +2,7 @@ import { db } from "./db";
 import type { Session } from "./session";
 import { SUBDOMAINS_ENABLED, tenantUrl } from "./tenant-host";
 import { pushToUsers } from "./push";
+import { delegateUserIds } from "./delegation";
 
 type Note = { title: string; body?: string; link?: string; type?: "INFO" | "SUCCESS" | "WARNING" | "ACTION" };
 
@@ -28,6 +29,9 @@ export async function notifyAdmins(companyId: string, n: Note, exceptUserId?: st
 export async function notifyApprovers(companyId: string, employeeId: string, n: Note) {
   const e = await db.employee.findUnique({ where: { id: employeeId }, select: { manager: { select: { userId: true } } } });
   if (e?.manager?.userId) await notifyUsers([e.manager.userId], n);
+  // Anyone covering for the manager while they are away is told too.
+  const mgr = await db.employee.findUnique({ where: { id: employeeId }, select: { managerId: true } });
+  if (mgr?.managerId) await notifyUsers(await delegateUserIds(companyId, mgr.managerId), n);
   await notifyAdmins(companyId, n);
 }
 
