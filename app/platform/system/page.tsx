@@ -12,6 +12,7 @@ import { Pager } from "@/components/platform/Pager";
 import { PAGE_SIZE, PLATFORM_TZ, pageOf } from "@/lib/platform";
 import { runAutomationJob } from "../actions";
 import { TeamPanel } from "@/components/platform/Team";
+import { NoticesPanel } from "@/components/platform/Notices";
 
 export const metadata = { title: "System" };
 
@@ -20,6 +21,7 @@ const TABS = [
   { key: "email", label: "E-mail log" },
   { key: "audit", label: "Audit events" },
   { key: "admins", label: "Team" },
+  { key: "notices", label: "Notices" },
   { key: "backup", label: "Backup" },
 ];
 const EMAIL_STATUSES = ["SENT", "LOGGED", "FAILED"];
@@ -36,6 +38,7 @@ export default async function SystemPage({ searchParams }: { searchParams: Promi
       {tab === "email" && <EmailLog sp={sp} />}
       {tab === "audit" && <Audit sp={sp} />}
       {tab === "admins" && <TeamPanel meId={s.userId} owner={s.owner} />}
+      {tab === "notices" && <NoticesPanel />}
       {tab === "backup" && <Backup owner={s.owner} />}
     </>
   );

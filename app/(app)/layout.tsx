@@ -14,6 +14,8 @@ import { Toaster } from "@/components/ui/client";
 import { userAvatarUrl } from "@/lib/avatar";
 import { InstallApp } from "@/components/pwa/Pwa";
 
+import { PlatformNotices } from "@/components/shell/PlatformNotices";
+
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const s = await requireSession();
   const [manager, unread, me] = await Promise.all([
@@ -47,7 +49,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <UserMenu name={s.name} roleLabel={s.role === "HR_ADMIN" ? "HR Admin" : humanize(s.role)} avatarUrl={fileUrl(me?.avatarFileId) ?? (s.employeeId ? null : await userAvatarUrl(s.userId))} profileHref={s.employeeId ? "/me" : null} />
           </header>
           <main className="app-bg flex-1 overflow-y-auto">
-            <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">{children}</div>
+            <div className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8"><PlatformNotices notices={await db.platformNotice.findMany({ where: { isActive: true }, orderBy: { createdAt: "desc" }, take: 3, select: { id: true, title: true, body: true, tone: true } })} />{children}</div>
           </main>
         </div>
       </div>

@@ -1781,3 +1781,13 @@ model CustomField {
 
   @@index([companyId])
 }
+
+/// A message from the platform team shown as a banner to every company's users (maintenance, new features).
+model PlatformNotice {
+  id        String   @id @default(cuid())
+  title     String
+  body      String
+  tone      String   @default("INFO") // INFO | WARNING
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
