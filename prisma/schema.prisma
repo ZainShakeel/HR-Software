@@ -72,6 +72,8 @@ model Company {
   delegations        ApprovalDelegate[]
   trainingRecords    TrainingRecord[]
   kudos              Kudos[]
+  surveys            Survey[]
+  customFields       CustomField[]
   users              User[]
   branches           Branch[]
   departments        Department[]
@@ -333,6 +335,7 @@ enum PaymentMode {
 }
 
 model Employee {
+  customValues        Json?
   id        String  @id @default(cuid())
   companyId String
   company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
@@ -1727,4 +1730,54 @@ model Kudos {
 
   @@index([companyId, createdAt])
   @@index([toEmployeeId])
+}
+
+/// Anonymous pulse survey: one 0-10 question (eNPS style) plus an optional comment. Answers never store who gave them.
+model Survey {
+  id        String         @id @default(cuid())
+  companyId String
+  company   Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  title     String
+  question  String
+  isOpen    Boolean        @default(true)
+  createdBy String
+  createdAt DateTime       @default(now())
+  answers   SurveyAnswer[]
+  voters    SurveyVoter[]
+
+  @@index([companyId, createdAt])
+}
+
+model SurveyAnswer {
+  id        String   @id @default(cuid())
+  surveyId  String
+  survey    Survey   @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  score     Int
+  comment   String?
+  createdAt DateTime @default(now())
+
+  @@index([surveyId])
+}
+
+/// Only records that a person has answered (to stop double answers); it is not linked to the answer.
+model SurveyVoter {
+  surveyId   String
+  survey     Survey @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  employeeId String
+
+  @@id([surveyId, employeeId])
+}
+
+/// Company-defined extra fields shown on every employee profile (e.g. blood group, CNIC expiry, T-shirt size).
+model CustomField {
+  id        String   @id @default(cuid())
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  label     String
+  type      String   @default("TEXT") // TEXT | NUMBER | DATE | SELECT
+  options   String[] @default([])
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([companyId])
 }

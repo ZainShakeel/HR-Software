@@ -38,7 +38,7 @@ try {
       business: ["Bulk increments & yearly tax certificates", "API keys & integrations"],
     };
     // Second one-time batch (runs when its own first line is missing everywhere).
-    const ADDED2 = { business: ["Training & certification tracking", "Approval delegation while on leave", "Peer recognition"] };
+    const ADDED2 = { business: ["Training & certification tracking", "Approval delegation while on leave", "Peer recognition", "Pulse surveys & custom fields"] };
     const all = Object.values(ADDED).flat();
     const existing = await db.plan.findMany({ select: { id: true, code: true, features: true } });
     const listed = existing.flatMap((p) => (Array.isArray(p.features) ? p.features : []));

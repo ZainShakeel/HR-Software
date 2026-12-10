@@ -16,6 +16,7 @@ import { changeManager, changeStatus, changeTerms, confirmProbation, promoteEmpl
 import { ContactFields, FormSection, IdentityFields, Options, PlainOptions } from "./fields";
 import { LimitsButton } from "./LimitsButton";
 import { AssetsTab, CompensationTab, DocumentsTab, FamilyTab, TimeTab } from "./ProfileSections";
+import { CustomFieldsCard } from "./CustomFieldsCard";
 import { TrainingTab } from "@/components/training/TrainingTab";
 
 const profileInclude = {
@@ -119,7 +120,7 @@ export async function Profile({ s, employeeId, base, tab, back }: { s: Session; 
 
       <Tabs base={base} active={active} tabs={tabs.map(({ key, label }) => ({ key, label }))} />
 
-      {active === "overview" && <OverviewTab emp={emp} access={access} tz={s.company.timezone} />}
+      {active === "overview" && <><OverviewTab emp={emp} access={access} tz={s.company.timezone} /><CustomFieldsCard employeeId={emp.id} companyId={s.companyId} admin={admin} /></>}
       {active === "job" && <JobTab emp={emp} access={access} companyId={s.companyId} todayYmd={ymd(now)} />}
       {active === "compensation" && <CompensationTab emp={emp} admin={admin} currency={s.company.currency} />}
       {active === "documents" && <DocumentsTab emp={emp} admin={admin} companyId={s.companyId} viewerName={s.name} today={now} />}

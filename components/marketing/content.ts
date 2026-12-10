@@ -1,5 +1,5 @@
 /** Marketing copy shared by the landing and features pages. Everything here describes what the product actually does. */
-import { Banknote, BarChart3, Briefcase, CalendarDays, Clock, FileText, HandCoins, Inbox, Laptop, LifeBuoy, ListChecks, ShieldCheck, Smartphone, Target, Users, type LucideIcon } from "lucide-react";
+import { Banknote, BarChart3, Briefcase, CalendarDays, Clock, FileText, GraduationCap, HandCoins, Inbox, Laptop, LifeBuoy, ListChecks, ShieldCheck, Smartphone, Target, Users, type LucideIcon } from "lucide-react";
 
 export interface ModuleInfo { id: string; icon: LucideIcon; title: string; short: string; intro: string; bullets: string[] }
 
@@ -186,6 +186,18 @@ export const EXTRAS: { id: string; icon: LucideIcon; title: string; intro: strin
       "Ask for dates, an amount or one extra question on the form",
       "Monthly limits per request type and for work-from-home days",
       "A different limit for one employee, set when you add them or later",
+    ],
+  },
+  {
+    id: "growth", icon: GraduationCap, title: "Training, recognition and surveys", cta: { label: "Start free trial", href: "/register" },
+    intro: "Keep people learning, appreciated and heard.",
+    bullets: [
+      "Training and certification records with the certificate attached",
+      "Reminders 30 and 7 days before a certificate expires, and on the day",
+      "Peer recognition tied to your company values, with a monthly top list",
+      "Anonymous pulse surveys with an eNPS score, shown once enough people answered",
+      "Cover for a manager on leave: approvals go to the person they choose",
+      "Your own fields on every employee record, such as blood group or T-shirt size",
     ],
   },
   {

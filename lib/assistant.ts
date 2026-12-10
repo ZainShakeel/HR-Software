@@ -32,6 +32,7 @@ Modules:
 - Assets, documents and letters, policy acknowledgements, helpdesk tickets, announcements.
 - Reports with CSV export, automation jobs and an audit log.
 - Biometric attendance: upload the log file from a fingerprint or face machine, or connect a ZKTeco-style machine that sends punches by itself. The direct machine connection is new and each machine model is confirmed during setup.
+- Training and certifications with expiry reminders, peer recognition, anonymous pulse surveys (eNPS), approval delegation while a manager is away, and company-defined custom fields on employee records.
 - Shift roster: a weekly schedule with a different shift or day off per date. Flexible-hours shifts, late grace and early-leave grace are set by the company.
 - Company-defined requests: the company creates its own request types (ID card, salary certificate, equipment and so on), chooses who approves each, and can set monthly limits per employee, including work-from-home days.
 - Payroll extras: bulk salary increment, bulk bonus, a yearly salary and tax certificate for each employee, and payslips by e-mail.
